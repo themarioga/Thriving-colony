@@ -26,6 +26,8 @@ void Terrain::setTexture(Texture* terrainTexture, Texture* detailTexture) {
 
 void Terrain::setSize(Vector3<f32> s) {
 	t->setScale(glm::vec3(s.x, s.y, s.z));
+	// The engine does not scale the position
+	t->setPosition(glm::vec3(256 * s.x, 0, 0));
 	t->refreshModelMatrix(glm::mat4(1.0f));
 }
 

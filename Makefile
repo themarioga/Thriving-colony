@@ -11,6 +11,9 @@ BINPATH = $(PROJECTROOT)/bin
 BUILDPATH = $(PROJECTROOT)/obj
 #Directories
 SOURCEPATHS = $(PROJECTROOT)/src
+# Repository of OBDEngine. It is compiled and installed in ENGINEPATH, inside of the .o folder
+OBDENGINE ?= $(PROJECTROOT)/../OBDEngine
+ENGINEPATH = $(abspath $(BUILDPATH))/OBDEngine
 #C++ compiler
 CXX = clang++
 #C++ debugger
@@ -20,13 +23,17 @@ DBG = lldb
 # FLAGS
 ####
 # Include paths
-CPPFLAGS = -I/usr/include -I/usr/include/eigen3 -I$(PROJECTROOT)/include -I$(PROJECTROOT)/include/nanovg
+# The ones of the engine go first: it has to be used with its own versions of json and aabbtree
+CPPFLAGS = -I$(ENGINEPATH)/include -I$(ENGINEPATH)/include/OBDEngine -I/usr/include -I/usr/include/eigen3 -I$(PROJECTROOT)/include -I$(PROJECTROOT)/include/nanovg
 # Compiler params
 CPPFLAGS += -g -O3 -std=c++11 -m64 -ffast-math -pthread -Wall -Wno-macro-redefined -Wno-unused-value -Wno-delete-non-virtual-dtor -DGL_GLEXT_PROTOTYPES -DUSEVIDEO
 # Lib paths
-LDFLAGS = -L/usr/lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/X11 -L/usr/local/lib -L$(PROJECTROOT)/lib -Wl,-R -Wl,$(PROJECTROOT)/lib -Wl,--no-as-needed
+# At run time the libraries of the system go before ./lib, whose libstdc++ is too old for the engine,
+# and with --disable-new-dtags the paths are also used for the libraries of the libraries
+LDFLAGS = -Wl,--disable-new-dtags -Wl,-rpath,$(ENGINEPATH)/lib -Wl,-rpath,/usr/lib/x86_64-linux-gnu
+LDFLAGS += -L$(ENGINEPATH)/lib -L/usr/lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/X11 -L/usr/local/lib -L$(PROJECTROOT)/lib -Wl,-R -Wl,$(PROJECTROOT)/lib -Wl,--no-as-needed
 # Libs
-LIBS = -lGL -lXxf86vm -lXext -lX11 -lXcursor -lXrandr -lXinerama -lXi -lpthread -ldl -lrt -lglfw -lnanogui -lfmod -lfmodstudio -lterterrain -laabbtree -lavformat -lavcodec -lavutil -lswresample -lswscale
+LIBS = -lOBDEngine -lGL -lXxf86vm -lXext -lX11 -lXcursor -lXrandr -lXinerama -lXi -lpthread -ldl -lrt -lglfw -lnanogui -lfmod -lfmodstudio
 
 ######## DON'T EDIT ANYTHING BELOW THIS LINE
 EXECUTABLE := $(BINPATH)/$(TARGET)
@@ -43,7 +50,7 @@ INCLUDE_DIRS := $(foreach DIR,$(SOURCEPATHS),$(patsubst %, -I%, $(DIR)))
 CPPFLAGS += $(INCLUDE_DIRS)
 
 #MAKE OPTIONS
-.PHONY: all run debug clean cleanfolder
+.PHONY: all run debug clean cleanfolder engine
 
 all: $(BUILDPATH) $(OBJ_FILES)
 	$(info =================================)
@@ -51,6 +58,12 @@ all: $(BUILDPATH) $(OBJ_FILES)
 	$(info =================================)
 	@$(CXX) $(CPPFLAGS) $(OBJ_FILES) -o $(EXECUTABLE) $(LDFLAGS) $(LIBS)
     
+# Its own Makefile only compiles what has changed
+engine: | $(BUILDPATH)
+	@$(MAKE) -C $(OBDENGINE) install PREFIX=$(ENGINEPATH) DESTDIR=
+
+$(OBJ_FILES): | $(BUILDPATH) engine
+
 $(BUILDPATH)/%.o: %.cpp
 	$(info Creando el binario para el archivo $<...)
 	@$(CXX) $(CPPFLAGS) -c $< -o $@

@@ -1,6 +1,8 @@
 #version 330 core
 
-#define MAX_LIGHTS 10
+#define MAX_LIGHTS 64
+#define FIRST_LIGHTS 10
+#define MORE_LIGHTS (MAX_LIGHTS - FIRST_LIGHTS)
 
 // Data structs
 struct myLight {
@@ -11,6 +13,8 @@ struct myLight {
 	float attenuationCoeficient;
 
 	int type;
+
+	float innerCosine;
 };
 
 struct myMaterial {
@@ -19,6 +23,7 @@ struct myMaterial {
     vec4 specularColor;
 
 	float shininess;
+	float opacity;
 };
 
 struct myTexture {
@@ -40,7 +45,10 @@ layout(location = 0) out vec4 FragColor;
 
 // Buffers
 layout (std140) uniform LightBuffer {
-    myLight lights[MAX_LIGHTS];
+    myLight lights[FIRST_LIGHTS];
+    vec4 spots[FIRST_LIGHTS]; // Direccion de cada foco y coseno de su angulo
+    myLight moreLights[MORE_LIGHTS]; // El resto de las luces
+    vec4 moreSpots[MORE_LIGHTS];
 };
 
 layout (std140) uniform MaterialBuffer {
@@ -62,7 +70,7 @@ uniform sampler2D textureSpecular;
 uniform sampler2D textureAlpha;
 
 // FUNCION QUE CALCULA EL MODELO DE REFLEXION DE PHONG
-vec3 Phong(myLight light, vec3 surfaceColor, vec3 specularColor) {
+vec3 Phong(myLight light, vec4 spot, vec3 surfaceColor, vec3 specularColor) {
     vec3 Ambient;
     vec3 Diffuse;
     vec3 Specular;
@@ -81,31 +89,26 @@ vec3 Phong(myLight light, vec3 surfaceColor, vec3 specularColor) {
     vec3 surfaceToLight = normalize(dist);
     vec3 surfaceToCamera = normalize(cameraPosition - vertexPosition_out);
 
-    // TODO: rafa esto ha cambiado
-	/*
-	if (lights[lightIndex].type == 0) {
-		// Vector luz cuando es puntual
-    		vec3 s = normalize(lights[lightIndex].position - vertexPosition_out);
-	} else {
-		//Vector luz cuando es direccional
-		vec3 s = - lights[lightIndex].position;
-	}*/
+    // Interpolar entre vertices acorta la normal
+    vec3 normal = normalize(vertexNormal_out);
 
 	// COMPONENTE AMBIENTAL
     Ambient = light.intensity.rgb * surfaceColor * light.ambientCoeficient;
   	
     // COMPONENTE DIFUSA
-	float diffuseCoefficient = max(0.0, dot(vertexNormal_out, surfaceToLight));
+	float diffuseCoefficient = max(0.0, dot(normal, surfaceToLight));
     Diffuse = light.intensity.rgb * surfaceColor * diffuseCoefficient;
 
     // COMPONENTE ESPECULAR
 	float specularCoefficient = 0.0;
 	if (diffuseCoefficient > 0.0) {
-		specularCoefficient = pow(max(0.0, dot(surfaceToCamera, reflect(-surfaceToLight, vertexNormal_out))), material.shininess);
+		specularCoefficient = pow(max(0.0, dot(surfaceToCamera, reflect(-surfaceToLight, normal))), material.shininess);
 	}
     Specular = light.intensity.rgb * specularColor * specularCoefficient;
 
 	float attenuation = 1.0 / (1.0 + light.attenuationCoeficient * pow(d, 2)); //Attenuation
+	if (light.type == 1) attenuation = 1.0; // Una luz direccional no tiene distancia
+	if (light.type == 2) attenuation *= smoothstep(spot.w, light.innerCosine, dot(-surfaceToLight, spot.xyz)); // Foco
     return Ambient + (Diffuse + Specular) * attenuation;  
 } 
 
@@ -137,7 +140,8 @@ void main(){
     // Output color = addition of all the colors of the texture at the specified UV
     vec4 finalColor = vec4(0,0,0,0);
     for (int i = 0; i < lightAmount; i++){
-        finalColor.rgb = finalColor.rgb + Phong(lights[i], surfaceColor.rgb, specularColor.rgb);
+        if (i < FIRST_LIGHTS) finalColor.rgb += Phong(lights[i], spots[i], surfaceColor.rgb, specularColor.rgb);
+        else finalColor.rgb += Phong(moreLights[i - FIRST_LIGHTS], moreSpots[i - FIRST_LIGHTS], surfaceColor.rgb, specularColor.rgb);
     }
 
 	if (tex.haveAlphaTexture == 1){
@@ -145,6 +149,7 @@ void main(){
 	} else {
 		finalColor.a = 1;
 	}
+	finalColor.a *= material.opacity;
 
     FragColor = finalColor;
 }
