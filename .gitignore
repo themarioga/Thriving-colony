@@ -12,3 +12,5 @@ test/*
 *.o
 # d files
 *.d
+# JetBrains configurations
+.idea/
