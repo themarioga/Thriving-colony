@@ -2,6 +2,35 @@
 #include "Game.h"
 #include <SoundEngine/SoundSystem.h>
 
+static Button *createButton(GUIElement *parent, std::string text, Vector2<i32> size, i32 fontSize) {
+    Button *b = new Button(parent, text);
+    b -> setSize(size);
+    b -> setFontSize(fontSize);
+    return b;
+}
+
+static Label *createLabel(GUIElement *parent, std::string text, i32 fontSize) {
+    Label *l = new Label(parent, text);
+    l -> setFontSize(fontSize);
+    return l;
+}
+
+static ComboBox *createComboBox(GUIElement *parent, const std::vector<std::string> &options, Vector2<i32> size) {
+    ComboBox *c = new ComboBox(parent, options);
+    c -> setFixedSize(size);
+    c -> setFontSize(20);
+    return c;
+}
+
+// The background video has a frame, whose hole is not in the center of the screen
+static void centerInFrame(GUIElement *element) {
+    nanogui::Screen *gui = Window::Instance() -> getGUIEnvironment();
+    gui -> performLayout();
+
+    const Eigen::Vector2i size = element -> getGUIElement() -> size();
+    element -> setPosition(Vector2<i32>(gui -> width() * 0.499f - size.x() / 2, gui -> height() * 0.584f - size.y() / 2));
+}
+
 StartMenu::StartMenu() {
 #ifdef USEVIDEO
 	video = new Video("media/videos/Pantalla_menu.mp4");
@@ -11,48 +40,35 @@ StartMenu::StartMenu() {
     ResourceJSON *r = (ResourceJSON*)IO::Instance() -> getResourceManager() -> getResource("media/maps/maplist.json", true);
     json j = *r -> getJSON();
 
-	Vector2<i32> center = Vector2<i32>(Window::Instance()->getWindowWidth()/2, Window::Instance()->getWindowHeight()/2);
+    const Vector2<i32> buttonSize(260, 56), smallButtonSize(260, 42), comboSize(260, 40);
 
     //Main
     bgMain = new Widget();
-	bgMain -> setPosition(Vector2<i32>(center.x-30, center.y-15));
-    bgMain -> setSize(Vector2<i32>(400, 300));
-	//bgMain -> setAlpha(0);
-    bgMain -> setVerticalLayout();
-    //bgMain -> refreshLayout();
-    //bgMain -> center();
+    bgMain -> setVerticalLayout(24);
 
-    buttonStart = new Button(bgMain, "Play");
-    buttonOptions = new Button(bgMain, "Options"); 
-    buttonQuit = new Button(bgMain, "Quit");
+    buttonStart = createButton(bgMain, "Play", buttonSize, 28);
+    buttonOptions = createButton(bgMain, "Options", buttonSize, 28);
+    buttonQuit = createButton(bgMain, "Quit", buttonSize, 28);
+
     //Options
-    bgOptions = new Panel("Options");
-    bgOptions -> setSize(Vector2<i32>(400, 300));
-    bgOptions -> setVerticalLayout();
-    bgOptions -> refreshLayout();
-    bgOptions -> center();
-
     languages . push_back("English");
     languages . push_back("Spanish");
 
-    resolution . push_back("640x480");
-    resolution . push_back("1280x720");
+    for (const Resolution &r : Window::Instance()->getResolutions()) {
+        resolution . push_back(r.name + " (" + std::to_string(r.width) + "x" + std::to_string(r.height) + ")");
+    }
 
-    languageP = new Label(bgOptions, "Choose a language.");
-    languageP -> setSize(Vector2<i32>(120, 25));
+    bgOptions = new Panel("");
+    bgOptions -> setTransparent();
+    bgOptions -> setVerticalLayout(9);
 
-    languageCb = new ComboBox(bgOptions, languages);
-    languageCb -> setPosition(Vector2<i32>(400, 200));
-    languageCb -> setSize(Vector2<i32>(120, 60));
-
-    resolutionP = new Label(bgOptions, "Choose a screen resolution.");
-    resolutionP -> setSize(Vector2<i32>(180, 25));
-
-    resolutionCb = new ComboBox(bgOptions, resolution);
-    resolutionCb -> setPosition(Vector2<i32>(400, 200));
-    resolutionCb -> setSize(Vector2<i32>(120, 60));
-    
-    buttonAccept = new Button(bgOptions, "Accept changes");
+    optionsP = createLabel(bgOptions, "Options", 28);
+    languageP = createLabel(bgOptions, "Choose a language", 18);
+    languageCb = createComboBox(bgOptions, languages, comboSize);
+    resolutionP = createLabel(bgOptions, "Choose a screen resolution", 18);
+    resolutionCb = createComboBox(bgOptions, resolution, comboSize);
+    resolutionCb -> setSelectedOption(Window::Instance()->getCurrentResolution());
+    buttonAccept = createButton(bgOptions, "Accept changes", smallButtonSize, 20);
     bgOptions -> hide();
 
     //Play
@@ -64,30 +80,21 @@ StartMenu::StartMenu() {
     	map_paths . push_back(element["map"].get<std::string>());
 	}
 
-    bgPlay = new Panel("Game options");
-    bgPlay -> setSize(Vector2<i32>(400, 300));
-	//bgPlay -> setPosition(Vector2<i32>(center.x-30, center.y-15));
-    bgPlay -> setVerticalLayout();
-    bgPlay -> refreshLayout();
-    bgPlay -> center();
+    bgPlay = new Panel("");
+    bgPlay -> setTransparent();
+    bgPlay -> setVerticalLayout(7);
 
-    racesP = new Label(bgPlay, "Select a race.");
-    racesP -> setSize(Vector2<i32>(120, 25));
-
-    racesCb = new ComboBox(bgPlay, races);
-    racesCb -> setPosition(Vector2<i32>(400, 200));
-    racesCb -> setSize(Vector2<i32>(120, 60));
-
-    mapsP = new Label(bgPlay, "Select a map.");
-    mapsP -> setSize(Vector2<i32>(120, 25));
-
-    mapsCb = new ComboBox(bgPlay, maps);
-    mapsCb -> setPosition(Vector2<i32>(400, 200));
-    mapsCb -> setSize(Vector2<i32>(120, 60));
-
-    buttonPlay = new Button(bgPlay, "Start match");
-    buttonBack = new Button(bgPlay, "Main menu"); 
+    playP = createLabel(bgPlay, "Game options", 28);
+    racesP = createLabel(bgPlay, "Select a race", 18);
+    racesCb = createComboBox(bgPlay, races, comboSize);
+    mapsP = createLabel(bgPlay, "Select a map", 18);
+    mapsCb = createComboBox(bgPlay, maps, comboSize);
+    buttonPlay = createButton(bgPlay, "Start match", smallButtonSize, 20);
+    buttonBack = createButton(bgPlay, "Main menu", smallButtonSize, 20);
     bgPlay -> hide();
+
+    centerMenus();
+    Window::Instance() -> setResizeCallback([this](i32, i32) { centerMenus(); });
 
     Window::Instance() -> setGUI();
 
@@ -96,7 +103,15 @@ StartMenu::StartMenu() {
 	else if (races[racesCb->getSelectedOption()] == "Kaonov") Game::Instance() -> getGameState() -> getMap() -> setBreeds("Kaonov", "Drorania");
 }
 
+void StartMenu::centerMenus() {
+    centerInFrame(bgMain);
+    centerInFrame(bgOptions);
+    centerInFrame(bgPlay);
+}
+
 StartMenu::~StartMenu() {
+    Window::Instance() -> setResizeCallback(nullptr);
+
     races . clear();
     maps . clear();
     languages . clear();
@@ -108,6 +123,7 @@ StartMenu::~StartMenu() {
     delete bgMain;
 
     delete bgOptions;
+    delete optionsP;
     delete languageP;
     delete languageCb,
     delete resolutionP;
@@ -115,6 +131,7 @@ StartMenu::~StartMenu() {
     delete buttonAccept;
 
     delete bgPlay;
+    delete playP;
     delete racesP;
     delete racesCb;
     delete mapsP;
@@ -148,6 +165,7 @@ void StartMenu::setHUDEvents() {
         SoundSystem::Instance() -> playSFXEvent("MenuClick");
         bgOptions -> hide();
         bgMain -> show();
+        Window::Instance() -> setResolution(resolutionCb->getSelectedOption());
     });
 
 	mapsCb -> setCallback([this] (bool a) {

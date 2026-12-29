@@ -34,6 +34,9 @@ class StartMenu {
         void setHUDEvents();
 
     private:
+        //Place the menus inside the frame of the background. Called when the size changes.
+        void centerMenus();
+
 		std::vector<std::string> races;
 		std::vector<std::string> maps;
 		std::vector<std::string> map_paths;
@@ -56,6 +59,9 @@ class StartMenu {
         //Panel where are going to be shown the options menu buttons.
         Panel *bgOptions;
 
+        //Title of the options menu.
+        Label *optionsP;
+
         //Text of the language of the game.
         Label *languageP;
 
@@ -73,6 +79,9 @@ class StartMenu {
         
         //Panel where are going to be shown the options for the game.
         Panel *bgPlay;
+
+        //Title of the options for the game.
+        Label *playP;
 
         //Text of the civilization for the human player.
         Label *racesP;

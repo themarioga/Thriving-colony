@@ -84,6 +84,18 @@ std::string ComboBox::getSelectedOptionText() {
     return options.at(combobox->selectedIndex());
 }
         
+void ComboBox::setSelectedOption(i32 option) {
+    combobox->setSelectedIndex(option);
+}
+
+void ComboBox::setFontSize(i32 size) {
+    combobox -> setFontSize(size);
+}
+
+void ComboBox::setFixedSize(Vector2<i32> size) {
+    combobox -> setFixedSize(Eigen::Vector2i(size.x, size.y));
+}
+
 nanogui::Widget *ComboBox::getGUIElement() {
     return combobox; 
 }

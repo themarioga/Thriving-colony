@@ -24,7 +24,7 @@ class Widget : public GUIElement {
         
         void setTooltip(std::string text);
         
-        void setVerticalLayout();
+        void setVerticalLayout(i32 spacing = 6);
         void setGroupLayout();
         
         nanogui::Widget *getGUIElement();

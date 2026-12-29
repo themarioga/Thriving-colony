@@ -24,6 +24,7 @@ class Button : public GUIElement{
         
         void setPosition(Vector2<i32> position);
         void setSize(Vector2<i32> size);
+        void setFontSize(i32);
 
         void setTooltip(std::string text);
         void setText(std::string text);

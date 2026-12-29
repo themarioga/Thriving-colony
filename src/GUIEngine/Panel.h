@@ -27,7 +27,9 @@ class Panel : public GUIElement {
         void setTitle(std::string t);
         void setTooltip(std::string text);
         
-        void setVerticalLayout();
+        void setVerticalLayout(i32 spacing = 6);
+        // Without background, header nor shadow. Before adding its children
+        void setTransparent();
         void setGroupLayout();
 
         void refreshLayout();

@@ -1,4 +1,19 @@
 #include "Window.h"
+#include "Compositor.h"
+
+// Resolutions of the game
+static const Resolution RESOLUTIONS[] = {
+    {"HD Ready", 1280, 720},
+    {"Full HD", 1920, 1080},
+    {"2K", 2560, 1440},
+    {"4K", 3840, 2160}
+};
+
+// nanogui does not have a public method to change the scale
+class ScaledScreen : public nanogui::Screen {
+    public:
+        void setScale(f32 s) { mPixelRatio = s; }
+};
 
 Window* Window::pinstance = 0;
 
@@ -11,6 +26,8 @@ Window* Window::Instance() {
 
 Window::Window() {
     closeWindow = false;
+    currentResolution = 0;
+    lastKeepCompositor = 0;
     
     if (!glfwInit()) {
 		std::cerr << "Error al inicializar GLFW" << std::endl;
@@ -26,18 +43,81 @@ Window::~Window() {
     //ToDo: destructor
 }
 
-void Window::Init(i32 width, i32 height) {
-    int wWidth, wHeight;
-    const GLFWvidmode *screen = glfwGetVideoMode(glfwGetPrimaryMonitor());
+void Window::loadResolutions() {
+    GLFWmonitor *monitor = glfwGetPrimaryMonitor();
+    const GLFWvidmode *screen = glfwGetVideoMode(monitor);
+    if (screen == nullptr) {
+        std::cerr << "Error: no se ha encontrado ningun monitor" << std::endl;
+        glfwTerminate();
+        exit(1);
+    }
 
-    wWidth = screen->width;
-    wHeight = screen->height;
+    i32 count = 0;
+    const GLFWvidmode *modes = glfwGetVideoModes(monitor, &count);
 
-    if (width > wWidth) width = wWidth;
-    if (height > wHeight) height = wHeight;
+    resolutions.clear();
+    for (const Resolution &r : RESOLUTIONS) {
+        for (i32 i = 0; i < count; i++) {
+            if (modes[i].width == r.width && modes[i].height == r.height) {
+                resolutions.push_back(r);
+                break;
+            }
+        }
+    }
+    if (resolutions.empty()) resolutions.push_back({"Monitor", screen->width, screen->height});
+
+    currentResolution = 0;
+    i32 best = -1;
+    for (std::size_t i = 0; i < resolutions.size(); i++) {
+        i32 difference = std::abs(resolutions[i].width - screen->width) + std::abs(resolutions[i].height - screen->height);
+        if (best < 0 || difference < best) {
+            best = difference;
+            currentResolution = i;
+        }
+    }
+}
+
+const std::vector<Resolution>& Window::getResolutions() const {
+    return resolutions;
+}
+
+i32 Window::getCurrentResolution() const {
+    return currentResolution;
+}
+
+void Window::setResolution(i32 r) {
+    if (r < 0 || r >= (i32)resolutions.size() || r == currentResolution) return;
+    currentResolution = r;
+
+    // The size of everything else changes in the callback of the framebuffer
+    GLFWmonitor *monitor = glfwGetPrimaryMonitor();
+    glfwSetWindowMonitor(window, monitor, 0, 0, resolutions[r].width, resolutions[r].height, glfwGetVideoMode(monitor)->refreshRate);
+    keepCompositor(window);
+}
+
+void Window::scaleGUI() {
+    static_cast<ScaledScreen*>(gui) -> setScale(std::min(windowWidth / 1280.0f, windowHeight / 720.0f));
+    gui -> resizeCallbackEvent(windowWidth, windowHeight);
+}
+
+void Window::resize(i32 width, i32 height) {
+    // It has no size while it is minimized
+    if (width <= 0 || height <= 0) return;
 
     windowWidth = width;
     windowHeight = height;
+    screenCenter.set(width/2, height/2);
+
+    engine -> setWindowSize(width, height);
+    scaleGUI();
+    triggerResizeCallback(width, height);
+}
+
+void Window::Init() {
+    loadResolutions();
+
+    windowWidth = resolutions[currentResolution].width;
+    windowHeight = resolutions[currentResolution].height;
     screenCenter = Vector2<i32>(windowWidth/2, windowHeight/2);
 
     glfwSetTime(0);
@@ -50,6 +130,9 @@ void Window::Init(i32 width, i32 height) {
 	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); // To make MacOS happy; should not be needed
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
+    // Otherwise GLFW chooses the highest one, which also changes the mode of the monitor
+    glfwWindowHint(GLFW_REFRESH_RATE, glfwGetVideoMode(glfwGetPrimaryMonitor())->refreshRate);
+
     // Create an application window with the following settings:
     window = glfwCreateWindow(windowWidth, windowHeight, "Thriving Colony", glfwGetPrimaryMonitor(), nullptr);
     if (window == nullptr) {
@@ -61,6 +144,7 @@ void Window::Init(i32 width, i32 height) {
     std::cout << "Info: estas usando la version de OpenGL " <<  glfwGetWindowAttrib(window, GLFW_CONTEXT_VERSION_MAJOR) << "." << glfwGetWindowAttrib(window, GLFW_CONTEXT_VERSION_MINOR) << std::endl;
 
     glfwMakeContextCurrent(window);
+    keepCompositor(window);
 
     engine = new OBDEngine();
 	engine -> Init(windowWidth, windowHeight);
@@ -71,8 +155,11 @@ void Window::Init(i32 width, i32 height) {
 	glGenVertexArrays(1, &VAO);
 
     // create gui manager    
-    gui = new nanogui::Screen();
+    gui = new ScaledScreen();
     gui -> initialize(window, true);
+    // Wait for the monitor before showing each frame, whatever the default of the driver is
+    glfwSwapInterval(1);
+    scaleGUI();
 
     glfwSetWindowUserPointer(window, gui);
 
@@ -84,12 +171,7 @@ void Window::Init(i32 width, i32 height) {
 
     glfwSetFramebufferSizeCallback(window,
         [](GLFWwindow *w, i32 width, i32 height) {
-			Window::Instance() -> getEngine() -> setWindowSize(width, height);
-            Window::Instance() -> getGUIEnvironment() -> resizeCallbackEvent(width, height);
-			Window::Instance() -> windowWidth = width;
-			Window::Instance() -> windowHeight = height;
-    		Window::Instance() -> screenCenter.set(width/2, height/2);
-			Window::Instance() -> triggerResizeCallback(width, height);
+            Window::Instance() -> resize(width, height);
         }
     );
 
@@ -127,6 +209,13 @@ void Window::endScene() {
 	glBindVertexArray(0);
     glEnable(GL_DEPTH_TEST);
 	glfwSwapBuffers(window);
+
+    // Once per second, in case it has been lost
+    if (glfwGetTime() - lastKeepCompositor >= 1) {
+        keepCompositor(window);
+        lastKeepCompositor = glfwGetTime();
+    }
+
     glfwPollEvents();
 }
 

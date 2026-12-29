@@ -29,7 +29,7 @@ Game::~Game() {
 }
 
 void Game::Init() {
-	Window::Instance() -> Init(1280, 720);
+	Window::Instance() -> Init();
 	IO::Instance() -> Init();
     /* Cargar cursores */
     IO::Instance()->loadImageIcon("media/icons/Mouse/cursor_azul.png");

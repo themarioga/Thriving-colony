@@ -8,11 +8,43 @@
 #include <Types.h>
 #include <MathEngine/Vector2.h>
 
+struct Resolution {
+    std::string name;
+    i32 width;
+    i32 height;
+};
+
 class Window {
     public:
         static Window* Instance();
 
-		void Init(i32, i32);
+        /**
+         * @brief Create the full screen window, with the supported resolution that is closest
+         * to the one of the monitor.
+         */
+		void Init();
+
+        /**
+         * @brief Get the resolutions of the game that the monitor can show. If it can not show
+         * any of them, the only one is the current one of the monitor.
+         *
+         * @return const std::vector<Resolution>&
+         */
+        const std::vector<Resolution>& getResolutions() const;
+
+        /**
+         * @brief Get the resolution in use.
+         *
+         * @return i32 position in getResolutions().
+         */
+        i32 getCurrentResolution() const;
+
+        /**
+         * @brief Change the resolution of the game.
+         *
+         * @param i32 position in getResolutions().
+         */
+        void setResolution(i32);
 
         void handleGUIEvents();
 
@@ -120,6 +152,17 @@ class Window {
         Window &operator = (const Window & );
     private:
         void setGLAttributes();
+
+        // Fill the list of resolutions and choose the closest one to the monitor
+        void loadResolutions();
+        // Adapt everything to the size of the window
+        void resize(i32, i32);
+        // The interface is designed for 1280x720: scale it to the size of the window
+        void scaleGUI();
+
+        std::vector<Resolution> resolutions;
+        i32 currentResolution;
+        f64 lastKeepCompositor;
 
         static Window* pinstance;
 

@@ -67,8 +67,19 @@ void Panel::setTitle(std::string t) {
     panel -> setTitle(t);
 }
 
-void Panel::setVerticalLayout() {
-   panel -> setLayout(new nanogui::BoxLayout(nanogui::Orientation::Vertical, nanogui::Alignment::Middle, 0, 6));
+void Panel::setVerticalLayout(i32 spacing) {
+   panel -> setLayout(new nanogui::BoxLayout(nanogui::Orientation::Vertical, nanogui::Alignment::Middle, 0, spacing));
+}
+
+void Panel::setTransparent() {
+    nanogui::Theme *t = new nanogui::Theme(Window::Instance() -> getGUIEnvironment() -> nvgContext());
+    nanogui::Color none(0, 0);
+    t -> mWindowFillUnfocused = none;
+    t -> mWindowFillFocused = none;
+    t -> mDropShadow = none;
+    t -> mWindowDropShadowSize = 0;
+    panel -> setTheme(t);
+    panel -> setTitle("");
 }
 
 void Panel::setGroupLayout() {

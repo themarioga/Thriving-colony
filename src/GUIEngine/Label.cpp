@@ -54,6 +54,10 @@ bool Label::isVisible() {
     return label -> visible();
 }
 
+void Label::setFontSize(i32 size) {
+    label -> setFontSize(size);
+}
+
 nanogui::Widget *Label::getGUIElement() {
     return label;
 }

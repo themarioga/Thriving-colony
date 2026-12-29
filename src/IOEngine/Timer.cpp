@@ -1,4 +1,5 @@
 #include "Timer.h"
+#include <cmath>
 #include "IO.h"
 #include "../GraphicEngine/Window.h"
 
@@ -35,9 +36,13 @@ void Timer::tick() {
     if (running) {
         if (maxDuration >= 0 && elapsedTime >= maxDuration) {
             if (callback != nullptr) callback();
-            if (loop) restart();
-            else running = false;
-            return;
+            if (!loop) {
+                running = false;
+                return;
+            }
+            // Keep the time left over, so that the speed does not depend on the framerate
+            elapsedTime = (maxDuration > 0) ? std::fmod(elapsedTime, maxDuration) : 0;
+            running = true;
         }
         elapsedTime += Window::Instance() -> getDeltaTime();
     }

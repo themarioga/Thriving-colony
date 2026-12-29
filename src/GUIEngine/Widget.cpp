@@ -37,8 +37,8 @@ void Widget::setTooltip(std::string t) {
     widget -> setTooltip(t);
 }
 
-void Widget::setVerticalLayout() {
-   widget -> setLayout(new nanogui::BoxLayout(nanogui::Orientation::Vertical, nanogui::Alignment::Middle, 0, 6));
+void Widget::setVerticalLayout(i32 spacing) {
+   widget -> setLayout(new nanogui::BoxLayout(nanogui::Orientation::Vertical, nanogui::Alignment::Middle, 0, spacing));
 }
 
 void Widget::setGroupLayout() {

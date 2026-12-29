@@ -70,6 +70,10 @@ void Button::refreshButton() {
 void Button::setBackgroundColor(i32 a, i32 r, i32 g, i32 b) {
     button -> setBackgroundColor(nanogui::Color(r, g, b, a));
 }
+void Button::setFontSize(i32 size) {
+    button -> setFontSize(size);
+}
+
 nanogui::Widget *Button::getGUIElement() {
     return button; 
 }

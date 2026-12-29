@@ -24,9 +24,13 @@ class ComboBox : public GUIElement {
         void removeOption(i32 option);
         i32 getSelectedOption();
         std::string getSelectedOptionText();
+        void setSelectedOption(i32 option);
         
         void setPosition(Vector2<i32> position);
         void setSize(Vector2<i32> size);
+        void setFontSize(i32);
+        // Unlike setSize, the layouts respect it
+        void setFixedSize(Vector2<i32>);
         
         void setTooltip(std::string text);
         void setCallback(std::function<void(bool)> callback);
