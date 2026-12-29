@@ -273,7 +273,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **IA enemiga**: [specs/ia/](specs/ia/), spec abierto. Antes de implementarlo hay que preguntar al usuario las tres decisiones de su sección 7.
 
-**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. Es una propuesta del 29-12-2026 en fases 0-7, todas pendientes. Nada de `src/` la implementa.
+**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. El spec está cerrado desde el 30-12-2026, con las decisiones tomadas; RmlUi irá como submódulo. Fases 0-7, sin empezar. Nada de `src/` la implementa.
 
 ## Guía de cambios
 

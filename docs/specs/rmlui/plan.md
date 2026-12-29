@@ -1,5 +1,7 @@
 # Migrar la interfaz a RmlUi: plan
 
+Estado: listo para empezar, ninguna fase hecha.
+
 Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
 ## Reglas
@@ -11,9 +13,10 @@ Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué
 
 ## Fase 0. Preparación
 
-- [ ] Decidir los tres puntos de la sección 9 de la especificación.
+- [x] Tomar las decisiones de la sección 9 de la especificación (30-12-2026).
+- [ ] Unir `arreglos-y-specs` a `master` y subirlo.
 - [ ] Instalar FreeType: `sudo apt install libfreetype-dev`.
-- [ ] Crear la rama `rmlui`.
+- [ ] Crear la rama `rmlui` desde `master`.
 - [ ] Guardar capturas de todas las pantallas actuales, en los dos idiomas y a 1280x720 y 1920x1080, para comparar.
 - [ ] Pasar el juego a C++17.
 
@@ -23,8 +26,9 @@ Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué
 
 Es la fase que decide si se sigue. No migra ninguna pantalla.
 
-- [ ] Añadir `extern/RmlUi` con lo necesario: `Include`, `Source/Core`, `Source/Debugger`, el dibujado de OpenGL 3, la parte de GLFW y la licencia.
-- [ ] Compilarlo desde el Makefile en `obj/RmlUi/`.
+- [ ] Añadir el submódulo `extern/RmlUi` (`https://github.com/mikke89/RmlUi.git`), en el commit de la versión 6.3 y con `shallow = true`.
+- [ ] Compilar desde el Makefile en `obj/RmlUi/` solo el núcleo, el depurador, el dibujado de OpenGL 3 y la parte de GLFW.
+- [ ] Parar `make` con un mensaje claro si falta el submódulo, y explicar en el README cómo descargarlo.
 - [ ] Crear `UI` y `UISystem`: arranque, cierre, tamaño, escala y registro.
 - [ ] Dibujar un documento de prueba en `Window::endScene`, sobre el menú y sobre una partida.
 - [ ] Restaurar el estado de OpenGL que necesita el motor.
@@ -75,8 +79,9 @@ La parte más grande.
 - [ ] Botones de edificios como lista, con grupos, colores y visibilidad.
 - [ ] Ayudas emergentes, sin salirse de la pantalla.
 - [ ] Panel de la ciudad: pestañas, lista de tropas y colas con progreso.
-- [ ] El mapa ignora los clics y la rueda que son de la interfaz.
-- [ ] Arreglar los errores de la sección 6 que se hayan aprobado, en commits separados.
+- [ ] `isOverGUI()` pregunta a `UI`: el mapa sigue ignorando los clics y la rueda que son de la interfaz.
+- [ ] Mostrar el botón de `AdvancedR` en el establo, con su texto en los dos idiomas, en un commit separado.
+- [ ] Repasar la sección 6: ningún fallo ya arreglado ha vuelto.
 
 **Comprobar:**
 - Construir cada edificio desde su botón, y que aparece solo en los mapas que lo permiten.
@@ -87,17 +92,17 @@ La parte más grande.
 
 ## Fase 6. Quitar nanogui
 
-- [ ] Borrar `../../../src/GUIEngine`, `include/nanogui`, `include/nanovg`, `lib/libnanogui.so` y `lib/libnanovg.a`.
+- [ ] Borrar `src/GUIEngine`, `include/nanogui`, `include/nanovg`, `lib/libnanogui.so` y `lib/libnanovg.a`.
 - [ ] Quitar nanogui y Eigen del Makefile. Algunas cabeceras usan `<map>` sin incluirlo, porque hoy les llega a través de Eigen; hay que añadirlo.
-- [ ] Actualizar el README.
+- [ ] Actualizar el README, `CLAUDE.md` y `docs/CODEBASE_MAP.md`.
 - [ ] Compilar desde cero en una carpeta limpia, siguiendo solo el README.
 
-**Comprobar:** los ocho criterios de aceptación de la sección 7 de la especificación.
+**Comprobar:** los diez criterios de aceptación de la sección 7 de la especificación.
 
 ## Fase 7. Cierre
 
 - [ ] Que lo pruebe una persona en su escritorio: ventana, pantalla completa, sonido y tacto general.
-- [ ] Unir la rama a `master`.
+- [ ] Unir la rama a `master`, con permiso del usuario.
 - [ ] Si se quiere, empezar el rediseño, ya solo con RML y RCSS.
 
 ## Orden y dependencias
