@@ -12,7 +12,7 @@ total_tokens: 3869770
 
 ## Visión general
 
-Thriving Colony es un juego de estrategia en tiempo real (RTS) en C++11 para Linux. El jugador construye una ciudad, recluta escuadrones y se enfrenta a una IA. El renderizado lo hace **OBDEngine**, un motor propio que vive en un repositorio hermano (`../OBDEngine`).
+Thriving Colony es un juego de estrategia en tiempo real (RTS) en C++17 para Linux. El jugador construye una ciudad, recluta escuadrones y se enfrenta a una IA. El renderizado lo hace **OBDEngine**, un motor propio que vive en un repositorio hermano (`../OBDEngine`).
 
 ```mermaid
 graph TB

@@ -27,7 +27,7 @@ DBG = lldb
 # The ones of the engine go first: it has to be used with its own versions of json and aabbtree
 CPPFLAGS = -I$(ENGINEPATH)/include -I$(ENGINEPATH)/include/OBDEngine -I/usr/include -I/usr/include/eigen3 -I$(PROJECTROOT)/include -I$(PROJECTROOT)/include/nanovg
 # Compiler params
-CPPFLAGS += -g -O3 -std=c++11 -m64 -ffast-math -pthread -Wall -Wno-macro-redefined -Wno-unused-value -Wno-delete-non-virtual-dtor -Wno-nan-infinity-disabled -DGL_GLEXT_PROTOTYPES -DUSEVIDEO
+CPPFLAGS += -g -O3 -std=c++17 -m64 -ffast-math -pthread -Wall -Wno-macro-redefined -Wno-unused-value -Wno-delete-non-virtual-dtor -Wno-nan-infinity-disabled -DGL_GLEXT_PROTOTYPES -DUSEVIDEO
 # Lib paths
 # At run time the libraries of the system go before ./lib, whose libstdc++ is too old for the engine,
 # and with --disable-new-dtags the paths are also used for the libraries of the libraries

@@ -2,9 +2,9 @@
 
 ## Resumen del código
 
-RTS en C++11 para Linux: el jugador construye una ciudad, recluta escuadrones y lucha contra una IA basada en un árbol de comportamiento. El renderizado lo hace OBDEngine, un motor propio que vive en el repositorio hermano `../OBDEngine`.
+RTS en C++17 para Linux: el jugador construye una ciudad, recluta escuadrones y lucha contra una IA basada en un árbol de comportamiento. El renderizado lo hace OBDEngine, un motor propio que vive en el repositorio hermano `../OBDEngine`.
 
-**Tecnologías**: C++11, OBDEngine (OpenGL 3.3), GLFW, nanogui, FMOD Studio, nlohmann/json, Make y clang.
+**Tecnologías**: C++17, OBDEngine (OpenGL 3.3), GLFW, nanogui, FMOD Studio, nlohmann/json, Make y clang.
 **Estructura**: `src/` tiene la partida, los estados y los menús en la raíz, y un motor por subcarpeta (`AIEngine`, `GraphicEngine`, `GUIEngine`, `IOEngine`, `PathPlanner`, `SoundEngine`, `WorldEngine`, `MathEngine`). Los datos del juego están en `media/`, en JSON.
 **Compilar y ejecutar**: `make -j` y `make run`, siempre desde la raíz.
 

@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: plan
 
-Estado: listo para empezar, ninguna fase hecha.
+Estado: fase 0 casi hecha; solo falta instalar FreeType.
 
 Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
@@ -14,11 +14,11 @@ Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué
 ## Fase 0. Preparación
 
 - [x] Tomar las decisiones de la sección 9 de la especificación (30-12-2026).
-- [ ] Unir `arreglos-y-specs` a `master` y subirlo.
+- [x] Unir `arreglos-y-specs` a `master` y subirlo.
 - [ ] Instalar FreeType: `sudo apt install libfreetype-dev`.
-- [ ] Crear la rama `rmlui` desde `master`.
-- [ ] Guardar capturas de todas las pantallas actuales, en los dos idiomas y a 1280x720 y 1920x1080, para comparar.
-- [ ] Pasar el juego a C++17.
+- [x] Crear la rama `rmlui` desde `master`.
+- [x] Guardar capturas de todas las pantallas actuales, en los dos idiomas y a 1280x720 y 1920x1080, para comparar. Están en `test/capturas-nanogui/` y el programa que las hace, en `test/herramientas/`. Git ignora `test/`, así que solo existen en el equipo de desarrollo.
+- [x] Pasar el juego a C++17.
 
 **Terminada cuando:** el juego funciona igual en C++17 y están las capturas.
 
