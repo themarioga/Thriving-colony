@@ -7,6 +7,9 @@
 #include "IOEngine/IO.h"
 #include "GraphicEngine/Window.h"
 
+// Distance that the camera keeps from the edges of the terrain
+static const f32 EDGE_DISTANCE = 200.0f;
+
 CameraController::CameraController() {
 	//Camera 
     camera = new Camera();
@@ -28,6 +31,7 @@ CameraController::CameraController() {
 	initialZoomDistance = zoomDistanceFromTarget;
 	minZoom = 400;
 	maxZoom = 1000;
+	mapSize = Vector2<f32>(10240, 10240);
     zoomMode = false;
 
 	// Cam rotation and inclination initializations
@@ -57,10 +61,7 @@ CameraController::~CameraController() {
 void CameraController::Init(Vector3<f32> v) {
 	//Set camera and target positions
 	tarPos = v;
-	camPos = tarPos.rotateFromPoint(zoomDistanceFromTarget, rotateDegrees.x, rotateDegrees.y);
-
-    camera -> setTargetPosition(tarPos);
-	camera -> setCameraPosition(camPos);
+	placeCamera();
 
 	// From further away, the map moves faster
 	initialZoomDistance = zoomDistanceFromTarget;
@@ -145,17 +146,36 @@ void CameraController::updateCamera(f32 deltaTime) {
 	}
 
     if (movementMode || rotationOrInclinationMode || zoomMode || centerCameraMode) {
-		tarPos.y = Map::Instance() -> getTerrain() -> getY(tarPos.x, tarPos.z);
-		camPos = tarPos.rotateFromPoint(zoomDistanceFromTarget, rotateDegrees.x, rotateDegrees.y);
-
-		f32 camHeight = camPos.y - tarPos.y;
-		f32 mapHeight = Map::Instance() -> getTerrain() -> getY(camPos.x, camPos.z);
-
-		camPos.y = mapHeight + camHeight;
-
-		camera -> setTargetPosition(tarPos);
-		camera -> setCameraPosition(camPos);
+		placeCamera();
     }
+}
+
+void CameraController::placeCamera() {
+	Terrain *terrain = Map::Instance() -> getTerrain();
+
+	tarPos.y = terrain -> getY(tarPos.x, tarPos.z);
+	Vector3<f32> offset = tarPos.rotateFromPoint(zoomDistanceFromTarget, rotateDegrees.x, rotateDegrees.y) - tarPos;
+
+	// Out of the terrain there is no ground, and the map would be seen from below. So near the
+	// edges the camera is placed more above the target, at the same distance
+	f32 inside = 1.0f;
+	if (offset.x < 0) inside = std::min(inside, (EDGE_DISTANCE - tarPos.x) / offset.x);
+	if (offset.x > 0) inside = std::min(inside, (mapSize.x - EDGE_DISTANCE - tarPos.x) / offset.x);
+	if (offset.z < 0) inside = std::min(inside, (EDGE_DISTANCE - tarPos.z) / offset.z);
+	if (offset.z > 0) inside = std::min(inside, (mapSize.y - EDGE_DISTANCE - tarPos.z) / offset.z);
+	if (inside < 1.0f) {
+		// Never completely above, because the camera would not know where the top of the screen is
+		inside = std::max(inside, 0.05f);
+		offset.x *= inside;
+		offset.z *= inside;
+		offset.y = sqrtf(powf(zoomDistanceFromTarget, 2) - powf(offset.x, 2) - powf(offset.z, 2));
+	}
+
+	camPos = tarPos + offset;
+	camPos.y = terrain -> getY(camPos.x, camPos.z) + offset.y;
+
+	camera -> setTargetPosition(tarPos);
+	camera -> setCameraPosition(camPos);
 }
 
 void CameraController::Move() {

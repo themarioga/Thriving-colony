@@ -230,6 +230,7 @@ void Map::Init() {
 
     //Init camera controller
     camera = new CameraController();
+	camera -> mapSize = Vector2<f32>(j["map"]["size"]["width"].get<int>(), j["map"]["size"]["height"].get<int>());
 	camera -> minZoom = j["camera"]["zoom"]["min"].get<int>();
 	camera -> maxZoom = j["camera"]["zoom"]["max"].get<int>();
 	camera -> zoomDistanceFromTarget = j["camera"]["zoom"]["initialDistanceFromTarget"].get<int>();

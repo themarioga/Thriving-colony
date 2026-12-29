@@ -108,6 +108,9 @@ class CameraController {
 		//Initial rotation degrees of the camera.
 		Vector2<f32> rotateDegrees;
 
+		//Size of the terrain, that the camera does not leave
+		Vector2<f32> mapSize;
+
 		//Zoom distance from target
 		f32 zoomDistanceFromTarget;
 	private:
@@ -120,6 +123,11 @@ class CameraController {
 		* @param deltaTime 
 		*/
 		void updateCamera(f32 deltaTime);
+
+		/**
+		* @brief Calculate the position of the camera from the target, the zoom, the rotation and the inclination.
+		*/
+		void placeCamera();
 
 		//Pointer to the current active camera.
 		Camera *camera;
