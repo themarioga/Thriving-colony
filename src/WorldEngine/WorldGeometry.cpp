@@ -7,6 +7,7 @@
 #include <Building.h>
 #include <Unit.h>
 #include <priorityqueue/PriorityQueue.h>
+#include <algorithm>
 #include <cstdlib> 
 
 WorldGeometry* WorldGeometry::pinstance = 0;
@@ -30,12 +31,7 @@ WorldGeometry::WorldGeometry():mCells(),
 {}
 
 WorldGeometry::~WorldGeometry() {
-    for (std::size_t i = 0; i < mCells.size(); i++) {
-        delete mCells[i];
-    }
-    mCells.clear();
-    cellsDistance.clear();
-    delete quadTree;
+    Clear();
 }
 
 const f32 PI = 3.14159265359f;
@@ -62,9 +58,9 @@ void WorldGeometry::Init(i32 _cellSize, i32 _mapX, i32 _mapY, i32 _quadDepth) {
                 squadPosition[i][j] = Vector2<f32>(0, 0);
             }
             else {
-                gradesPerUnit = (360 / squadPosition[i].size()) * j * (PI / 180.0f);
+                gradesPerUnit = (360.0f / squadPosition[i].size()) * j * (PI / 180.0f);
+                squadPosition[i][j] = Vector2<f32>(radius * std::cos(gradesPerUnit), radius * std::sin(gradesPerUnit));
             }
-            squadPosition[i][j] = Vector2<f32>(radius * std::cos(gradesPerUnit), radius * std::sin(gradesPerUnit)); 
         }
     }
 /* Especifies the N cells each axis has */    
@@ -122,9 +118,13 @@ void WorldGeometry::Init(i32 _cellSize, i32 _mapX, i32 _mapY, i32 _quadDepth) {
 }
 
 void WorldGeometry::Clear() {
+    for (std::size_t i = 0; i < mCells.size(); i++) {
+        delete mCells[i];
+    }
     mCells.clear();
     cellsDistance.clear();
     delete quadTree;
+    quadTree = nullptr;
 }
 
 void WorldGeometry::build(Building* buildingPtr) {
@@ -162,25 +162,13 @@ bool WorldGeometry::checkHitBoxCollision(const Box2D& hitBox, bool amplifyBox) c
 }
 
 Vector2<f32> WorldGeometry::correctBuildingPosition(Vector2<f32> targetPos, const Box2D& hitbox) const{
-    Vector2<f32> correctOne(0, 0);
-    Cell* dummy = positionToCell(targetPos);
-    Vector2<f32> storage;
-    /* Change this method */
-    if ( hitbox.getCellsX() % 2 == 0) {
-        storage = dummy->getHitbox().TopLeft();
-        correctOne = storage;
-        storage -= cellSize / 2;
-        storage.x -= (hitbox.getCellsX() / 2) * (cellSize / 2);
-        storage.y -= (hitbox.getCellsY() / 2) * (cellSize / 2);
-    }
-    else {
-        storage = dummy->getHitbox().Center();
-        correctOne = storage;
-        storage.x -= (hitbox.getCellsX() - 1) * (cellSize / 2);
-        storage.y -= (hitbox.getCellsY() - 1) * (cellSize / 2);
-    }
-    
-    return correctOne;
+    const Box2D& cell = positionToCell(targetPos)->getHitbox();
+    // With an even number of cells the center of the building is between two of them.
+    // Each axis goes on its own, because there are buildings that are not square
+    return Vector2<f32>(
+        (hitbox.getCellsX() % 2 == 0) ? cell.Left() : cell.Center().x,
+        (hitbox.getCellsY() % 2 == 0) ? cell.Top() : cell.Center().y
+    );
 }
 
 /* Semms that is working (yay) */
@@ -202,6 +190,7 @@ Cell* WorldGeometry::getValidCell(Vector2<f32> referenceTarget, Vector2<f32> ref
     /* Priority queue, that orders the weights of each iterated Cell */
     IndexedPriorityQLow<float> pq(FCosts, maxCells);
     pq.insert(sourceCell->getIndex());
+    searchFrontier[sourceCell->getIndex()] = sourceCell;
     /* Algorithm start */ 
     while(!pq.empty()) {
         i32 closestIndex = pq.Pop();
@@ -220,7 +209,7 @@ Cell* WorldGeometry::getValidCell(Vector2<f32> referenceTarget, Vector2<f32> ref
             return validCell; 
         }
     /* Get neighbors of the chosen cell */
-        std::vector<Cell*> neighbors = getNeighbors(closestIndex);
+        const std::vector<Cell*>& neighbors = getNeighbors(closestIndex);
     /* Calculate the cost for each neighbor to the targetCell */
         for (i32 i = 0; i < neighbors.size(); i++) {
             i32 potentialNode = neighbors[i]->getIndex();
@@ -233,32 +222,33 @@ Cell* WorldGeometry::getValidCell(Vector2<f32> referenceTarget, Vector2<f32> ref
                 pq.insert(potentialNode);
                 searchFrontier[potentialNode] = indexToCell(closestIndex);
             }
-        /* Fix this method, isn't working properly */
+        /* There is a shorter way to a cell that is still in the queue */
             else if ((GCost < GCosts[potentialNode]) && (shortestPath[potentialNode] == nullptr)) {
                 FCosts[potentialNode] = GCost + HCost;
                 GCosts[potentialNode] = GCost;
 
                 searchFrontier[potentialNode] = indexToCell(closestIndex);
+                pq.ChangePriority(potentialNode);
             }    
         }
     }
     return validCell;
 }
 
-Cell* WorldGeometry::positionToCell(Vector2<f32> position) const{
-    i32 idx = (i32)((maxCellsX) * position.x / mapAxis.x) + 
-                ((i32)((maxCellsY) * position.y / mapAxis.y) * maxCellsX);
+Vector2<f32> WorldGeometry::clampToMap(Vector2<f32> position) const{
+    return Vector2<f32>(
+        std::max(0.0f, std::min((f32)mapAxis.x, position.x)),
+        std::max(0.0f, std::min((f32)mapAxis.y, position.y))
+    );
+}
 
-    if (idx < 0 || idx > maxCells) {
-        return nullptr;
-    }
-    if (idx == maxCells) {
-        idx = maxCells - 1;
-    }
-    
-    Cell* tmp = mCells.at(idx); 
-    
-    return tmp;
+Cell* WorldGeometry::positionToCell(Vector2<f32> position) const{
+    position = clampToMap(position);
+    // The last edge of the map belongs to the last cell
+    const i32 x = std::min((i32)(maxCellsX * position.x / mapAxis.x), maxCellsX - 1);
+    const i32 y = std::min((i32)(maxCellsY * position.y / mapAxis.y), maxCellsY - 1);
+
+    return mCells.at(y * maxCellsX + x);
 }
 
 Cell* WorldGeometry::indexToCell(i32 index) const{

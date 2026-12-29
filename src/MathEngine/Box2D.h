@@ -6,9 +6,7 @@
 class Box2D
 {
     public:
-    // ToDo: Fix this two constructors
         Box2D();
-        Box2D(Vector2<f32> vectorPosition, f32 sizeX, f32 sizeY);
     // Constructor
         Box2D(Vector2<f32> tl, Vector2<f32> br);
     /* Move hitbox */
@@ -40,7 +38,7 @@ class Box2D
         Vector2<f32> m_vCenter;
         Vector2<f32> m_vTopRight;
         Vector2<f32> m_vBottomLeft;
-        /* Super sida */
+        /* Size in cells of the map */
         i32 cellsX;
         i32 cellsY;
 };

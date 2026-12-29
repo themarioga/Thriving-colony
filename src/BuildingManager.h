@@ -140,6 +140,9 @@ class BuildingManager {
 
 		//True if there is a building selected to be built and false in other case.
         bool buildingMode;
+
+		//True while the key that rotates the building is held.
+		bool rotateKeyHeld;
 		
 		//Layer were the buildings will be built.
 		SceneNode *buildingLayer;

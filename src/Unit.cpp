@@ -189,6 +189,7 @@ void Unit::switchState(Enumeration::UnitState newState) {
         break;
 
         case Enumeration::UnitState::Move:
+            changeTarget(nullptr);
             chaseTimer->stop();
             enemySensorTimer->stop();
             switchUnitFigthersState(Enumeration::UnitFighterState::ufMove);
@@ -196,8 +197,10 @@ void Unit::switchState(Enumeration::UnitState newState) {
         break;
 
         case Enumeration::UnitState::AttackMove:
+            changeTarget(nullptr);
             chaseTimer->stop();
             enemySensorTimer->restart();
+            switchUnitFigthersState(Enumeration::UnitFighterState::ufMove);
             state = newState;
         break;
 
@@ -216,6 +219,8 @@ void Unit::switchState(Enumeration::UnitState newState) {
         break;
 
         case Enumeration::UnitState::Retract:
+            changeTarget(nullptr);
+            readyToEnter = false;
             chaseTimer -> stop();
             enemySensorTimer -> stop();
             switchUnitFigthersState(Enumeration::UnitFighterState::ufMove);
@@ -293,14 +298,12 @@ void Unit::chaseState() {
 
 void Unit::retractState() {
     if (readyToEnter) {
-        if (retractedCallback) retractedCallback(this);
-        for (std::size_t i = 0; i < unitFighters.size(); ++i) {
-            unitFighters[i] -> setActive(false);
-        }
-        getModel() -> setActive(false);
+        // Nobody can see it or attack it inside of the hall
+        putHostileTargetsToNull();
+        WorldGeometry::Instance() -> clearUnitCell(getPosition(), this);
+        setVisible(false);
         switchState(Enumeration::UnitState::InHome);
-        // ToDo: Aqui peta
-        //triggerRetractedCallback();        
+        triggerRetractedCallback();
     }
     else {
         moveUnit();
@@ -311,13 +314,12 @@ void Unit::moveUnit() {
     if (hasArrived()) {
         if (pathFollow.empty()) {
             if (state == Enumeration::UnitState::Retract) {
+                // It enters in the next update
                 readyToEnter = true;
-                Human::Instance() -> getUnitManager() -> unSelectTroop();
-                switchState(Enumeration::UnitState::InHome);
-                //triggerRetractedCallback();
             }
             else if (state == Enumeration::UnitState::Chase) {
-                switchState(Enumeration::UnitState::Attack);
+                // Out of range: chaseTimer looks for another path. It is not done here because,
+                // without a way to the target, it would be done in each frame
             }
             else {
                 switchState(Enumeration::UnitState::Idle);
@@ -361,7 +363,7 @@ void Unit::setUnitPosition(Vector2<f32> vectorData) {
 
 void Unit::setUnitDestination(Vector2<f32> _vectorData) {
     if (state == Enumeration::UnitState::Move) {
-        target = nullptr;
+        changeTarget(nullptr);
     }
 
     if (target == nullptr) {
@@ -380,11 +382,29 @@ void Unit::setPath(const std::list< Vector2<f32> >& path) {
     pathFollow = path;
 }
 
-void Unit::setPathToTarget(Vector2<f32> vectorData) {
-    pathManager -> createPathTo(vectorData);
+bool Unit::setPathToTarget(Vector2<f32> vectorData) {
+    bool reachable = pathManager -> createPathTo(vectorData);
     if (!pathFollow.empty()) {
         setUnitDestination(pathFollow.front());
         pathFollow.pop_front();
+    }
+    return reachable;
+}
+
+void Unit::retract(Vector2<f32> hallPosition) {
+    if (state == Enumeration::UnitState::Recruiting || state == Enumeration::UnitState::InHome
+        || state == Enumeration::UnitState::Retract) return;
+
+    switchState(Enumeration::UnitState::Retract);
+    // If the way is closed, it gets as near as possible and stays outside
+    if (!setPathToTarget(hallPosition)) switchState(Enumeration::UnitState::Move);
+}
+
+void Unit::setVisible(bool visible) {
+    getModel() -> setActive(visible);
+    bar -> setActive(visible);
+    for (std::size_t i = 0; i < unitFighters.size(); i++) {
+        unitFighters[i] -> setActive(visible);
     }
 }
 
@@ -417,8 +437,10 @@ void Unit::takeDamage(i32 _damage) {
     tookDamageTimer -> restart();
     setDamageColor();
     if (currentHP < 1) {
-        for (std::size_t i = 0; i < hostile.size(); i++) {
-            Unit* aux = (Unit*)hostile[i];
+        // A copy, because they can remove themselves from the list
+        std::vector<Entity*> attackers = hostile;
+        for (std::size_t i = 0; i < attackers.size(); i++) {
+            Unit* aux = (Unit*)attackers[i];
             aux -> setUnitDestination(aux -> getFinalDestination());
         }
         unitManager->deleteUnit(ID);
@@ -441,13 +463,13 @@ void Unit::takeDamage(i32 _damage) {
 }
 
 void Unit::setTarget(Entity *newTarget) {
-    target = newTarget;
-    if (target == nullptr) {
-        switchState(Enumeration::UnitState::Idle);
-    }
-    else{
-        target->addHostile(this);
+    changeTarget(newTarget);
+    if (target != nullptr) {
         switchState(Enumeration::UnitState::Attack);
+    }
+    // Without enemies near, the unit keeps doing what it was doing
+    else if (state == Enumeration::UnitState::Attack || state == Enumeration::UnitState::Chase) {
+        switchState(Enumeration::UnitState::Idle);
     }
 }
 

@@ -34,7 +34,12 @@ class Unit : public Entity {
         void setUnitPosition(Vector2<f32>);
         void setUnitDestination(Vector2<f32>);
         void setPath(const std::list< Vector2<f32> >&);
-        void setPathToTarget(Vector2<f32>);
+        // False if the unit can not get there: it goes as near as possible
+        bool setPathToTarget(Vector2<f32>);
+        // Goes back to the hall and enters
+        void retract(Vector2<f32> hallPosition);
+        // Shows or hides the flag, the soldiers and the health bar
+        void setVisible(bool);
         void setRecruitedCallback(std::function<void(Unit*)>);
         void setRetractedCallback(std::function<void(Unit*)>);
         void takeDamage(i32 _damage);

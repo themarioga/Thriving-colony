@@ -10,7 +10,7 @@ IO* IO::Instance() {
 }
 
 IO::IO() {
-
+    timersPaused = false;
 }
 
 IO::~IO() {
@@ -31,9 +31,14 @@ void IO::Init() {
 
 void IO::Update() {
     cursor -> refreshStates();
+    if (timersPaused) return;
 	for (int i = 0; i < timers.size(); i++) {
 		timers[i]->tick();
 	}
+}
+
+void IO::setTimersPaused(bool paused) {
+    timersPaused = paused;
 }
 
 void IO::registerTimer(Timer* t) {

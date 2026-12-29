@@ -75,17 +75,18 @@ Entity::~Entity() {
     if (model != nullptr) {
         delete model;
     }
-    hostile.clear();
     
     delete tookDamageTimer;
 
 	//Billboard
     delete bar;
-	//
-    for (std::size_t i = 0; i < hostile.size(); i++) {
-        delete hostile[i];
-    }
-    hostile.clear();
+}
+
+void Entity::changeTarget(Entity* newTarget) {
+    if (newTarget == target) return;
+    if (target != nullptr) target -> removeHostile(this);
+    target = newTarget;
+    if (target != nullptr) target -> addHostile(this);
 }
 
 void Entity::addHostile(Entity* newHostileUnit) {
@@ -103,8 +104,10 @@ void Entity::removeHostile(Entity* oldHostileUnit) {
 }
 
 void Entity::putHostileTargetsToNull() {
-    for (std::size_t i = 0; i < hostile.size(); i++) {
-        hostile[i] -> setTarget(nullptr);
+    // Each one removes itself from the list when it loses its target
+    std::vector<Entity*> attackers = hostile;
+    for (std::size_t i = 0; i < attackers.size(); i++) {
+        attackers[i] -> setTarget(nullptr);
     }
 }
 

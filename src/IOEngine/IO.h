@@ -28,6 +28,12 @@ class IO {
 		void Update();
 
 		/**
+		 * @brief Stop the time of all the timers, for the pause of the game
+		 * 
+		 */
+		void setTimersPaused(bool);
+
+		/**
 		 * @brief 
 		 * 
 		 */
@@ -86,6 +92,7 @@ class IO {
         ResourceManager *resourceManager;
 
 		std::vector<Timer*> timers;
+		bool timersPaused;
 };
 
 #endif

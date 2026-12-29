@@ -5,6 +5,7 @@ GameState::GameState() : State() {
     map = Map::Instance();
 
     gamePaused = false;
+    escapeKeyHeld = false;
     pauseMenu = nullptr;
 }
 
@@ -20,28 +21,27 @@ void GameState::Init() {
 }
 
 void GameState::Input() {
-    if (gamePaused ==  false) {
-        if (!Hud::Instance() -> getPopUpOpen()) {
-            map -> Input();
+    // Once each time that the key is pressed, even if it is held
+    bool escapeKey = IO::Instance() -> getKeyboard() -> keyPressed(GLFW_KEY_ESCAPE); //ToDo: fachada
+    bool escape = escapeKey && !escapeKeyHeld;
+    escapeKeyHeld = escapeKey;
 
-            if (IO::Instance() -> getKeyboard() -> keyPressed(GLFW_KEY_ESCAPE)) { //ToDo: fachada
-                // Si el popup esta abierto, cierralo (ToDo: no funca)
-                if (Hud::Instance() -> getPopUpOpen())
-                    Hud::Instance() -> hidePopup();
-                // Si no, pausa el juego
-                else {
-                    IO::Instance() -> getMouse() -> changeCustomIcon(0);
-                    pauseMenu = new PauseMenu();
-                    Window::Instance() -> setGUI();
-                    pauseMenu -> setHUDEvents();
-                    gamePaused = true;
-                }
-            }
-        } else {
-            IO::Instance() -> getMouse() -> changeCustomIcon(0);
-        }
-    } else {
+    if (gamePaused) {
         pauseMenu -> update();
+    } else if (Hud::Instance() -> getPopUpOpen()) {
+        IO::Instance() -> getMouse() -> changeCustomIcon(0);
+        if (escape) Hud::Instance() -> hidePopup();
+    } else {
+        map -> Input();
+
+        if (escape) {
+            IO::Instance() -> getMouse() -> changeCustomIcon(0);
+            pauseMenu = new PauseMenu();
+            Window::Instance() -> setGUI();
+            pauseMenu -> setHUDEvents();
+            gamePaused = true;
+            IO::Instance() -> setTimersPaused(true);
+        }
     }
 }
 
@@ -75,6 +75,7 @@ void GameState::CleanUp() {
 
 void GameState::cleanGamePaused() {
     gamePaused = false;
+    IO::Instance() -> setTimersPaused(false);
     delete pauseMenu;
     pauseMenu = nullptr;
 }

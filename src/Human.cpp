@@ -70,7 +70,7 @@ bool Human::getUnderAttack() {
                 xaux = it -> second -> getPosition().x - pos.x;
 
                 yaux = it -> second -> getPosition().y - pos.y;
-                dist = sqrtf(pow(xaux, 2) - pow(yaux, 2));
+                dist = sqrtf(pow(xaux, 2) + pow(yaux, 2));
 
                 if (dist <= requesterRange) {
                     underAttack = true;

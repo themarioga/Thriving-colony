@@ -81,10 +81,17 @@ class WorldGeometry{
          */
         Cell* getValidCell(Vector2<f32> referenceTarget, Vector2<f32> referenceOrigin, const Box2D& entityHitbox, bool amplifyBox = false) const;
         /**
+         * @brief Moves a position that is out of the map to the nearest edge
+         * 
+         * @param position The position to be corrected
+         * @return Vector2<f32> The same position if it is inside of the map
+         */
+        Vector2<f32> clampToMap(Vector2<f32> position) const;
+        /**
          * @brief Transforms a position (Vector2) into the cell that collides with
          * 
          * @param position The position to be transformed
-         * @return Cell* The cell colliding with the position
+         * @return Cell* The cell colliding with the position, or the nearest one if it is out of the map
          */
         Cell* positionToCell(Vector2<f32> position) const;
         /**

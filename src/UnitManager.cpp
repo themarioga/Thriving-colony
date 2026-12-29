@@ -114,7 +114,7 @@ bool UnitManager::createTroop(std::string type) {
             if (newUnit == nullptr) {
                 return false;
             }
-            newUnit -> getModel() -> setActive(false);
+            newUnit -> setVisible(false);
 			adjustUnitFighter(it->second.troops);
             newUnit -> setRecruitedCallback([&] (Unit* u) {
                 //Delete in Queue
@@ -139,9 +139,8 @@ bool UnitManager::createTroop(std::string type) {
                 //Add in Hall
                 inHallTroops->insert(std::pair<i32, Unit*>(u->getID(), u));
                 //Delete in Map
-                u -> getModel() -> setActive(false);
-                inMapTroops->erase(inMapTroops->find(u->getID()));
-
+                inMapTroops->erase(u->getID());
+                if (selectedTroop == u) unSelectTroop();
 
                 //Añadir al HUD
                 if (team == Enumeration::Team::Human) {
@@ -173,35 +172,22 @@ bool UnitManager::createTroop(std::string type) {
 //Update all troops
 void UnitManager::updateUnitManager() {
     // Retractear una sola unidad
-    if (selectedTroop != nullptr) {
-        if (IO::Instance() -> getKeyboard() -> keyPressed(82)) { //ToDo: fachada -- 82 = R, R de retracted
-            if (team == Enumeration::Team::Human) {
-				Vector3<f32> p = Human::Instance()->hallPosition;
-                selectedTroop -> setUnitDestination(Vector2<f32>(p.x, p.z));
-            }
-            selectedTroop -> switchState(Enumeration::UnitState::Retract);
-        }
+    if (selectedTroop != nullptr && IO::Instance() -> getKeyboard() -> keyPressed(GLFW_KEY_R)) { //ToDo: fachada
+        retractSelectedTroop();
     }
-    i32 i = 0;
-    for (std::map<i32,Unit*>::iterator it = inQueueTroops -> begin(); it != inQueueTroops -> end() && i < inQueueTroops->size(); ++it) {
-        if (it -> second != nullptr) {
-            it -> second -> update();
-        }
-        i++;
-    }
-    i = 0;
-    for (std::map<i32,Unit*>::iterator it = inHallTroops -> begin(); it != inHallTroops -> end() && i < inHallTroops->size(); ++it) {
-        if (it -> second != nullptr) {
-            it -> second -> update();
-        }
-        i++;
-    }
-    i = 0;
-    for (std::map<i32,Unit*>::iterator it = inMapTroops -> begin(); it != inMapTroops -> end() && i < inMapTroops->size(); ++it) {
-        if (it -> second != nullptr) {
-            it -> second -> update();
-        }
-        i++;
+
+    updateTroops(inQueueTroops);
+    updateTroops(inHallTroops);
+    updateTroops(inMapTroops);
+}
+
+void UnitManager::updateTroops(std::map<i32, Unit*> *troops) {
+    std::map<i32,Unit*>::iterator it = troops -> begin();
+    while (it != troops -> end()) {
+        // Before the update, because the unit leaves the map when it enters in the hall
+        Unit *unit = it -> second;
+        ++it;
+        if (unit != nullptr) unit -> update();
     }
 }
 
@@ -224,118 +210,64 @@ void UnitManager::startDeployingAllTroops() {
         currentDeployingTroop = 0;
     }
 } 
-//ToDo: Check this method -> Optimize, also change deployAllTroops
-void UnitManager::deploySelectedTroop(Vector2<f32> p) {
-    if (deployingTroop && currentDeployingTroop >= 0) { 
-        Unit *temp = inHallTroops -> find(currentDeployingTroop) -> second;
-        //Delete in hall
-        inHallTroops->erase(temp->getID());
-        //Insert in map
-        inMapTroops -> insert(std::pair<i32, Unit*>(temp -> getModel() -> getID(), temp));
-        Cell* target;
-        Vector3<f32> hallPosition(0, 0, 0);
 
-        if (team == Enumeration::Team::IA) {
-            hallPosition = IA::Instance()->hallPosition;
-        } else {
-            hallPosition = Human::Instance()->hallPosition;
-        }
-        /* Something is going bad here */
-        target = WorldGeometry::Instance()->getValidCell(hallPosition.toVector2(), p, temp->getHitbox());
-        Vector2<f32> dummy = target->getPosition();
-        temp -> setUnitPosition(dummy);
-        temp -> setUnitCell(dummy);
-        temp -> getModel() -> setActive(true);
-        temp -> switchState(Enumeration::UnitState::Move);
-        
-        temp -> setPathToTarget(p);
-        
-        if (team == Enumeration::Team::Human) {
-            Hud::Instance()->removeTroopFromHall(temp->getID());
-        }
-
-        currentDeployingTroop = -1;
-        deployingTroop = false;
-    }
+Vector2<f32> UnitManager::getHallPosition() {
+    if (team == Enumeration::Team::IA) return IA::Instance() -> hallPosition.toVector2();
+    return Human::Instance() -> hallPosition.toVector2();
 }
 
-/* Probably add the new deploy system used above */
-void UnitManager::deployAllTroops(Vector2<f32> p) {
-    for (std::map<i32,Unit*>::iterator it = inHallTroops -> begin(); it != inHallTroops -> end(); ++it) {
-        Unit *temp = it -> second;
+//Take a troop out of the hall. It does not change inHallTroops
+bool UnitManager::deployTroop(Unit *unit, Vector2<f32> p) {
+    Cell* cell = WorldGeometry::Instance() -> getValidCell(getHallPosition(), p, unit -> getHitbox());
+    // There is not any free place
+    if (cell == nullptr) return false;
 
-        //Insert in map
-        inMapTroops -> insert(std::pair<i32, Unit*>(temp -> getModel() -> getID(), temp));
+    //Insert in map
+    inMapTroops -> insert(std::pair<i32, Unit*>(unit -> getID(), unit));
 
-        Cell* target;
-        Vector3<f32> hallPosition(0, 0, 0);
-        if (team == Enumeration::Team::IA) {
-			hallPosition = IA::Instance()->hallPosition;
-        } else {
-			hallPosition = Human::Instance()->hallPosition;
-        }
-        //ToDo: Check this, can return a nullptr
-        target = WorldGeometry::Instance()->getValidCell(hallPosition.toVector2(), p, temp->getHitbox());
-        
-        Vector2<f32> dummy;
-        dummy = target->getPosition();
-        temp -> setUnitPosition(dummy);
-        temp -> setUnitCell(dummy);
-        temp -> getModel() -> setActive(true);
-        temp -> setPathToTarget(p);
-        temp -> switchState(Enumeration::UnitState::Move); 
-        if (team == Enumeration::Team::Human) {
-            Hud::Instance()->removeTroopFromHall(temp->getID());
-        }
+    unit -> setUnitPosition(cell -> getPosition());
+    unit -> setUnitCell(cell -> getPosition());
+    unit -> setVisible(true);
+    unit -> switchState(Enumeration::UnitState::Move);
+    unit -> setPathToTarget(p);
+
+    if (team == Enumeration::Team::Human) {
+        Hud::Instance() -> removeTroopFromHall(unit -> getID());
     }
-    //Delete in hall
-    inHallTroops->clear();
-    
+    return true;
+}
+
+void UnitManager::deploySelectedTroop(Vector2<f32> p) {
+    if (!deployingTroop) return;
+
+    std::map<i32,Unit*>::iterator it = inHallTroops -> find(currentDeployingTroop);
+    if (it != inHallTroops -> end() && deployTroop(it -> second, p)) {
+        inHallTroops -> erase(it);
+    }
+
     currentDeployingTroop = -1;
     deployingTroop = false;
 }
 
-void UnitManager::commandAttack(Vector2 <f32> p) {
-     for (std::map<i32,Unit*>::iterator it = inHallTroops -> begin(); it != inHallTroops -> end(); ++it) {
-        Unit *temp = it -> second;
-
-        //Insert in map
-        inMapTroops -> insert(std::pair<i32, Unit*>(temp -> getModel() -> getID(), temp));
-
-        Cell* target;
-        Vector3<f32> hallPosition(0, 0, 0);
-        if (team == Enumeration::Team::IA) {
-			hallPosition = IA::Instance()->hallPosition;
-            target = WorldGeometry::Instance()->positionToCell(hallPosition.toVector2());
-        } else {
-			hallPosition = Human::Instance()->hallPosition;
-            target = WorldGeometry::Instance()->positionToCell(hallPosition.toVector2());
-        }
-        //ToDo: Check this, can return a nullptr
-        target = WorldGeometry::Instance()->getValidCell(hallPosition.toVector2(), p, temp->getHitbox());
-        
-        Vector2<f32> dummy;
-        dummy = target->getPosition();
-        temp -> setUnitPosition(dummy);
-        temp -> setUnitCell(dummy);
-        temp -> getModel() -> setActive(true);
-        temp -> setPathToTarget(p);
-        temp -> switchState(Enumeration::UnitState::Move); 
+void UnitManager::deployAllTroops(Vector2<f32> p) {
+    std::map<i32,Unit*>::iterator it = inHallTroops -> begin();
+    while (it != inHallTroops -> end()) {
+        if (deployTroop(it -> second, p)) it = inHallTroops -> erase(it);
+        else ++it;
     }
+
+    currentDeployingTroop = -1;
+    deployingTroop = false;
 }
 
 void UnitManager::retractAllTroops() {
     for (std::map<i32,Unit*>::iterator it = inMapTroops -> begin(); it != inMapTroops -> end(); ++it) {
-        Unit *temp = it -> second;
-        if (team == Enumeration::Team::IA) {
-			Vector3<f32> p = IA::Instance()->hallPosition;
-            temp -> setPathToTarget(Vector2<f32>(p.x, p.z));
-        } else {
-			Vector3<f32> p = Human::Instance()->hallPosition;
-            temp -> setPathToTarget(Vector2<f32>(p.x, p.z));
-        }
-        temp -> switchState(Enumeration::UnitState::Retract);
+        it -> second -> retract(getHallPosition());
     }
+}
+
+void UnitManager::retractSelectedTroop() {
+    if (selectedTroop != nullptr) selectedTroop -> retract(getHallPosition());
 }
 
 //Select a troop

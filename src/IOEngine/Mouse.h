@@ -56,7 +56,7 @@ class Mouse {
         // Mouse wheel
         Vector2<f32> wheel;
 		// Mouse button states.
-		Enumeration::ioStatesENUM mouseButtonState[GLFW_MOUSE_BUTTON_LAST]; //Left(0), Right(1), Middle(2) and more buttons.
+		Enumeration::ioStatesENUM mouseButtonState[GLFW_MOUSE_BUTTON_LAST + 1]; //Left(0), Right(1), Middle(2) and more buttons.
         i32 getOldState();
         void setOldState(i32 data);
         void changeCustomIcon(i32);

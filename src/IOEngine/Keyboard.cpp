@@ -9,13 +9,15 @@
 Keyboard::Keyboard() {
     GLFWwindow *window = Window::Instance() -> getWindow();
 
-    for (i32 i = 0; i < GLFW_KEY_LAST;i++) {
+    for (i32 i = 0; i <= GLFW_KEY_LAST;i++) {
         keyState[i] = Enumeration::UP;
     }
 
     glfwSetKeyCallback(window,
         [](GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods) {
             Window::Instance() -> getGUIEnvironment() -> keyCallbackEvent(key, scancode, action, mods);
+            // The keys that GLFW does not know, like some multimedia ones, are -1
+            if (key < 0 || key > GLFW_KEY_LAST) return;
             Keyboard *s = IO::Instance() -> getKeyboard();
             // Key actions
             if (action == GLFW_PRESS) {

@@ -74,6 +74,9 @@ class GameState : public State {
 
         //True when the game is paused and false in other case.
         bool gamePaused;
+
+        //True while the escape key is held.
+        bool escapeKeyHeld;
 };
 
 #endif

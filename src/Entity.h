@@ -232,6 +232,13 @@ class Entity {
         void deleteBar();
         virtual std::vector< Vector2<f32> > getInnerComponentsPosition() const = 0;
     protected:
+        /**
+         * @brief Change the target, keeping up to date the list of enemies of the old one and of the new one.
+         * 
+         * @param Pointer to the new target. It can be nullptr.
+         */
+        void changeTarget(Entity*);
+
         //Number that identifies the entity.
         i32 ID;
 

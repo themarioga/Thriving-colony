@@ -300,7 +300,7 @@ void CameraController::CenterCamera() {
 			userPos.y = Map::Instance() -> getTerrain() -> getY(userPos.x, userPos.z);
 		} else {
 			userPos.x = Human::Instance() -> hallPosition.x;
-			userPos.z = Human::Instance() -> hallPosition.y;
+			userPos.z = Human::Instance() -> hallPosition.z;
 			userPos.y = Map::Instance() -> getTerrain() -> getY(userPos.x, userPos.z);
 		}
 		centerCameraMode = true;

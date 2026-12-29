@@ -10,6 +10,7 @@ BuildingManager::BuildingManager(Enumeration::Team t, std::string b) {
 
 	nextBuildingId = 1;
     buildingMode = false;
+    rotateKeyHeld = false;
 
 	buildingLayer = new SceneNode();
 	currentCollisionID = -1;
@@ -101,12 +102,15 @@ void BuildingManager::drawBuilding() {
 			return;
 		}
 
-		if (IO::Instance() -> getKeyboard() -> keyPressed(82)) { //ToDo: fachada
+		// Once each time that the key is pressed, even if it is held
+		bool rotateKey = IO::Instance() -> getKeyboard() -> keyPressed(GLFW_KEY_R);
+		if (rotateKey && !rotateKeyHeld) {
 			f32 rot = tempBuilding -> getModel() -> getRotation() . y;
 			rot += 90;
-			if (rot > 360) rot = 0;
+			if (rot >= 360) rot = 0;
 			tempBuilding -> getModel() -> setRotation(Vector3<f32>(0, rot, 0));
 		}
+		rotateKeyHeld = rotateKey;
 		
 		if (!canBuild) {
 			tempBuilding->setCantBuildColor();
@@ -211,18 +215,15 @@ SceneNode* BuildingManager::getBuildingLayer() {
 void BuildingManager::deleteBuilding(i32 id) {
     std::map<i32, Building*>::iterator it = inMapBuildings->find(id);
     if (it != inMapBuildings->end()) {
-		if (it -> second -> getTeam() == Enumeration::Team::Human) {
-			Human::Instance() -> modifyHappiness(-it -> second -> getHappinessVariation());
-			if (it -> second -> getType() == "House") {
-				Human::Instance() -> modifyMaxPeople(-it -> second -> getCitizensVariation());
-			}
-		} else {
-			IA::Instance() -> modifyHappiness(-it -> second -> getHappinessVariation());
-			if (it -> second -> getType() == "House") {
-				IA::Instance() -> modifyMaxPeople(-it -> second -> getCitizensVariation());
+		// Until it is finished, it is not counted and the city does not have its advantages
+		if (it -> second -> getFinished()) {
+			const std::string type = it -> second -> getType();
+			it -> second -> revertCityStats();
+			buildingAmounts[type]--;
+			if (team == Enumeration::Team::Human && buildingAmounts[type] == 0) {
+				Hud::Instance() -> disableTab(type);
 			}
 		}
-		buildingAmounts[it -> second -> getType()]--;
 		delete it -> second;
 		inMapBuildings -> erase(id);
 		SoundSystem::Instance() -> playSFXEvent("Destruction");

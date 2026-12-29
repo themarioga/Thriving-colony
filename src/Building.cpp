@@ -36,12 +36,14 @@ Building::Building(
 		cityLevel(baseData.cityLevel),
 		buildingType(baseData.type),
 		buildingTime(baseData.buildingTime),
+		finished(false),
 		callback(nullptr),
 		buildingManager(_buildingManager)
 {
     // Set the building timer
     buildTimer = new Timer(baseData.buildingTime, false, false);
     buildTimer -> setCallback([&]{
+        finished = true;
         adjustCityStats();
 		setBaseColor();
         if(team == Enumeration::Team::Human){
@@ -92,12 +94,21 @@ void Building::adjustCityStats() {
     }
 }
 
+void Building::revertCityStats() {
+    Player *player = Human::Instance();
+    if (getTeam() == Enumeration::Team::IA) player = IA::Instance();
+
+    player -> modifyHappiness(- getHappinessVariation());
+    player -> modifyMaxPeople(- getCitizensVariation());
+    player -> modifyCityLevel(- cityLevel);
+}
+
 void Building::setFinishedCallback(std::function<void(Building*)> f) {
     callback = f;
 }
 
 bool Building::getFinished() {
-    return buildTimer->isFinished();
+    return finished;
 }
 
 std::string Building::getType() {
@@ -124,7 +135,7 @@ void Building::takeDamage(i32 _damage) {
 }
 
 void Building::setTarget(Entity *newTarget) {
-    target = newTarget;
+    changeTarget(newTarget);
 }
 
 void Building::setCantBuildColor() {

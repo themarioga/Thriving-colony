@@ -40,7 +40,8 @@ class AStar{
          * @brief Calculates the shortes path from sourceCell to targetCell
          * 
          */
-        void Search();
+        // False if there is no way to the target: the path then goes as near as possible
+        bool Search();
         /**
          * @brief returns the calculated pathjj
          * 

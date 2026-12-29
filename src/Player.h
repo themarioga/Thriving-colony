@@ -15,6 +15,9 @@
 class Player {
     
     public:
+        //Metal that costs each expansion of the terrain.
+        static const i32 EXPANSION_COST = 1000;
+
         /**
          * @brief Player constructor.
          */

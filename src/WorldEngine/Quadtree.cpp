@@ -55,20 +55,16 @@ Quadtree::Quadtree(Vector2<f32> positionData, const Box2D& hitboxData, i32 deepV
 }
 
 Quadtree::~Quadtree() {
-    for (i32 i = 0; i < 4; i++) {
-        delete innerTrees[i];
-    }
-    if (!innerCells.empty())
-        innerCells.clear();
+    Clear();
 }
 
-// ToDo: check this method
 void Quadtree::Clear() {
-    for (i32 i = 0; i < 4; i++) {
+    // The last layer does not have inner trees
+    for (std::size_t i = 0; i < innerTrees.size(); i++) {
         delete innerTrees[i];
     }
-    if (!innerCells.empty())
-        innerCells.clear();
+    innerTrees.clear();
+    innerCells.clear();
 }
 
 void Quadtree::insertCell(Cell* cellPtr) {

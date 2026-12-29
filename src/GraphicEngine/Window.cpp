@@ -62,6 +62,8 @@ Window::Window() {
 
     // Init last delta time
     lastDeltaTime = 0.014;
+    deltaTime = 0.014;
+    dtThen = 0;
 }
 
 Window::~Window() {

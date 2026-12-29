@@ -14,7 +14,7 @@ EventSystem::~EventSystem() {
 * The function must be static, void and without parameters
 */
 void EventSystem::addEvent(std::string event, std::function<void()> function) {
-    Events -> insert(std::make_pair(event, function));
+    (*Events)[event] = function;
 }
 
 /*

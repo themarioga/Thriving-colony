@@ -12,13 +12,19 @@ PathManager::~PathManager() {
 
 bool PathManager::createPathTo(Vector2<f32> targetPos) {
     Vector2<f32> initPos(propietary->getPosition());
-    Vector2<f32> finalPos(0, 0);
+    targetPos = WorldGeometry::Instance()->clampToMap(targetPos);
 
     Cell* origin = WorldGeometry::Instance()->positionToCell(initPos);
     Cell* end = WorldGeometry::Instance()->getValidCell(targetPos, initPos, propietary->getHitbox());
     
+    // There is not any free place in the whole map
+    if (end == nullptr) {
+        propietary->setPath(std::list< Vector2<f32> >());
+        return false;
+    }
+
     AStar astar(origin, end);
-    astar.Search();
+    bool reached = astar.Search();
     std::list< Vector2<f32> > finalPath = astar.getPath();
 
     finalPath.push_front(initPos);
@@ -26,7 +32,7 @@ bool PathManager::createPathTo(Vector2<f32> targetPos) {
     Box2D tmp = propietary->getHitbox();
     tmp.moveHitbox(targetPos);
 
-    if (WorldGeometry::Instance()->checkHitBoxCollision(tmp, false)) {
+    if (reached && WorldGeometry::Instance()->checkHitBoxCollision(tmp, false)) {
         finalPath.push_back(targetPos);
     }
 
@@ -39,7 +45,7 @@ bool PathManager::createPathTo(Vector2<f32> targetPos) {
     //std::cout << ". Con smooth: " << finalPath.size() << ".\n";
     propietary->setPath(finalPath);
 
-    return true;
+    return reached;
 }
 
 void PathManager::smoothPath(std::list< Vector2<f32> >& _path) {
@@ -49,7 +55,7 @@ void PathManager::smoothPath(std::list< Vector2<f32> >& _path) {
     v2++;
     v3++;
     v3++;
-    while(v2 != _path.end() && _path.size() > 2) {
+    while(v3 != _path.end()) {
         if (!WorldGeometry::Instance()->checkLineCollision(*v1, *v3)) {
             v2 = _path.erase(v2);
             v3++;

@@ -66,12 +66,15 @@ class UnitManager{
          */
         void deployAllTroops(Vector2<f32>);
 
-        void commandAttack(Vector2<f32>);
-
         /**
          * @brief Retract all the player's troops from the map to the command center.
          */
         void retractAllTroops();
+
+        /**
+         * @brief Retract the selected troop to the command center.
+         */
+        void retractSelectedTroop();
 
         /**
          * @brief Set currentCollision variable to the unit that is on the position of the current position of the mouse cursor.
@@ -210,6 +213,20 @@ class UnitManager{
         void adjustUnitFighter(i32 qnty);
 		i32 getUnitFighters();
     private:
+        /**
+         * @brief Update all the troops of a list. One can leave it during its own update.
+         */
+        void updateTroops(std::map<i32, Unit*>*);
+
+        /**
+         * @brief Take a troop out of the command center, and move it to the position passed by parameter.
+         * 
+         * @return False if there is not any free place in the map.
+         */
+        bool deployTroop(Unit*, Vector2<f32>);
+
+        Vector2<f32> getHallPosition();
+
         //Player's team: Enumeration::Team::Human or Enumeration::Team::IA.
         Enumeration::Team team;
 

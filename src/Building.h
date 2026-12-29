@@ -51,6 +51,11 @@ class Building : public Entity {
         void setFinishedCallback(std::function<void(Building*)>);
 
         /**
+         * @brief Take away from the player what a finished building gave to the city, before deleting it.
+         */
+        void revertCityStats();
+
+        /**
          * @brief Set the Cant Build Mat object
          */
         void setCantBuildColor();
@@ -113,6 +118,9 @@ class Building : public Entity {
 
         //Building timer used for the construction time.
         Timer* buildTimer;
+
+        //True once the building has been built.
+        bool finished;
 
         //Finish the building.
         std::function<void(Building*)> callback;

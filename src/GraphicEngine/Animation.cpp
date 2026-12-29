@@ -38,7 +38,6 @@ Animation::Animation(SceneNode* parent, std::string animationJSON) {
 }
 
 Animation::~Animation() {
-	animationLayer = nullptr;
 	for (std::map<std::string, OBDAnimation*>::iterator it = animations->begin(); it != animations->end(); ++it) {
 		delete it->second;
 	}
@@ -48,6 +47,7 @@ Animation::~Animation() {
 	delete frameTimer;
 	frameTimer = nullptr;
 	delete animationLayer;
+	animationLayer = nullptr;
 }
 
 //ToDo: cola de animaciones
@@ -104,7 +104,7 @@ void Animation::setColor(Color c) {
 }
 
 void Animation::setRandomFrame(){
-  	i32 random = rand() % (currentAnimation->getNumberOfFrames() - 1) + 0;
+  	i32 random = rand() % currentAnimation->getNumberOfFrames();
 	currentAnimation->setCurrentFrame(random);
 }
 

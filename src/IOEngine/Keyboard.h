@@ -15,7 +15,7 @@ class Keyboard {
         bool keyRepeat(i32 keycode);
 
 		// Keyboard key states.
-		Enumeration::ioStatesENUM keyState[GLFW_KEY_LAST];
+		Enumeration::ioStatesENUM keyState[GLFW_KEY_LAST + 1];
     private:
 };
 

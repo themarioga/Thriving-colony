@@ -4,11 +4,18 @@
 #include <IOEngine/IO.h>
 
 
+// Whether the cursor is over a panel or a button, and not over the map
+static bool isOverGUI() {
+    nanogui::Screen *gui = Window::Instance() -> getGUIEnvironment();
+    nanogui::Widget *widget = gui -> findWidget(gui -> mousePos());
+    return widget != nullptr && widget != gui;
+}
+
 Mouse::Mouse() {
     visible = true;
     currentCursor = CURSOR_NORMAL;
     oldState = GLFW_RELEASE;
-    for (i32 i = 0; i < GLFW_MOUSE_BUTTON_LAST;i++) {
+    for (i32 i = 0; i <= GLFW_MOUSE_BUTTON_LAST;i++) {
         mouseButtonState[i] = Enumeration::UP;
     }
 
@@ -26,7 +33,10 @@ Mouse::Mouse() {
 
     glfwSetScrollCallback(window,
         [](GLFWwindow *w, f64 x, f64 y) {
+            // Before the event, because it can hide what is under the cursor
+            bool overGUI = isOverGUI();
             Window::Instance() -> getGUIEnvironment() -> scrollCallbackEvent(x, y);
+            if (overGUI) return;
             Mouse *s = IO::Instance() -> getMouse();
             s -> wheel.x = x;
             s -> wheel.y = y;
@@ -36,7 +46,10 @@ Mouse::Mouse() {
     /* Change this */
     glfwSetMouseButtonCallback(window,
         [](GLFWwindow *w, i32 button, i32 action, i32 modifiers) {
+            bool overGUI = isOverGUI();
             Window::Instance() -> getGUIEnvironment() -> mouseButtonCallbackEvent(button, action, modifiers);
+            // The game always knows when a button is released, so that it is not left pressed
+            if (overGUI && action == GLFW_PRESS) return;
             Mouse *s = IO::Instance() -> getMouse();
             if (action == GLFW_PRESS /*&& s->getOldState() == GLFW_RELEASE*/) {
                 //s->setOldState(action);
@@ -60,7 +73,7 @@ Mouse::~Mouse() {
 
 void Mouse::refreshStates() {
     // Reset pressed
-    for (i32 i = 0; i < GLFW_MOUSE_BUTTON_LAST;i++) {
+    for (i32 i = 0; i <= GLFW_MOUSE_BUTTON_LAST;i++) {
         if (mouseButtonState[i] == Enumeration::PRESSED) {
             mouseButtonState[i] = Enumeration::DOWN; // Set to Pressed
         } else if (mouseButtonState[i] == Enumeration::RELEASED) {

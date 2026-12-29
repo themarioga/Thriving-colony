@@ -276,9 +276,10 @@ void Map::Input() {
 			if (human -> getUnitManager() -> isTroopSelected()) {
 				/* Evento de sonido aqui */
 				// Main hall
-				if (idBuilding == 0) {
+				Building *b = human -> getBuildingManager() -> getBuilding(idBuilding);
+				if (b != nullptr && b -> getType() == "MainBuilding") {
 					//Retract
-					human -> getUnitManager() -> getSelectedTroop() -> switchState(Enumeration::UnitState::Retract);
+					human -> getUnitManager() -> retractSelectedTroop();
 					SoundSystem::Instance() -> playVoiceEvent(human -> getUnitManager() -> getSelectedTroop() -> getMoveEvent());
 				}
 				// Move order here
@@ -299,8 +300,10 @@ void Map::Input() {
 
 		if (IO::Instance() -> getMouse() -> leftMousePressed()) {
 			/* Evento de sonido aqui */
-			human -> getUnitManager() -> selectTroop(idTroop);
-			SoundSystem::Instance() -> playVoiceEvent(human -> getUnitManager() -> getSelectedTroop() -> getSelectEvent());
+			if (human -> getUnitManager() -> getUnit(idTroop) != nullptr) {
+				human -> getUnitManager() -> selectTroop(idTroop);
+				SoundSystem::Instance() -> playVoiceEvent(human -> getUnitManager() -> getSelectedTroop() -> getSelectEvent());
+			}
 		}
 		
 		onMap = false;
@@ -360,8 +363,11 @@ void Map::Input() {
 				if (IO::Instance() -> getMouse() -> rightMousePressed()) {
 					Vector3<f32> p = getMouseCollitionPoint();
 					human -> getUnitManager() -> deploySelectedTroop(Vector2<f32>(p.x, p.z));
-					human -> getUnitManager() -> selectTroop(idTroop);
-					SoundSystem::Instance() -> playVoiceEvent(human -> getUnitManager()->getSelectedTroop() -> getMoveEvent());
+					// It stays in the hall if there is not any free place
+					if (human -> getUnitManager() -> getUnit(idTroop) != nullptr) {
+						human -> getUnitManager() -> selectTroop(idTroop);
+						SoundSystem::Instance() -> playVoiceEvent(human -> getUnitManager()->getSelectedTroop() -> getMoveEvent());
+					}
 				}
 			} else if (idTroop == 0) {
 				if (IO::Instance() -> getMouse() -> rightMousePressed()) {
@@ -411,6 +417,9 @@ void Map::CleanUp() {
     delete camera;
 	delete skybox;
 	delete mapMargins;
+
+	// After the players: the buildings and the units leave their cells when they are deleted
+	WorldGeometry::Instance() -> Clear();
 }
 
 void Map::setMap(std::string l){

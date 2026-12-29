@@ -4,14 +4,9 @@ Box2D::Box2D():m_vTopLeft(0, 0),
                m_vBottomRight(0, 0),
                m_vCenter(0, 0),
                m_vTopRight(0, 0),
-               m_vBottomLeft(0, 0)
-{}
-
-Box2D::Box2D(Vector2<f32> vectorPosition, f32 sizeX, f32 sizeY):m_vTopLeft(0, 0),
-                                                                m_vBottomRight(0, 0),
-                                                                m_vCenter(0, 0),
-                                                                m_vTopRight(0, 0),
-                                                                m_vBottomLeft(0, 0)
+               m_vBottomLeft(0, 0),
+               cellsX(0),
+               cellsY(0)
 {}
 
 Box2D::Box2D(Vector2<f32> tl, Vector2<f32> br):m_vTopLeft(tl),
@@ -19,8 +14,8 @@ Box2D::Box2D(Vector2<f32> tl, Vector2<f32> br):m_vTopLeft(tl),
                                                m_vCenter((tl + br) / 2.0f),
                                                m_vTopRight(br.x, tl.y),
                                                m_vBottomLeft(tl.x, br.y),
-                                               cellsX((tl.x - br.y) / cSize),
-                                               cellsY((tl.y - br.y) / cSize)
+                                               cellsX((br.x - tl.x) / cSize + 0.5f),
+                                               cellsY((br.y - tl.y) / cSize + 0.5f)
 {}
 
 void Box2D::moveHitbox(f32 x, f32 y) {
@@ -54,11 +49,10 @@ bool Box2D::isOverlappedWith(Vector2<f32> point) const{
     if (point.x <= Left() || point.x >= Right()) {
         return false;
     }
-    if (point.y <= Bottom() || point.y >= Top()) {
+    if (point.y <= Top() || point.y >= Bottom()) {
         return false;
     }
     return true;
-    //return (point.x > Left() && point.x < Right() && point.y > Bottom() && point.y < Top());
 }
 
 f32 Box2D::getHalfSize() const{

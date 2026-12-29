@@ -59,7 +59,7 @@ all: engine
 
 game: $(OBJ_FILES)
 	$(info =================================)
-	$(info Creando el ejecutable $(Target)...)
+	$(info Creando el ejecutable $(TARGET)...)
 	$(info =================================)
 	@$(CXX) $(CPPFLAGS) $(OBJ_FILES) -o $(EXECUTABLE) $(LDFLAGS) $(LIBS)
     
@@ -79,6 +79,7 @@ $(OBJ_FILES): Makefile
 
 $(BUILDPATH)/%.o: %.cpp
 	$(info Creando el binario para el archivo $<...)
+	@mkdir -p $(@D)
 	@$(CXX) $(CPPFLAGS) -MMD -MP -c $< -o $@
 
 # The compiler writes in the .d files the headers that each .cpp uses

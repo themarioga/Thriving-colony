@@ -2,12 +2,35 @@
 #include "Language.h"
 
 #include "Human.h"
+#include "Map.h"
 #include "IA.h"
 #include "IOEngine/IO.h"
 #include "GraphicEngine/Window.h"
 
 #define _WIDTH 100
 #define _HEIGHT 30
+
+// The costs and the effects come from the same data as the rules, so that they always agree
+static std::string costText(i32 metal, i32 crystal) {
+    std::string text = "\n" + tr("Metal cost") + ": " + std::to_string(metal);
+    if (crystal > 0) text += "\n" + tr("Crystal cost") + ": " + std::to_string(crystal);
+    return text;
+}
+
+static std::string buildingTooltip(std::string type, std::string description) {
+    const BuildingData &data = Human::Instance() -> getBuildingManager() -> getBuildingData(type);
+    std::string text = description + costText(data.metalCost, data.crystalCost);
+    if (data.citizensVariation > 0) text += "\n" + tr("Denizens") + " +" + std::to_string(data.citizensVariation);
+    if (data.happinessVariation > 0) text += "\n" + tr("Happiness") + " +" + std::to_string(data.happinessVariation);
+    if (type == "Siderurgy") text += "\n" + tr("Metal/second") + " +" + std::to_string(Map::Instance() -> getMetalProductivity());
+    if (type == "Quarry") text += "\n" + tr("Crystal/second") + " +" + std::to_string(Map::Instance() -> getCrystalProductivity());
+    return text;
+}
+
+static std::string unitTooltip(std::string type, std::string description) {
+    const UnitData &data = Human::Instance() -> getUnitManager() -> getUnitData(type);
+    return description + costText(data.metalCost, data.crystalCost);
+}
 
 Hud* Hud::pinstance = 0;
 
@@ -146,65 +169,66 @@ void Hud::Init() {
     buttonWall -> setBackgroundColor(150, 0, 0, 200);
 
     // Button callbacks
-    buttonBarn->setTooltip(tr("Build a barn that will allow you to train mounted military units.\n Metal cost: 800."));
+    buttonBarn->setTooltip(buildingTooltip("Barn", tr("Build a barn that will allow you to train mounted military units.")));
     buttonBarn->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("Barn");
     });
 
-    buttonBarrack->setTooltip(tr("Build a barrack that will allow you to train basic military units.\n Metal cost: 720."));
+    buttonBarrack->setTooltip(buildingTooltip("Barrack", tr("Build a barrack that will allow you to train basic military units.")));
     buttonBarrack->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("Barrack");
     });
 
-    buttonHouse->setTooltip(tr("Build a home that will increase your total citizens.\n Metal cost: 100.\nCitizens +10"));
+    buttonHouse->setTooltip(buildingTooltip("House", tr("Build a home that will increase your total citizens.")));
     buttonHouse->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("House");
     });
 
-    buttonHospital->setTooltip(tr("Build a hospital that will improve your citizens happiness.\n Metal cost: 800.\nHappiness +15"));
+    buttonHospital->setTooltip(buildingTooltip("Hospital", tr("Build a hospital that will improve your citizens happiness.")));
     buttonHospital->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("Hospital");
     });
 
-    buttonMarket->setTooltip(tr("Build a market that will improve your citizens happiness.\n Metal cost: 800.\nHappiness +10"));
+    buttonMarket->setTooltip(buildingTooltip("Market", tr("Build a market that will improve your citizens happiness.")));
     buttonMarket->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("Market");
     });
 
-    buttonQuarry->setTooltip(tr("Build a quarry that will produce crystal over time.\n Metal cost: 2000.\nCrystal/second +10"));
+    buttonQuarry->setTooltip(buildingTooltip("Quarry", tr("Build a quarry that will produce crystal over time.")));
     buttonQuarry->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("Quarry");
     });
 
-    buttonSchool->setTooltip(tr("Build a school that will improve your citizens happiness.\nMetal cost: 500.\nHappiness +5"));
+    buttonSchool->setTooltip(buildingTooltip("School", tr("Build a school that will improve your citizens happiness.")));
     buttonSchool->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("School");
     });
 
-    buttonSiderurgy->setTooltip(tr("Build a siderurgy that will produce metal over time.\n Metal cost: 500.\nMetal/second +10"));
+    buttonSiderurgy->setTooltip(buildingTooltip("Siderurgy", tr("Build a siderurgy that will produce metal over time.")));
     buttonSiderurgy->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("Siderurgy");
     });
 
-    buttonTower->setTooltip(tr("Build a wall that will protect your city from outsiders by attacking them.\n Metal cost: 300."));
+    buttonTower->setTooltip(buildingTooltip("Tower", tr("Build a tower that will protect your city from outsiders by attacking them.")));
     buttonTower->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("Tower");
     });
 
-    buttonWall->setTooltip(tr("Build a wall that will protect your city from outsiders.\n Metal cost: 75."));
+    buttonWall->setTooltip(buildingTooltip("Wall", tr("Build a wall that will protect your city from outsiders.")));
     buttonWall->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("Wall");
     });
 
-    buttonWorkshop->setTooltip(tr("Build a workshop that will allow you to create siege weapons.\n Metal cost: 1100.\nCrystal cost: 230"));
+    buttonWorkshop->setTooltip(buildingTooltip("Workshop", tr("Build a workshop that will allow you to create siege weapons.")));
     buttonWorkshop->setCallback([]{
         Human::Instance() -> getBuildingManager() -> setBuildingMode("Workshop");
     });
 
-    buttonExpandTerrain->setTooltip(tr("Purchase a terrain expansion that will allow you to build a bigger city.\n Metal cost: 500."));
+    buttonExpandTerrain->setTooltip(tr("Purchase a terrain expansion that will allow you to build a bigger city.") + costText(Player::EXPANSION_COST, 0));
     buttonExpandTerrain->setCallback([&]{
-		addToastToQueue(tr("The terrain has been expanded"));
-        Human::Instance() -> increaseBuildableRange();
+        if (Human::Instance() -> increaseBuildableRange()) {
+            addToastToQueue(tr("The terrain has been expanded"));
+        }
     });
 
     buttonOpenPanel->setTooltip(tr("Open your panel to manage your city."));
@@ -276,13 +300,13 @@ void Hud::Init() {
             barrackContent -> setGroupLayout();
 
             b = new Button(barrackContent, tr("Create melee footman"));
-            b -> setTooltip(tr("Create a melee unit that moves around by feet\nMetal cost: 100\nCrystal cost:100"));
+            b -> setTooltip(unitTooltip("StandardM", tr("Create a melee unit that moves around by feet")));
             b->setCallback([&] {
                 Human::Instance() -> getUnitManager() -> createTroop("StandardM");
             });
             
             b = new Button(barrackContent, tr("Create ranged footman"));
-            b -> setTooltip(tr("Create a ranged unit that moves around by feet\nMetal cost: 100\nCrystal cost:100"));
+            b -> setTooltip(unitTooltip("StandardR", tr("Create a ranged unit that moves around by feet")));
             b->setCallback([&] {
                 Human::Instance() -> getUnitManager() -> createTroop("StandardR");
             });
@@ -308,20 +332,20 @@ void Hud::Init() {
             barnContent -> setGroupLayout();
 
             b = new Button(barnContent, tr("Create mounted melee unit"));
-            b -> setTooltip(tr("Create a melee unit that rides a mighty beast\nMetal cost: 100\nCrystal cost:100"));
+            b -> setTooltip(unitTooltip("AdvancedM", tr("Create a melee unit that rides a mighty beast")));
             b->setCallback([&] {
                 Human::Instance() -> getUnitManager() -> createTroop("AdvancedM");
             });
             
             b = new Button(barnContent, tr("Create creature"));
             b -> hide();
-            b -> setTooltip(tr("Create a ranged unit that rides a mighty beast\nMetal cost: 100\nCrystal cost:100"));
+            b -> setTooltip(unitTooltip("AdvancedR", tr("Create a ranged unit that rides a mighty beast")));
             b->setCallback([&] {
                 Human::Instance() -> getUnitManager() -> createTroop("AdvancedR");
             });
 
             b = new Button(barnContent, tr("Create idol"));
-            b -> setTooltip(tr("Create a overwhelmingly powerful creature to destroy your enemies\nMetal cost: 100\nCrystal cost:100"));
+            b -> setTooltip(unitTooltip("Idol", tr("Create a overwhelmingly powerful creature to destroy your enemies")));
             b->setCallback([&] {
                 Human::Instance() -> getUnitManager() -> createTroop("Idol");
             });
@@ -347,13 +371,13 @@ void Hud::Init() {
             workshopContent -> setGroupLayout();
 
             b = new Button(workshopContent, tr("Create ram"));
-            b -> setTooltip(tr("Create a ram that specializes in destroying buildings\nMetal cost: 100\nCrystal cost:100"));
+            b -> setTooltip(unitTooltip("Desintegrator", tr("Create a ram that specializes in destroying buildings")));
             b->setCallback([&] {
                 Human::Instance() -> getUnitManager() -> createTroop("Desintegrator");
             });
             
             b = new Button(workshopContent, tr("Create catapult"));
-            b -> setTooltip(tr("Create a catapult that heavy area of damage\nMetal cost: 100\nCrystal cost:100"));
+            b -> setTooltip(unitTooltip("Launcher", tr("Create a catapult that heavy area of damage")));
             b->setCallback([&] {
                 Human::Instance() -> getUnitManager() -> createTroop("Launcher");
             });
@@ -479,6 +503,9 @@ void Hud::CleanUp() {
     delete toastText;
     delete toast;
     delete framerateLabel;
+
+    delete loadProgressBar;
+    delete loadPanel;
 
     // The next match starts without anything of this one
     popUpOpen = false;
@@ -643,7 +670,7 @@ void Hud::addTroopToHall(i32 idTroop, std::string t) {
     } else if (t == "AdvancedR") {
         hallTroopList -> addOption(tr("Mounted ranged unit"));
     } else if (t == "Idol") {
-        hallTroopList -> addOption(tr("Create idol"));
+        hallTroopList -> addOption(tr("Idol"));
     } else if (t == "Launcher") {
         hallTroopList -> addOption(tr("Catapult"));
     } else if (t == "Desintegrator") {
@@ -680,14 +707,14 @@ void Hud::addTroopToQueue(i32 idTroop, std::string t) {
         troopQueueProgressBars . insert(std::pair<i32, ProgressBar*>(idTroop, pb));
         troopQueueList . insert(std::pair<i32, Widget*>(idTroop, p));
     } else if (t == "AdvancedM") {
-        Widget *p = new Widget(barrackTroopQueueWidget);
+        Widget *p = new Widget(barnTroopQueueWidget);
         p->setVerticalLayout();
         new Label(p, tr("Mounted melee unit"));
         ProgressBar *pb = new ProgressBar(p);
         troopQueueProgressBars . insert(std::pair<i32, ProgressBar*>(idTroop, pb));
         troopQueueList . insert(std::pair<i32, Widget*>(idTroop, p));
     } else if (t == "AdvancedR") {
-        Widget *p = new Widget(barrackTroopQueueWidget);
+        Widget *p = new Widget(barnTroopQueueWidget);
         p->setVerticalLayout();
         new Label(p, tr("Mounted ranged unit"));
         ProgressBar *pb = new ProgressBar(p);
@@ -696,7 +723,7 @@ void Hud::addTroopToQueue(i32 idTroop, std::string t) {
     } else if (t == "Idol") {
         Widget *p = new Widget(barnTroopQueueWidget);
         p->setVerticalLayout();
-        new Label(p, tr("Create idol"));
+        new Label(p, tr("Idol"));
         ProgressBar *pb = new ProgressBar(p);
         troopQueueProgressBars . insert(std::pair<i32, ProgressBar*>(idTroop, pb));
         troopQueueList . insert(std::pair<i32, Widget*>(idTroop, p));
