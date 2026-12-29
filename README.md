@@ -26,4 +26,4 @@ make OBDENGINE=/ruta/OBDEngine  # si el motor está en otra carpeta
 make clean                      # borra lo compilado
 ```
 
-El motor se compila con cada `make` y se instala en `obj/OBDEngine`. Si cambian sus cabeceras, ejecuta antes `make clean`. Los shaders de `media/shaders` son copias de los del motor: si cambian allí, hay que volver a copiarlos.
+El motor se compila con cada `make` y se instala en `obj/OBDEngine`. Si cambia una cabecera, del motor o del juego, solo se vuelve a compilar lo que la usa. Los shaders de `media/shaders` son copias de los del motor: si cambian allí, hay que volver a copiarlos.

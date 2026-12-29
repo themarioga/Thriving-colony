@@ -1,5 +1,8 @@
 #include "Window.h"
 #include "Compositor.h"
+#include <cstdlib>
+#include <fstream>
+#include <sys/stat.h>
 
 // Resolutions of the game
 static const Resolution RESOLUTIONS[] = {
@@ -8,6 +11,34 @@ static const Resolution RESOLUTIONS[] = {
     {"2K", 2560, 1440},
     {"4K", 3840, 2160}
 };
+
+// File with the resolution that the player chose, as 1920x1080. It is outside of the project, in the
+// folder for the settings of the user. Empty if there is not any
+static std::string getSettingsPath(bool create) {
+    std::string path;
+    const char *config = std::getenv("XDG_CONFIG_HOME");
+    const char *home = std::getenv("HOME");
+    if (config != nullptr && config[0] == '/') path = config;
+    else if (home != nullptr && home[0] == '/') path = std::string(home) + "/.config";
+    else return "";
+
+    if (create) mkdir(path.c_str(), 0700);
+    path += "/thriving-colony";
+    if (create) mkdir(path.c_str(), 0755);
+    return path + "/resolution";
+}
+
+static bool loadResolution(i32 &width, i32 &height) {
+    std::ifstream file(getSettingsPath(false));
+    char x = 0;
+    return (file >> width >> x >> height) && x == 'x';
+}
+
+static void saveResolution(const Resolution &r) {
+    std::ofstream file(getSettingsPath(true));
+    file << r.width << "x" << r.height << std::endl;
+    if (!file) std::cerr << "Aviso: no se ha podido guardar la resolucion" << std::endl;
+}
 
 // nanogui does not have a public method to change the scale
 class ScaledScreen : public nanogui::Screen {
@@ -75,6 +106,13 @@ void Window::loadResolutions() {
             currentResolution = i;
         }
     }
+
+    // The one of the player, if this monitor can show it
+    i32 width = 0, height = 0;
+    if (!loadResolution(width, height)) return;
+    for (std::size_t i = 0; i < resolutions.size(); i++) {
+        if (resolutions[i].width == width && resolutions[i].height == height) currentResolution = i;
+    }
 }
 
 const std::vector<Resolution>& Window::getResolutions() const {
@@ -93,6 +131,7 @@ void Window::setResolution(i32 r) {
     GLFWmonitor *monitor = glfwGetPrimaryMonitor();
     glfwSetWindowMonitor(window, monitor, 0, 0, resolutions[r].width, resolutions[r].height, glfwGetVideoMode(monitor)->refreshRate);
     keepCompositor(window);
+    saveResolution(resolutions[r]);
 }
 
 void Window::scaleGUI() {

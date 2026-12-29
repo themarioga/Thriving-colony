@@ -20,7 +20,7 @@ class Window {
 
         /**
          * @brief Create the full screen window, with the supported resolution that is closest
-         * to the one of the monitor.
+         * to the one of the monitor, or the one that the player chose last time.
          */
 		void Init();
 
@@ -40,7 +40,7 @@ class Window {
         i32 getCurrentResolution() const;
 
         /**
-         * @brief Change the resolution of the game.
+         * @brief Change the resolution of the game and remember it for the next time.
          *
          * @param i32 position in getResolutions().
          */
@@ -153,7 +153,7 @@ class Window {
     private:
         void setGLAttributes();
 
-        // Fill the list of resolutions and choose the closest one to the monitor
+        // Fill the list of resolutions and choose the saved one or the closest one to the monitor
         void loadResolutions();
         // Adapt everything to the size of the window
         void resize(i32, i32);

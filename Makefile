@@ -14,6 +14,7 @@ SOURCEPATHS = $(PROJECTROOT)/src
 # Repository of OBDEngine. It is compiled and installed in ENGINEPATH, inside of the .o folder
 OBDENGINE ?= $(PROJECTROOT)/../OBDEngine
 ENGINEPATH = $(abspath $(BUILDPATH))/OBDEngine
+ENGINETMP = $(abspath $(BUILDPATH))/OBDEngine.tmp
 #C++ compiler
 CXX = clang++
 #C++ debugger
@@ -50,23 +51,38 @@ INCLUDE_DIRS := $(foreach DIR,$(SOURCEPATHS),$(patsubst %, -I%, $(DIR)))
 CPPFLAGS += $(INCLUDE_DIRS)
 
 #MAKE OPTIONS
-.PHONY: all run debug clean cleanfolder engine
+.PHONY: all game run debug clean cleanfolder engine
 
-all: $(BUILDPATH) $(OBJ_FILES)
+# In two steps, so that the game sees which headers of the engine have changed
+all: engine
+	@$(MAKE) --no-print-directory game
+
+game: $(OBJ_FILES)
 	$(info =================================)
 	$(info Creando el ejecutable $(Target)...)
 	$(info =================================)
 	@$(CXX) $(CPPFLAGS) $(OBJ_FILES) -o $(EXECUTABLE) $(LDFLAGS) $(LIBS)
     
 # Its own Makefile only compiles what has changed
+# It is installed first in ENGINETMP, and only what is different is moved: with new dates in all the
+# headers, the whole game would be compiled each time
 engine: | $(BUILDPATH)
-	@$(MAKE) -C $(OBDENGINE) install PREFIX=$(ENGINEPATH) DESTDIR=
+	@$(MAKE) -C $(OBDENGINE) install PREFIX=$(ENGINEPATH) DESTDIR=$(ENGINETMP)
+	@cd $(ENGINETMP)$(ENGINEPATH) && find . ! -type d | while read -r f; do \
+		cmp -s "$$f" "$(ENGINEPATH)/$$f" && continue; \
+		mkdir -p "$(ENGINEPATH)/$${f%/*}" && mv -f "$$f" "$(ENGINEPATH)/$$f" || exit 1; \
+	done
 
-$(OBJ_FILES): | $(BUILDPATH) engine
+$(OBJ_FILES): | $(BUILDPATH)
+# Compile everything again if the flags change
+$(OBJ_FILES): Makefile
 
 $(BUILDPATH)/%.o: %.cpp
 	$(info Creando el binario para el archivo $<...)
-	@$(CXX) $(CPPFLAGS) -c $< -o $@
+	@$(CXX) $(CPPFLAGS) -MMD -MP -c $< -o $@
+
+# The compiler writes in the .d files the headers that each .cpp uses
+-include $(OBJ_FILES:.o=.d)
 
 $(BUILDPATH):
 	$(info =================================)

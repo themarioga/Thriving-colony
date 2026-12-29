@@ -146,8 +146,8 @@ void CameraController::updateCamera(f32 deltaTime) {
 		tarPos.y = Map::Instance() -> getTerrain() -> getY(tarPos.x, tarPos.z);
 		camPos = tarPos.rotateFromPoint(zoomDistanceFromTarget, rotateDegrees.x, rotateDegrees.y);
 
-		i32 camHeight = camPos.y - tarPos.y;
-		i32 mapHeight = Map::Instance() -> getTerrain() -> getY(camPos.x, camPos.z);
+		f32 camHeight = camPos.y - tarPos.y;
+		f32 mapHeight = Map::Instance() -> getTerrain() -> getY(camPos.x, camPos.z);
 
 		camPos.y = mapHeight + camHeight;
 
