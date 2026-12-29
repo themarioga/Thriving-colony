@@ -1,0 +1,295 @@
+---
+last_mapped: 2026-12-29T23:17:56Z
+total_files: 587
+total_tokens: 3869770
+---
+
+# Mapa del código
+
+> Generado por Cartographer. Último mapeo: 2026-12-29T23:17:56Z.
+>
+> Hecho leyendo el código. De los tokens totales, solo unos 120.000 son código propio (`src/`); el resto son cabeceras de terceros, modelos y animaciones.
+
+## Visión general
+
+Thriving Colony es un juego de estrategia en tiempo real (RTS) en C++11 para Linux. El jugador construye una ciudad, recluta escuadrones y se enfrenta a una IA. El renderizado lo hace **OBDEngine**, un motor propio que vive en un repositorio hermano (`../OBDEngine`).
+
+```mermaid
+graph TB
+    main[main.cpp] --> Game[Game: máquina de estados]
+    Game --> Menus[Menu / Win / Defeat State]
+    Game --> GS[GameState + pausa]
+    GS --> Map[Map: orquesta la partida]
+    Map --> Human
+    Map --> IA
+    Map --> Hud
+    Map --> Cam[CameraController]
+    Human --> Mgr[BuildingManager / UnitManager]
+    IA --> Mgr
+    IA --> AI[AIEngine: árbol de comportamiento]
+    AI --> Mgr
+    Mgr --> Ent[Building / Unit / UnitFighter]
+    Ent --> Path[PathPlanner: A*]
+    Ent --> World[WorldEngine: rejilla + quadtree]
+    Path --> World
+    Ent --> GE[GraphicEngine]
+    Menus --> GUI[GUIEngine]
+    Hud --> GUI
+    GUI --> Nano[nanogui]
+    GE --> OBD[OBDEngine]
+    Game --> IO[IOEngine: ratón, teclado, timers, eventos]
+    Game --> Sound[SoundEngine] --> FMOD
+    IO --> GLFW
+    GE --> GLFW
+```
+
+## Estructura de carpetas
+
+```
+src/                  Código del juego (en la raíz: estados, menús, jugadores, entidades, HUD)
+  AIEngine/           Nodos, condiciones y acciones de la IA enemiga
+  GraphicEngine/      Ventana y envoltorios sobre OBDEngine
+  GUIEngine/          Envoltorios sobre nanogui
+  IOEngine/           Entrada, timers y eventos
+  MathEngine/         Vectores, cajas y color
+  PathPlanner/        A* y suavizado del camino
+  SoundEngine/        FMOD Studio
+  WorldEngine/        Rejilla de celdas, quadtree y colisiones
+include/              Cabeceras de terceros (y priorityqueue, que usa A*)
+lib/                  Bibliotecas precompiladas: FMOD, GLFW, nanogui
+media/
+  gameConfig/         JSON de unidades, edificios y audio
+  maps/               maplist.json y una carpeta por mapa
+  languages/          Traducciones (es.json)
+  shaders/            Copias de los shaders de OBDEngine
+  models/, animations/  OBJ por raza (Drorania, Kaonov)
+  soundBank/, videos/, icons/
+docs/specs/           Propuestas sin implementar: ia (arreglar la IA) y rmlui (cambiar nanogui)
+extras/terrainGenerator/  Pese al nombre, solo abre una escena vacía del motor
+obj/, bin/            Resultado de compilar (ignorado por git)
+```
+
+## Guía de módulos
+
+### Núcleo y estados (`src/`)
+
+| Archivos | Función |
+|---|---|
+| `main.cpp`, `Game` | Bucle principal y máquina de estados (`changeState`, `applyState`) |
+| `State`, `MenuState`, `GameState`, `WinState`, `DefeatState` | Interfaz `Init/Input/Update/Render/CleanUp` y sus estados |
+| `StartMenu`, `PauseMenu`, `WinMenu`, `DefeatMenu` | Interfaz de los menús. `StartMenu` tiene opciones, raza y mapa |
+| `Settings`, `Language` | Un archivo por ajuste en `$XDG_CONFIG_HOME` o `~/.config`, dentro de `thriving-colony/`; `tr()` traduce |
+| `Types.h`, `Enumeration.h`, `EntityData.h` | Alias (`i32`, `f32`), `cSize=80`, `cDepth=4`, enumerados y datos de entidades |
+
+### Partida (`src/`)
+
+| Archivos | Función |
+|---|---|
+| `Map` | Singleton que carga el nivel, crea jugadores, HUD y cámara, interpreta los clics y comprueba victoria y derrota |
+| `Player` | Recursos, ciudadanos, felicidad y nivel de ciudad. Base de `Human` e `IA` |
+| `Human`, `IA` | Singletons de cada bando. `IA` monta y ejecuta el árbol |
+| `BuildingManager`, `UnitManager` | Uno por jugador: cargan los JSON y crean, guardan y borran entidades |
+| `Entity` → `Building`, `Unit` | Entidades. `Unit` es un **escuadrón** con su propia máquina de estados |
+| `UnitFighter` | Soldado visual del escuadrón: animación y movimiento en grupo |
+| `Sensor` | Busca enemigos cercanos para una `Unit` |
+| `CameraController` | Desplazamiento, rotación, zoom y límites |
+| `Hud` | Toda la interfaz de la partida |
+
+### AIEngine
+
+`Behaviour` es la base; `Composite` agrupa a `Selector`, `ActiveSelector` (raíz, con prioridad) y `Sequence` (sin usar). Las clases `C*` son condiciones que poseen una acción `A*`: Attack, Build, DeployTroops, Recruit y Retreat. `BehaviourTree` **no es un árbol**, sino una pizarra de umbrales, ratios y banderas.
+
+El árbol se monta en `src/IA.cpp:191-534`, con una función por personalidad:
+
+- Raíz (`ActiveSelector`)
+  - Defensa: desplegar, barracón de defensa y tropas de defensa
+  - Ataque: retirada y ataque al ayuntamiento humano
+  - Ciudad: servicios, recursos, casas y ejército (el orden depende de la personalidad)
+  - Casa como última opción
+
+### WorldEngine y PathPlanner
+
+- `WorldGeometry` (singleton): rejilla de celdas de 80 unidades, 128×128 en los mapas actuales, y un quadtree de profundidad 4.
+- Los edificios bloquean celdas; las unidades no. La pendiente no influye.
+- `checkHitBoxCollision` devuelve **true si la zona está libre** (`WorldGeometry.cpp:154`).
+- `PathManager::createPathTo`: `getValidCell` elige la celda libre más cercana, `AStar` busca y después se suaviza por línea de visión.
+- No hay nodos de recursos en el mapa: producen las Siderurgy y las Quarry.
+
+### GraphicEngine
+
+| Clase | Función |
+|---|---|
+| `Window` | Singleton: GLFW, contexto GL 3.3, motor, nanogui, framebuffer de la escena, capas y delta time |
+| `Compositor` | Pista X11 para saltarse el compositor. Va aparte porque Xlib también define `Window` |
+| `SceneNode`, `Model`, `Animation`, `Billboard` | Nodos, OBJ, animación por fotogramas y barras de vida |
+| `Terrain`, `Skybox`, `Texture`, `Light`, `Camera`, `Video` | Elementos de escena. El vídeo es solo el fondo del menú |
+| `Image`, `Material`, `ParticleSystem` | Sin usar |
+
+La escena se dibuja a la resolución elegida en un framebuffer con MSAA 4x y se escala a la ventana. La interfaz va encima a tamaño nativo. Orden de las capas: skybox, terreno y entidades, billboards, imagen y vídeo.
+
+### GUIEngine, IOEngine, SoundEngine y MathEngine
+
+- **GUI**: cada clase envuelve un widget de nanogui. Se diseña a 1280×720 y se escala. Tras crear widgets hay que llamar a `Window::setGUI()`. Sin usar: `CheckBox`, `Slider`, `TextBox` y `Font`.
+- **IO**: singleton con `Mouse`, `Keyboard`, `EventSystem` (nombre → función), los `Timer` y su propio `ResourceManager`, distinto del que usa el motor.
+- **Sound**: `playMusicEvent`, `playSFXEvent` y `playVoiceEvent`, con un solo hueco por tipo. `SoundEvent` está sin usar.
+- **Math**: `Vector2`, `Vector3`, `Box2D` y `Color`. `Rect2D` está sin usar.
+
+### Dependencias externas
+
+| Biblioteca | Estado |
+|---|---|
+| OBDEngine, GLFW, nanogui/nanovg, FMOD, OpenGL, X11, nlohmann/json | En uso |
+| Irrlicht | Resto antiguo, pero `src/Building.h:11` aún lo incluye: hay que quitar esa línea antes de borrar la carpeta |
+| objloader, stb_image | `src/` no los incluye |
+
+## Flujos
+
+### Bucle y estados
+
+```mermaid
+sequenceDiagram
+    participant M as main
+    participant G as Game
+    participant S as Estado actual
+    participant W as Window
+    loop Cada fotograma
+        M->>G: Input
+        G->>G: applyState si hay un cambio pendiente
+        G->>S: Input
+        M->>G: Update
+        G->>G: sonido e IO::Update (todos los timers)
+        G->>S: Update
+        M->>G: Render
+        G->>W: beginScene (delta time)
+        G->>W: endScene (dibuja, intercambia y lee eventos)
+    end
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Menu
+    Menu --> Partida: StartMenu
+    Partida --> Victoria: evento de Map
+    Partida --> Derrota: evento de Map
+    Partida --> Menu: PauseMenu
+    Victoria --> Menu
+    Derrota --> Menu
+```
+
+`changeState` solo apunta la petición (gana la primera) y se aplica en el siguiente `Input`. La pausa no es un estado, sino `GameState::gamePaused`.
+
+### Orden a una unidad
+
+```mermaid
+sequenceDiagram
+    participant J as Jugador
+    participant Map
+    participant UM as UnitManager
+    participant U as Unit
+    participant P as PathManager
+    participant T as Objetivo
+    J->>Map: clic izquierdo en unidad propia
+    Map->>UM: selectTroop
+    J->>Map: clic derecho en el suelo
+    Map->>UM: moveOrder (AttackMove con A)
+    UM->>U: switchState y setPathToTarget
+    U->>P: createPathTo
+    P-->>U: camino suavizado
+    J->>Map: clic derecho en un enemigo
+    Map->>U: setTarget (pasa a Attack)
+    U->>T: takeDamage si está en rango; si no, Chase
+```
+
+### Construir, reclutar y desplegar
+
+1. Botón del HUD → `setBuildingMode` (coste y silueta) → `drawBuilding` cada fotograma (R rota, clic derecho cancela) → clic izquierdo → `buildBuilding` → timer → edificio terminado.
+2. Pestaña del HUD → `createTroop` → `inQueueTroops` → timer → `inHallTroops` → botón Deploy y clic derecho en el suelo → `inMapTroops`. La cola admite tantas tropas como edificios terminados de ese tipo.
+
+### Economía
+
+Cada segundo se suman metal y cristal según las Siderurgy y Quarry terminadas y la productividad del mapa. Cada 5 s crecen los ciudadanos.
+
+### Carga de la partida (`Map::Init`, `src/Map.cpp:35-244`)
+
+Skybox, luces, terreno, `WorldGeometry` → economía y eventos → `Human` y sus edificios → `IA` si `IA.enabled` → `Hud` → cámara. Los edificios iniciales deben terminar antes de la primera comprobación de derrota.
+
+## Archivos de datos
+
+| Archivo | Lo carga |
+|---|---|
+| `media/gameConfig/UnitData/<Raza>Units.json` | `UnitManager.cpp` |
+| `media/gameConfig/BuildingData/<Raza>Buildings.json` | `BuildingManager.cpp` |
+| `media/gameConfig/AudioData/AudioConfig.json` | `SoundSystem.cpp` |
+| `media/maps/maplist.json` | `StartMenu.cpp` |
+| `media/maps/*/map.json` | `Map.cpp` |
+| `media/languages/<código>.json` (`{texto en inglés: traducción}`) | `Language.cpp` |
+| `media/animations/<Raza>/Units/*/*.json` | `Animation.cpp` |
+| `media/gameConfig/config.json` | **Nadie.** La cámara usa valores fijos de `CameraController.cpp` |
+
+## Compilar y ejecutar
+
+`make -j` compila el motor y el juego; `make run` también lo ejecuta, y `make debug` abre lldb. Hace falta `../OBDEngine` (u `OBDENGINE=ruta`). Las rutas son relativas, así que se ejecuta desde la raíz. El Makefile recoge solo cualquier `.cpp` de `src/` y sigue las cabeceras. No hay tests en el repositorio. Más detalles en el [README](../README.md).
+
+## Convenciones
+
+- **Singletons** con `Instance()`, que no se destruyen: `Game`, `Map`, `Human`, `IA`, `Hud`, `Window`, `IO`, `SoundSystem` y `WorldGeometry`.
+- **Memoria** manual con `new`/`delete`. Lo de cada partida se crea en `Init` y se libera en `CleanUp`, no en los destructores.
+- **Nombres**: clases en PascalCase y métodos en camelCase, salvo `Init`, `Input`, `Update`, `Render` y `CleanUp`.
+- **Identificadores de entidades**: cadenas (`"Barrack"`, `"StandardM"`) comparadas con `if/else` en muchos sitios.
+- **Textos de interfaz** en inglés, dentro de `tr()`. Comentarios en inglés y español. Commits y documentación en español.
+
+## Trampas
+
+### IA enemiga
+
+Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, juega siempre como `VeryHappy` y construye al instante. La lista completa, con líneas y diseño del arreglo, está en [specs/ia/spec.md](specs/ia/spec.md).
+
+`Player::increaseBuildableRange` tiene una excepción para la IA que hay que quitar en ese trabajo.
+
+### Pendiente fuera de la IA
+
+- `damageModifier` se calcula, pero no se aplica. Con los valores actuales anularía el daño de muchas tropas de una ciudad infeliz.
+- Las torres tienen datos de ataque, pero ningún código las hace atacar.
+- Los envoltorios de la interfaz solo ocultan el widget al destruirse, así que se acumulan entre partidas. Desaparece con RmlUi.
+- `Hud::InitDebug` no se llama nunca: los paneles de depuración son código muerto.
+- `Entity.cpp`: el tamaño de la barra de vida tiene mal los paréntesis. Se ve bien; al corregirlo cambia de tamaño y de orientación.
+- Una tropa que persigue a un enemigo encerrado espera lo más cerca posible y busca ruta cada 0,5 s.
+
+### Comportamientos que sorprenden
+
+- **Coordenadas**: el juego usa +z y el motor -z. La conversión no es uniforme: unas clases niegan siempre, otras solo si z>0, y `Light` nunca.
+- `keyPressed` significa «mantenida»: para una sola pulsación hay que detectar el flanco, como hacen `GameState` y `BuildingManager`.
+- `Vector2::dotProduct()` devuelve la longitud del vector, no un producto escalar.
+- En pausa se paran todos los `Timer` (`IO::setTimersPaused`).
+- El objetivo de una entidad se cambia con `Entity::changeTarget`, que mantiene al día la lista de atacantes.
+- Un clic o la rueda sobre la interfaz no llegan al mapa (`Mouse.cpp`).
+- Los callbacks de la interfaz se ejecutan dentro de `Render`, al leer los eventos. Un cambio de estado se pide con `changeState`.
+- Un `Timer` no puede borrarse desde su propio callback.
+- Un error de FMOD termina el programa, y un nombre de sonido desconocido es comportamiento indefinido.
+- Una voz o efecto nuevo se descarta si el anterior sigue sonando.
+- El orden de creación de los nodos en `Window::Init` fija el orden de dibujo.
+
+## Trabajo previsto
+
+**IA enemiga**: [specs/ia/](specs/ia/), spec abierto. Antes de implementarlo hay que preguntar al usuario las tres decisiones de su sección 7.
+
+**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. Es una propuesta del 29-12-2026 en fases 0-7, todas pendientes. Nada de `src/` la implementa.
+
+## Guía de cambios
+
+| Para | Tocar |
+|---|---|
+| Reequilibrar una unidad o edificio | Los JSON de `media/gameConfig` (ambas razas). Los tooltips leen de ahí los costes |
+| Añadir una unidad | Ambos `*Units.json`, `AudioConfig.json`, `Hud.cpp` (botón, cola y ayuntamiento), `IA.cpp` (5 árboles), `CRecruit`, `ARecruit`, `BehaviourTree`, `IAChoices` e `initializeChoices` (mismo orden), animaciones |
+| Añadir un edificio | Ambos `*Buildings.json`, `buildables` de cada `map.json`, `Hud.h/.cpp`, `buildBuilding` en `BuildingManager.cpp` si entrena tropas, `IA.cpp`, `CBuild`, `ABuild` |
+| Añadir un mapa | `media/maps/<nombre>/` y `maplist.json` |
+| Añadir un texto | `tr("...")` y `media/languages/es.json` |
+| Añadir un idioma | `LANGUAGES` en `Language.cpp` y `media/languages/<código>.json` |
+| Añadir un ajuste | `loadSetting`/`saveSetting` y los widgets de `StartMenu` |
+| Añadir un estado o menú | Copiar `WinState` y `WinMenu`; añadirlo a `Enumeration::State`, a `Game.h` y a `Game.cpp` (`applyState`) |
+| Ajustar la IA | `BehaviourTree::init`; quitar `IA.cpp:166` para usar otras personalidades |
+| Añadir una acción de IA | Par `C*`/`A*` en `AIEngine/` y cada función de `IA.cpp` |
+| Añadir un shader | `Window::Init`, `Window.h` y `media/shaders/`. Los uniforms nuevos requieren tocar OBDEngine |
+| Añadir un widget | Clase nueva en `GUIEngine/` siguiendo `Button` |
+| Añadir un sonido | Banco de FMOD, `AudioConfig.json` y `play*Event("Nombre")` |
+| Añadir una tecla | No hay tabla: consultar `keyPressed` en el `Input` que toque |
