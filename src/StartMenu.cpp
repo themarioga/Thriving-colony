@@ -1,4 +1,5 @@
 #include "StartMenu.h"
+#include "Language.h"
 #include "Game.h"
 #include <SoundEngine/SoundSystem.h>
 
@@ -46,13 +47,12 @@ StartMenu::StartMenu() {
     bgMain = new Widget();
     bgMain -> setVerticalLayout(24);
 
-    buttonStart = createButton(bgMain, "Play", buttonSize, 28);
-    buttonOptions = createButton(bgMain, "Options", buttonSize, 28);
-    buttonQuit = createButton(bgMain, "Quit", buttonSize, 28);
+    buttonStart = createButton(bgMain, "", buttonSize, 28);
+    buttonOptions = createButton(bgMain, "", buttonSize, 28);
+    buttonQuit = createButton(bgMain, "", buttonSize, 28);
 
     //Options
-    languages . push_back("English");
-    languages . push_back("Spanish");
+    languages = getLanguages();
 
     for (const Resolution &r : Window::Instance()->getResolutions()) {
         resolution . push_back(r.name + " (" + std::to_string(r.width) + "x" + std::to_string(r.height) + ")");
@@ -60,15 +60,21 @@ StartMenu::StartMenu() {
 
     bgOptions = new Panel("");
     bgOptions -> setTransparent();
-    bgOptions -> setVerticalLayout(9);
+    screenModes = {"Full screen", "Window"};
 
-    optionsP = createLabel(bgOptions, "Options", 28);
-    languageP = createLabel(bgOptions, "Choose a language", 18);
+    bgOptions -> setVerticalLayout(5);
+
+    optionsP = createLabel(bgOptions, "", 28);
+    languageP = createLabel(bgOptions, "", 18);
     languageCb = createComboBox(bgOptions, languages, comboSize);
-    resolutionP = createLabel(bgOptions, "Choose a screen resolution", 18);
+    languageCb -> setSelectedOption(getLanguage());
+    resolutionP = createLabel(bgOptions, "", 18);
     resolutionCb = createComboBox(bgOptions, resolution, comboSize);
     resolutionCb -> setSelectedOption(Window::Instance()->getCurrentResolution());
-    buttonAccept = createButton(bgOptions, "Accept changes", smallButtonSize, 20);
+    screenModeP = createLabel(bgOptions, "", 18);
+    screenModeCb = createComboBox(bgOptions, screenModes, comboSize);
+    screenModeCb -> setSelectedOption(Window::Instance()->isWindowed() ? 1 : 0);
+    buttonAccept = createButton(bgOptions, "", smallButtonSize, 20);
     bgOptions -> hide();
 
     //Play
@@ -84,15 +90,16 @@ StartMenu::StartMenu() {
     bgPlay -> setTransparent();
     bgPlay -> setVerticalLayout(7);
 
-    playP = createLabel(bgPlay, "Game options", 28);
-    racesP = createLabel(bgPlay, "Select a race", 18);
+    playP = createLabel(bgPlay, "", 28);
+    racesP = createLabel(bgPlay, "", 18);
     racesCb = createComboBox(bgPlay, races, comboSize);
-    mapsP = createLabel(bgPlay, "Select a map", 18);
+    mapsP = createLabel(bgPlay, "", 18);
     mapsCb = createComboBox(bgPlay, maps, comboSize);
-    buttonPlay = createButton(bgPlay, "Start match", smallButtonSize, 20);
-    buttonBack = createButton(bgPlay, "Main menu", smallButtonSize, 20);
+    buttonPlay = createButton(bgPlay, "", smallButtonSize, 20);
+    buttonBack = createButton(bgPlay, "", smallButtonSize, 20);
     bgPlay -> hide();
 
+    setTexts();
     centerMenus();
     Window::Instance() -> setResizeCallback([this](i32, i32) { centerMenus(); });
 
@@ -101,6 +108,26 @@ StartMenu::StartMenu() {
 	Game::Instance() -> getGameState() -> getMap() -> setMap(map_paths[mapsCb->getSelectedOption()]);
 	if (races[racesCb->getSelectedOption()] == "Drorania") Game::Instance() -> getGameState() -> getMap() -> setBreeds("Drorania", "Kaonov");
 	else if (races[racesCb->getSelectedOption()] == "Kaonov") Game::Instance() -> getGameState() -> getMap() -> setBreeds("Kaonov", "Drorania");
+}
+
+void StartMenu::setTexts() {
+    buttonStart -> setText(tr("Play"));
+    buttonOptions -> setText(tr("Options"));
+    buttonQuit -> setText(tr("Quit"));
+    optionsP -> setLabel(tr("Options"));
+    languageP -> setLabel(tr("Choose a language"));
+    resolutionP -> setLabel(tr("Choose a screen resolution"));
+    screenModeP -> setLabel(tr("Choose a screen mode"));
+    buttonAccept -> setText(tr("Accept changes"));
+    playP -> setLabel(tr("Game options"));
+    racesP -> setLabel(tr("Select a race"));
+    mapsP -> setLabel(tr("Select a map"));
+    buttonPlay -> setText(tr("Start match"));
+    buttonBack -> setText(tr("Main menu"));
+
+    std::vector<std::string> modes;
+    for (const std::string &m : screenModes) modes . push_back(tr(m));
+    screenModeCb -> setOptions(modes);
 }
 
 void StartMenu::centerMenus() {
@@ -116,6 +143,7 @@ StartMenu::~StartMenu() {
     maps . clear();
     languages . clear();
     resolution . clear();
+    screenModes . clear();
 
     delete buttonQuit;
     delete buttonStart;
@@ -128,6 +156,8 @@ StartMenu::~StartMenu() {
     delete languageCb,
     delete resolutionP;
     delete resolutionCb;
+    delete screenModeP;
+    delete screenModeCb;
     delete buttonAccept;
 
     delete bgPlay;
@@ -165,7 +195,12 @@ void StartMenu::setHUDEvents() {
         SoundSystem::Instance() -> playSFXEvent("MenuClick");
         bgOptions -> hide();
         bgMain -> show();
-        Window::Instance() -> setResolution(resolutionCb->getSelectedOption());
+        setLanguage(languageCb->getSelectedOption());
+        setTexts();
+        centerMenus();
+        Window::Instance() -> setResolution(resolutionCb->getSelectedOption(), screenModeCb->getSelectedOption() == 1);
+        // It can be a smaller one, if the window did not fit
+        resolutionCb -> setSelectedOption(Window::Instance()->getCurrentResolution());
     });
 
 	mapsCb -> setCallback([this] (bool a) {

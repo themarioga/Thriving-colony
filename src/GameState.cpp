@@ -5,6 +5,7 @@ GameState::GameState() : State() {
     map = Map::Instance();
 
     gamePaused = false;
+    pauseMenu = nullptr;
 }
 
 GameState::~GameState() {
@@ -67,7 +68,7 @@ void GameState::Render() {
 }
 
 void GameState::CleanUp() {
-    delete pauseMenu;
+    cleanGamePaused();
 
     map -> CleanUp();
 }
@@ -75,6 +76,7 @@ void GameState::CleanUp() {
 void GameState::cleanGamePaused() {
     gamePaused = false;
     delete pauseMenu;
+    pauseMenu = nullptr;
 }
 
 Map *GameState::getMap(){

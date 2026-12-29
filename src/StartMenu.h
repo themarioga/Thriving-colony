@@ -34,6 +34,9 @@ class StartMenu {
         void setHUDEvents();
 
     private:
+        //Write all the texts in the language in use.
+        void setTexts();
+
         //Place the menus inside the frame of the background. Called when the size changes.
         void centerMenus();
 
@@ -43,6 +46,7 @@ class StartMenu {
 
 		std::vector<std::string> languages;
 		std::vector<std::string> resolution;
+		std::vector<std::string> screenModes;
 
         //Pointer to Button object that closes the game.
         Button *buttonQuit;
@@ -73,6 +77,12 @@ class StartMenu {
 
         //List of available resolutions for the game.
         ComboBox *resolutionCb;
+
+        //Text of the screen mode.
+        Label *screenModeP;
+
+        //Full screen or window.
+        ComboBox *screenModeCb;
 
         //Pointer to Button object that accept the selected options.
         Button *buttonAccept;

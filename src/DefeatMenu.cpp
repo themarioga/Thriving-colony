@@ -1,15 +1,16 @@
 #include "DefeatMenu.h"
+#include "Language.h"
 
 #include "Game.h"
 
 DefeatMenu::DefeatMenu() {
-    buttonQuit = new Button("Quit");
+    buttonQuit = new Button(tr("Quit"));
     buttonQuit -> setPosition(Vector2<i32>(600, 400));
 
-    buttonStart = new Button("Main Menu");
+    buttonStart = new Button(tr("Main menu"));
     buttonStart -> setPosition(Vector2<i32>(600, 300));
 
-    winText = new Label("Defeat");
+    winText = new Label(tr("Defeat"));
     Window::Instance() -> setGUI();
 }
 

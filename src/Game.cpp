@@ -17,6 +17,7 @@ Game::Game() {
 
     state = menu;
     stateData = Enumeration::State::GameState;
+    changePending = false;
 
     soundSystem = nullptr;
 }
@@ -43,6 +44,7 @@ void Game::Init() {
 }
 
 void Game::Input() {
+    if (changePending) applyState();
     state -> Input();
 }
 
@@ -62,10 +64,19 @@ void Game::Render() {
 void Game::CleanUp() {
     state -> CleanUp();
     Window::Instance() -> close();
+    Window::Instance() -> onClose();
 }
 
 void Game::changeState(Enumeration::State data) {
-    switch (data) {
+    // If the player wins and loses at the same time, the first one counts
+    if (changePending) return;
+    nextState = data;
+    changePending = true;
+}
+
+void Game::applyState() {
+    changePending = false;
+    switch (nextState) {
         case Enumeration::State::MenuState:
             state -> CleanUp();
             state = menu;
@@ -87,7 +98,7 @@ void Game::changeState(Enumeration::State data) {
             state -> Init();
         break;
     }
-    stateData = data;
+    stateData = nextState;
 }
 
 MenuState *Game::getMenuState() {

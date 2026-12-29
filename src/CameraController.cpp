@@ -162,6 +162,9 @@ void CameraController::Move() {
 	direction = 0;
 	movementMode = false;
 
+	// The player is using another program
+	if (!w -> isFocused()) return;
+
 	Vector2<i32> cursorPosCurrent = IO::Instance() -> getMouse() -> getPosition();
 
 	bool cursorOffLimits = false;
@@ -180,6 +183,9 @@ void CameraController::Move() {
 		cursorPosCurrent.y = w -> getWindowHeight();
 		cursorOffLimits = true;
 	}
+
+	// In a window the cursor can go out, for example to the title bar
+	if (cursorOffLimits && w -> isWindowed()) return;
 
 	if (cursorOffLimits) IO::Instance() -> getMouse() -> setPosition(cursorPosCurrent);
 	

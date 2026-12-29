@@ -1,4 +1,5 @@
 #include "Map.h"
+#include "Language.h"
 #include "Game.h"
 #include <WorldEngine/WorldGeometry.h>
 #include <OBDEngine/ResourceManager/ResourceJSON.h>
@@ -218,10 +219,10 @@ void Map::Init() {
 
     //Hud events
     IO::Instance() -> getEventManager() -> addEvent("showBuiltText", [&]() {
-        Hud::Instance() -> addToastToQueue("Se ha construido un edificio");
+        Hud::Instance() -> addToastToQueue(tr("A building has been built"));
     });
     IO::Instance() -> getEventManager() -> addEvent("showRecruitedText", [&]() {
-        Hud::Instance() -> addToastToQueue("Se ha reclutado una tropa");
+        Hud::Instance() -> addToastToQueue(tr("A troop has been recruited"));
     });
 	hud->InitPlayerStats();
 

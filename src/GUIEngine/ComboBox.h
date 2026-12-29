@@ -25,6 +25,8 @@ class ComboBox : public GUIElement {
         i32 getSelectedOption();
         std::string getSelectedOptionText();
         void setSelectedOption(i32 option);
+        // Change the texts of the options, keeping the selected one
+        void setOptions(std::vector<std::string>);
         
         void setPosition(Vector2<i32> position);
         void setSize(Vector2<i32> size);

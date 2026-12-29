@@ -1,8 +1,9 @@
 #include "PauseMenu.h"
+#include "Language.h"
 #include "Game.h"
 
 PauseMenu::PauseMenu() {
-    bgMenu = new Panel("Game paused");
+    bgMenu = new Panel(tr("Game paused"));
     //bgMenu -> setPosition(Vector2<i32>(400, 200));
     //bgMenu -> setSize(Vector2<i32>(400, 300));
     //bgMenu -> setVerticalLayout();
@@ -12,13 +13,13 @@ PauseMenu::PauseMenu() {
     bgMenu -> refreshLayout();
     bgMenu -> center();
 
-    buttonResume = new Button(bgMenu, "Resume game");
+    buttonResume = new Button(bgMenu, tr("Resume game"));
     buttonResume -> setPosition(Vector2<i32>(600, 200));
 
-    buttonMenu = new Button(bgMenu, "Main menu");
+    buttonMenu = new Button(bgMenu, tr("Main menu"));
     buttonMenu -> setPosition(Vector2<i32>(600, 300));
     
-    buttonQuit = new Button(bgMenu, "Quit");
+    buttonQuit = new Button(bgMenu, tr("Quit"));
     buttonQuit -> setPosition(Vector2<i32>(600, 400));
     Window::Instance() -> setGUI();
 }

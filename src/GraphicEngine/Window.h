@@ -19,7 +19,7 @@ class Window {
         static Window* Instance();
 
         /**
-         * @brief Create the full screen window, with the supported resolution that is closest
+         * @brief Create the window, in full screen unless the player chose otherwise, with the supported resolution that is closest
          * to the one of the monitor, or the one that the player chose last time.
          */
 		void Init();
@@ -42,9 +42,21 @@ class Window {
         /**
          * @brief Change the resolution of the game and remember it for the next time.
          *
-         * @param i32 position in getResolutions().
+         * @param i32 position in getResolutions(). In a window, if it does not fit in the desktop,
+         * the biggest one that does is used.
+         * @param bool true to show the game in a window, false for full screen.
          */
-        void setResolution(i32);
+        void setResolution(i32, bool);
+
+        /**
+         * @brief Know if the game is in a window, instead of in full screen.
+         */
+        bool isWindowed() const;
+
+        /**
+         * @brief Know if the window of the game is the active one.
+         */
+        bool isFocused() const;
 
         void handleGUIEvents();
 
@@ -155,6 +167,10 @@ class Window {
 
         // Fill the list of resolutions and choose the saved one or the closest one to the monitor
         void loadResolutions();
+        // The biggest resolution, up to the given one, whose window fits in the desktop
+        i32 fitInDesktop(i32) const;
+        // Where the window has to be to be centered in the desktop
+        void getWindowPosition(i32 &, i32 &) const;
         // Adapt everything to the size of the window
         void resize(i32, i32);
         // The interface is designed for 1280x720: scale it to the size of the window
@@ -162,6 +178,7 @@ class Window {
 
         std::vector<Resolution> resolutions;
         i32 currentResolution;
+        bool windowed;
         f64 lastKeepCompositor;
 
         static Window* pinstance;

@@ -1,8 +1,8 @@
 #include "Window.h"
 #include "Compositor.h"
+#include <Settings.h>
 #include <cstdlib>
-#include <fstream>
-#include <sys/stat.h>
+#include <sstream>
 
 // Resolutions of the game
 static const Resolution RESOLUTIONS[] = {
@@ -12,32 +12,22 @@ static const Resolution RESOLUTIONS[] = {
     {"4K", 3840, 2160}
 };
 
-// File with the resolution that the player chose, as 1920x1080. It is outside of the project, in the
-// folder for the settings of the user. Empty if there is not any
-static std::string getSettingsPath(bool create) {
-    std::string path;
-    const char *config = std::getenv("XDG_CONFIG_HOME");
-    const char *home = std::getenv("HOME");
-    if (config != nullptr && config[0] == '/') path = config;
-    else if (home != nullptr && home[0] == '/') path = std::string(home) + "/.config";
-    else return "";
+// Height that is left free over the game for the title bar, when it is in a window
+static const i32 TITLE_BAR = 40;
 
-    if (create) mkdir(path.c_str(), 0700);
-    path += "/thriving-colony";
-    if (create) mkdir(path.c_str(), 0755);
-    return path + "/resolution";
-}
-
-static bool loadResolution(i32 &width, i32 &height) {
-    std::ifstream file(getSettingsPath(false));
+// It is saved as 1920x1080, followed by "window" if it is not in full screen
+static bool loadResolution(i32 &width, i32 &height, bool &windowed) {
+    std::istringstream setting(loadSetting("resolution"));
     char x = 0;
-    return (file >> width >> x >> height) && x == 'x';
+    if (!(setting >> width >> x >> height) || x != 'x') return false;
+
+    std::string mode;
+    windowed = (setting >> mode) && mode == "window";
+    return true;
 }
 
-static void saveResolution(const Resolution &r) {
-    std::ofstream file(getSettingsPath(true));
-    file << r.width << "x" << r.height << std::endl;
-    if (!file) std::cerr << "Aviso: no se ha podido guardar la resolucion" << std::endl;
+static void saveResolution(const Resolution &r, bool windowed) {
+    saveSetting("resolution", std::to_string(r.width) + "x" + std::to_string(r.height) + (windowed ? " window" : ""));
 }
 
 // nanogui does not have a public method to change the scale
@@ -58,12 +48,15 @@ Window* Window::Instance() {
 Window::Window() {
     closeWindow = false;
     currentResolution = 0;
+    windowed = false;
     lastKeepCompositor = 0;
     
     if (!glfwInit()) {
 		std::cerr << "Error al inicializar GLFW" << std::endl;
 		exit(0);
 	}
+    // It gives the monitor its resolution back, also if the game ends with exit()
+    std::atexit(glfwTerminate);
 
     // Init last delta time
     lastDeltaTime = 0.014;
@@ -109,10 +102,11 @@ void Window::loadResolutions() {
 
     // The one of the player, if this monitor can show it
     i32 width = 0, height = 0;
-    if (!loadResolution(width, height)) return;
+    if (!loadResolution(width, height, windowed)) return;
     for (std::size_t i = 0; i < resolutions.size(); i++) {
         if (resolutions[i].width == width && resolutions[i].height == height) currentResolution = i;
     }
+    if (windowed) currentResolution = fitInDesktop(currentResolution);
 }
 
 const std::vector<Resolution>& Window::getResolutions() const {
@@ -123,15 +117,49 @@ i32 Window::getCurrentResolution() const {
     return currentResolution;
 }
 
-void Window::setResolution(i32 r) {
-    if (r < 0 || r >= (i32)resolutions.size() || r == currentResolution) return;
+bool Window::isWindowed() const {
+    return windowed;
+}
+
+bool Window::isFocused() const {
+    return glfwGetWindowAttrib(window, GLFW_FOCUSED);
+}
+
+i32 Window::fitInDesktop(i32 r) const {
+    i32 x, y, width, height;
+    glfwGetMonitorWorkarea(glfwGetPrimaryMonitor(), &x, &y, &width, &height);
+
+    // They go from the smallest to the biggest
+    while (r > 0 && (resolutions[r].width > width || resolutions[r].height + TITLE_BAR > height)) r--;
+    return r;
+}
+
+void Window::getWindowPosition(i32 &x, i32 &y) const {
+    i32 width, height;
+    glfwGetMonitorWorkarea(glfwGetPrimaryMonitor(), &x, &y, &width, &height);
+
+    x += std::max(0, (width - resolutions[currentResolution].width) / 2);
+    y += TITLE_BAR + std::max(0, (height - TITLE_BAR - resolutions[currentResolution].height) / 2);
+}
+
+void Window::setResolution(i32 r, bool inWindow) {
+    if (r < 0 || r >= (i32)resolutions.size()) return;
+    if (inWindow) r = fitInDesktop(r);
+    if (r == currentResolution && inWindow == windowed) return;
     currentResolution = r;
+    windowed = inWindow;
 
     // The size of everything else changes in the callback of the framebuffer
     GLFWmonitor *monitor = glfwGetPrimaryMonitor();
-    glfwSetWindowMonitor(window, monitor, 0, 0, resolutions[r].width, resolutions[r].height, glfwGetVideoMode(monitor)->refreshRate);
+    if (windowed) {
+        i32 x, y;
+        getWindowPosition(x, y);
+        glfwSetWindowMonitor(window, nullptr, x, y, resolutions[r].width, resolutions[r].height, GLFW_DONT_CARE);
+    } else {
+        glfwSetWindowMonitor(window, monitor, 0, 0, resolutions[r].width, resolutions[r].height, glfwGetVideoMode(monitor)->refreshRate);
+    }
     keepCompositor(window);
-    saveResolution(resolutions[r]);
+    saveResolution(resolutions[r], windowed);
 }
 
 void Window::scaleGUI() {
@@ -172,12 +200,21 @@ void Window::Init() {
     // Otherwise GLFW chooses the highest one, which also changes the mode of the monitor
     glfwWindowHint(GLFW_REFRESH_RATE, glfwGetVideoMode(glfwGetPrimaryMonitor())->refreshRate);
 
+    // In a window, its size is the one of the options
+    glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
+
     // Create an application window with the following settings:
-    window = glfwCreateWindow(windowWidth, windowHeight, "Thriving Colony", glfwGetPrimaryMonitor(), nullptr);
+    window = glfwCreateWindow(windowWidth, windowHeight, "Thriving Colony", windowed ? nullptr : glfwGetPrimaryMonitor(), nullptr);
     if (window == nullptr) {
         std::cerr << "Error al crear una ventana de GLFW" << std::endl;
         glfwTerminate();
         exit(0);
+    }
+
+    if (windowed) {
+        i32 x, y;
+        getWindowPosition(x, y);
+        glfwSetWindowPos(window, x, y);
     }
 
     std::cout << "Info: estas usando la version de OpenGL " <<  glfwGetWindowAttrib(window, GLFW_CONTEXT_VERSION_MAJOR) << "." << glfwGetWindowAttrib(window, GLFW_CONTEXT_VERSION_MINOR) << std::endl;

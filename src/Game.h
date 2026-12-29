@@ -102,6 +102,15 @@ class Game {
         //Current state of the game.
         Enumeration::State stateData;
 
+        //State to change to, if changePending.
+        Enumeration::State nextState;
+
+        //The state changes at the start of the next frame: whoever asks for it can be a part of the current one, that is deleted.
+        bool changePending;
+
+        //Change to nextState.
+        void applyState();
+
         //Pointer to main menu state of the game.
         MenuState *menu;
 

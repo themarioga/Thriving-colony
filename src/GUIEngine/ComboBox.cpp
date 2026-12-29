@@ -88,6 +88,13 @@ void ComboBox::setSelectedOption(i32 option) {
     combobox->setSelectedIndex(option);
 }
 
+void ComboBox::setOptions(std::vector<std::string> opts) {
+    const i32 selected = combobox->selectedIndex();
+    options = opts;
+    combobox->setItems(options);
+    combobox->setSelectedIndex(selected);
+}
+
 void ComboBox::setFontSize(i32 size) {
     combobox -> setFontSize(size);
 }

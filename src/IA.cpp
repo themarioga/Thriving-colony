@@ -100,6 +100,9 @@ void IA::Update() {
 }
 
 void IA::CleanUp() {
+    // Its timers use the buildings and the units
+    Player::CleanUp();
+
     delete tree;
     // Add a method to clean the cells the buildings inahbit
     delete buildings;

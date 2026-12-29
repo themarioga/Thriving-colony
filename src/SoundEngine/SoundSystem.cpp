@@ -82,6 +82,7 @@ void SoundSystem::setListernerPosition(Vector3<f32> vectorData) {
 void SoundSystem::update() {
     if (!paused){
         ERRCHECK(FMOD_Studio_System_Update(system));
+        if (musicInstance == nullptr) return;
         ERRCHECK(FMOD_Studio_EventInstance_GetPlaybackState(musicInstance, &state));
         if (state == FMOD_STUDIO_PLAYBACK_STOPPED) {
             ERRCHECK(FMOD_Studio_EventInstance_Start(musicInstance));   
@@ -131,12 +132,10 @@ void SoundSystem::playMusicEvent(string c) {
     else {
         FMOD_STUDIO_EVENTINSTANCE * instance;
         instance = soundEvents.find(c) -> second;
-        ERRCHECK(FMOD_Studio_EventInstance_GetPlaybackState(instance, &state));
-        if (state == FMOD_STUDIO_PLAYBACK_STOPPED) {
-            ERRCHECK(FMOD_Studio_EventInstance_Start(instance));   
-            musicInstance = instance;
-            musicPlay = true;
-        }
+        // Without looking at its state: if it has just been stopped, it is still seen as playing
+        ERRCHECK(FMOD_Studio_EventInstance_Start(instance));
+        musicInstance = instance;
+        musicPlay = true;
     }
 }
 

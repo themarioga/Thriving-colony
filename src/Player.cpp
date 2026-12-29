@@ -3,6 +3,8 @@
 
 Player::Player(Enumeration::Team _team) {
     team = _team;
+    resourceTimer = nullptr;
+    citizenTimer = nullptr;
 }
 
 Player::~Player() {

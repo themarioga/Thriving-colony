@@ -45,6 +45,9 @@ void Human::Update() {
 }
 
 void Human::CleanUp() {
+    // Its timers use the buildings and the units
+    Player::CleanUp();
+
 // Add a call to clean the cells the buildings inhabit
     delete buildings;
     delete units;
