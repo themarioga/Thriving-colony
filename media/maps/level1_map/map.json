@@ -49,7 +49,7 @@
 	"camera":{
 		"zoom": {
 			"min": 400,
-			"max": 1000,
+			"max": 3000,
 			"initialDistanceFromTarget": 750
 		},
 		"rotation": {

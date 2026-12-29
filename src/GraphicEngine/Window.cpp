@@ -1,6 +1,7 @@
 #include "Window.h"
 #include "Compositor.h"
 #include <Settings.h>
+#include <cmath>
 #include <cstdlib>
 #include <sstream>
 
@@ -49,6 +50,7 @@ Window::Window() {
     closeWindow = false;
     currentResolution = 0;
     windowed = false;
+    sceneBuffers[0] = 0;
     lastKeepCompositor = 0;
     
     if (!glfwInit()) {
@@ -76,17 +78,9 @@ void Window::loadResolutions() {
         exit(1);
     }
 
-    i32 count = 0;
-    const GLFWvidmode *modes = glfwGetVideoModes(monitor, &count);
-
     resolutions.clear();
     for (const Resolution &r : RESOLUTIONS) {
-        for (i32 i = 0; i < count; i++) {
-            if (modes[i].width == r.width && modes[i].height == r.height) {
-                resolutions.push_back(r);
-                break;
-            }
-        }
+        if (r.width <= screen->width && r.height <= screen->height) resolutions.push_back(r);
     }
     if (resolutions.empty()) resolutions.push_back({"Monitor", screen->width, screen->height});
 
@@ -149,62 +143,141 @@ void Window::setResolution(i32 r, bool inWindow) {
     currentResolution = r;
     windowed = inWindow;
 
-    // The size of everything else changes in the callback of the framebuffer
-    GLFWmonitor *monitor = glfwGetPrimaryMonitor();
+    const Resolution &size = resolutions[r];
     if (windowed) {
         i32 x, y;
         getWindowPosition(x, y);
-        glfwSetWindowMonitor(window, nullptr, x, y, resolutions[r].width, resolutions[r].height, GLFW_DONT_CARE);
-    } else {
-        glfwSetWindowMonitor(window, monitor, 0, 0, resolutions[r].width, resolutions[r].height, glfwGetVideoMode(monitor)->refreshRate);
+        glfwSetWindowMonitor(window, nullptr, x, y, size.width, size.height, GLFW_DONT_CARE);
+        // It uses the current size of the window, that can still be the one of the full screen
+        glfwSetWindowAttrib(window, GLFW_RESIZABLE, GL_FALSE);
+        glfwSetWindowSize(window, size.width, size.height);
+    } else if (glfwGetWindowMonitor(window) == nullptr) {
+        // Before, or GNOME does not accept the full screen
+        glfwSetWindowAttrib(window, GLFW_RESIZABLE, GL_TRUE);
+        // With the mode that the monitor already has. If it changed, GNOME would move the window
+        // to another monitor
+        GLFWmonitor *monitor = glfwGetPrimaryMonitor();
+        const GLFWvidmode *mode = glfwGetVideoMode(monitor);
+        glfwSetWindowMonitor(window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
     }
+    // If the size of the window changes later, it is called again by GLFW
+    glfwGetFramebufferSize(window, &screenWidth, &screenHeight);
+    resize(screenWidth, screenHeight);
+
     keepCompositor(window);
     saveResolution(resolutions[r], windowed);
 }
 
 void Window::scaleGUI() {
-    static_cast<ScaledScreen*>(gui) -> setScale(std::min(windowWidth / 1280.0f, windowHeight / 720.0f));
-    gui -> resizeCallbackEvent(windowWidth, windowHeight);
+    static_cast<ScaledScreen*>(gui) -> setScale(std::min(screenWidth / 1280.0f, screenHeight / 720.0f));
+    gui -> resizeCallbackEvent(screenWidth, screenHeight);
+}
+
+void Window::setSize(i32 width, i32 height) {
+    screenWidth = width;
+    screenHeight = height;
+
+    if (windowed) {
+        windowWidth = width;
+        windowHeight = height;
+    } else {
+        // With the proportions of the monitor
+        windowHeight = resolutions[currentResolution].height;
+        windowWidth = std::lround((f64)windowHeight * width / height);
+    }
+    screenCenter.set(windowWidth/2, windowHeight/2);
 }
 
 void Window::resize(i32 width, i32 height) {
     // It has no size while it is minimized
     if (width <= 0 || height <= 0) return;
 
-    windowWidth = width;
-    windowHeight = height;
-    screenCenter.set(width/2, height/2);
-
-    engine -> setWindowSize(width, height);
+    setSize(width, height);
+    engine -> setWindowSize(windowWidth, windowHeight);
+    createSceneBuffer();
     scaleGUI();
-    triggerResizeCallback(width, height);
+    triggerResizeCallback(windowWidth, windowHeight);
+}
+
+void Window::createSceneBuffer() {
+    if (sceneBuffers[0] == 0) {
+        glGenFramebuffers(2, sceneBuffers);
+        glGenRenderbuffers(3, sceneTargets);
+    }
+
+    i32 samples = 0;
+    glGetIntegerv(GL_MAX_SAMPLES, &samples);
+    samples = std::min(samples, 4);
+
+    // Where the engine draws
+    glBindFramebuffer(GL_FRAMEBUFFER, sceneBuffers[0]);
+    glBindRenderbuffer(GL_RENDERBUFFER, sceneTargets[0]);
+    glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_RGBA8, windowWidth, windowHeight);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, sceneTargets[0]);
+    glBindRenderbuffer(GL_RENDERBUFFER, sceneTargets[1]);
+    glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_DEPTH24_STENCIL8, windowWidth, windowHeight);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, sceneTargets[1]);
+
+    // The same without multisampling: OpenGL can not remove it and change the size at the same time
+    glBindFramebuffer(GL_FRAMEBUFFER, sceneBuffers[1]);
+    glBindRenderbuffer(GL_RENDERBUFFER, sceneTargets[2]);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, windowWidth, windowHeight);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, sceneTargets[2]);
+
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void Window::drawScene() {
+    glBindFramebuffer(GL_FRAMEBUFFER, sceneBuffers[0]);
+    glViewport(0, 0, windowWidth, windowHeight);
+    engine -> draw();
+
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, sceneBuffers[0]);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, sceneBuffers[1]);
+    glBlitFramebuffer(0, 0, windowWidth, windowHeight, 0, 0, windowWidth, windowHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, sceneBuffers[1]);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glBlitFramebuffer(0, 0, windowWidth, windowHeight, 0, 0, screenWidth, screenHeight, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, screenWidth, screenHeight);
+}
+
+Vector2<f32> Window::getScreenScale() const {
+    return Vector2<f32>((f32)screenWidth / windowWidth, (f32)screenHeight / windowHeight);
 }
 
 void Window::Init() {
     loadResolutions();
 
-    windowWidth = resolutions[currentResolution].width;
-    windowHeight = resolutions[currentResolution].height;
-    screenCenter = Vector2<i32>(windowWidth/2, windowHeight/2);
-
     glfwSetTime(0);
 
  	srand(time(NULL));
 
-	glfwWindowHint(GLFW_SAMPLES, 4);
+	// The multisampling is in the buffer of the scene
+	glfwWindowHint(GLFW_SAMPLES, 0);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); // To make MacOS happy; should not be needed
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    // Otherwise GLFW chooses the highest one, which also changes the mode of the monitor
-    glfwWindowHint(GLFW_REFRESH_RATE, glfwGetVideoMode(glfwGetPrimaryMonitor())->refreshRate);
+    // In full screen, the mode of the monitor is not changed: the scene is scaled to it
+    const GLFWvidmode *mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+    glfwWindowHint(GLFW_REFRESH_RATE, mode->refreshRate);
 
-    // In a window, its size is the one of the options
-    glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
+    // In a window, its size is the one of the options. In full screen it has to be resizable, or
+    // GNOME shows it in a window
+    glfwWindowHint(GLFW_RESIZABLE, windowed ? GL_FALSE : GL_TRUE);
+
+    // It is always created as a window, and hidden until it is in full screen. If it was created
+    // in full screen, GNOME would maximize it when it is changed to a window
+    glfwWindowHint(GLFW_VISIBLE, windowed ? GL_TRUE : GL_FALSE);
+    const Resolution &size = windowed ? resolutions[currentResolution] : resolutions[0];
 
     // Create an application window with the following settings:
-    window = glfwCreateWindow(windowWidth, windowHeight, "Thriving Colony", windowed ? nullptr : glfwGetPrimaryMonitor(), nullptr);
+    window = glfwCreateWindow(size.width, size.height, "Thriving Colony", nullptr, nullptr);
     if (window == nullptr) {
         std::cerr << "Error al crear una ventana de GLFW" << std::endl;
         glfwTerminate();
@@ -215,12 +288,19 @@ void Window::Init() {
         i32 x, y;
         getWindowPosition(x, y);
         glfwSetWindowPos(window, x, y);
+    } else {
+        glfwSetWindowMonitor(window, glfwGetPrimaryMonitor(), 0, 0, mode->width, mode->height, mode->refreshRate);
+        glfwShowWindow(window);
     }
 
     std::cout << "Info: estas usando la version de OpenGL " <<  glfwGetWindowAttrib(window, GLFW_CONTEXT_VERSION_MAJOR) << "." << glfwGetWindowAttrib(window, GLFW_CONTEXT_VERSION_MINOR) << std::endl;
 
     glfwMakeContextCurrent(window);
     keepCompositor(window);
+
+    glfwGetFramebufferSize(window, &screenWidth, &screenHeight);
+    setSize(screenWidth, screenHeight);
+    createSceneBuffer();
 
     engine = new OBDEngine();
 	engine -> Init(windowWidth, windowHeight);
@@ -279,7 +359,7 @@ void Window::beginScene() {
 }
 
 void Window::endScene() {
-	engine->draw();
+	drawScene();
 	glBindVertexArray(VAO);
     gui -> drawWidgets();
 	glBindVertexArray(0);

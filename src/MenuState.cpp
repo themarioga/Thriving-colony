@@ -1,5 +1,6 @@
 #include "MenuState.h"
 #include "GraphicEngine/Window.h"
+#include <SoundEngine/SoundSystem.h>
 
 MenuState::MenuState() : State() {
     
@@ -14,6 +15,9 @@ void MenuState::Init() {
     Window::Instance() -> setGUI();
     
     hud -> setHUDEvents();
+
+    SoundSystem::Instance() -> stopMusicEvent();
+    SoundSystem::Instance() -> playMusicEvent("MenuMusic");
 }
 
 void MenuState::Input() {

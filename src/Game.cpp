@@ -38,8 +38,6 @@ void Game::Init() {
     IO::Instance()->loadImageIcon("media/icons/Mouse/cursor_rojo.png");
     IO::Instance() -> getMouse() -> changeCustomIcon(0);
     soundSystem = SoundSystem::Instance();
-    SoundSystem::Instance() -> stopMusicEvent();
-    SoundSystem::Instance() -> playMusicEvent("MenuMusic");
     state -> Init();
 }
 

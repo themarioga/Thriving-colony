@@ -1,4 +1,5 @@
 #include "Mouse.h"
+#include <cmath>
 #include <GraphicEngine/Window.h>
 #include <IOEngine/IO.h>
 
@@ -182,7 +183,8 @@ f32 Mouse::getWheelY() {
 // Set position
 void Mouse::setPosition(Vector2<i32> p) {
     if (position.x != p.x || position.y != p.y) {
-        glfwSetCursorPos(Window::Instance() -> getWindow(), p.x, p.y);
+        Vector2<f32> scale = Window::Instance() -> getScreenScale();
+        glfwSetCursorPos(Window::Instance() -> getWindow(), p.x * scale.x, p.y * scale.y);
         position.set(p.x, p.y);
     }
 }
@@ -211,7 +213,9 @@ void Mouse::hide() {
 Vector2<i32> Mouse::getPosition() {
     f64 x, y;
     glfwGetCursorPos(Window::Instance() -> getWindow(), &x, &y);
-    position.set(x, y);
+    // From the pixels of the window to the ones of the game
+    Vector2<f32> scale = Window::Instance() -> getScreenScale();
+    position.set(std::floor(x / scale.x), std::floor(y / scale.y));
     return position;
 }
 

@@ -25,8 +25,8 @@ class Window {
 		void Init();
 
         /**
-         * @brief Get the resolutions of the game that the monitor can show. If it can not show
-         * any of them, the only one is the current one of the monitor.
+         * @brief Get the resolutions of the game that are not bigger than the one of the monitor. If
+         * there are not any, the only one is the one of the monitor.
          *
          * @return const std::vector<Resolution>&
          */
@@ -154,6 +154,13 @@ class Window {
          */
         OBDSceneNode* getImageLayer();
         
+        /**
+         * @brief Get how many pixels of the window are in each one of the game. In full screen the
+         * mode of the monitor does not change, but the scene is drawn with the chosen resolution.
+         */
+        Vector2<f32> getScreenScale() const;
+
+        // Size with which the scene is drawn, that is also the one of the coordinates of the mouse
         i32 windowWidth;
         i32 windowHeight;
 		Vector2<i32> screenCenter;
@@ -171,6 +178,11 @@ class Window {
         i32 fitInDesktop(i32) const;
         // Where the window has to be to be centered in the desktop
         void getWindowPosition(i32 &, i32 &) const;
+        // Calculate the size of the scene for a size of the window
+        void setSize(i32, i32);
+        // Create the image where the scene is drawn, before being scaled to the window
+        void createSceneBuffer();
+        void drawScene();
         // Adapt everything to the size of the window
         void resize(i32, i32);
         // The interface is designed for 1280x720: scale it to the size of the window
@@ -180,6 +192,14 @@ class Window {
         i32 currentResolution;
         bool windowed;
         f64 lastKeepCompositor;
+
+        // Real size of the window
+        i32 screenWidth;
+        i32 screenHeight;
+        // With and without multisampling
+        GLuint sceneBuffers[2];
+        // Color and depth of the first one, and color of the second one
+        GLuint sceneTargets[3];
 
         static Window* pinstance;
 

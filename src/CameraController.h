@@ -108,12 +108,12 @@ class CameraController {
 		//Initial rotation degrees of the camera.
 		Vector2<f32> rotateDegrees;
 
-		//Initial distance from the target position to the camera position.
-		Vector3<f32> distanceToTarget;
-
-		//Initial zoom distance from target
+		//Zoom distance from target
 		f32 zoomDistanceFromTarget;
 	private:
+		//Zoom distance at the start of the match, for which camSpeed is set
+		f32 initialZoomDistance;
+
 		/**
 		* @brief 
 		* 

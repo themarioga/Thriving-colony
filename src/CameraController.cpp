@@ -1,4 +1,5 @@
 #include "CameraController.h"
+#include <algorithm>
 
 #include "Human.h"
 #include "IA.h"
@@ -24,6 +25,7 @@ CameraController::CameraController() {
 	// Cam zoom initializations
 	zoomLevels = 10; //JSON config
 	zoomDistanceFromTarget = 750.0f;
+	initialZoomDistance = zoomDistanceFromTarget;
 	minZoom = 400;
 	maxZoom = 1000;
     zoomMode = false;
@@ -60,8 +62,8 @@ void CameraController::Init(Vector3<f32> v) {
     camera -> setTargetPosition(tarPos);
 	camera -> setCameraPosition(camPos);
 
-	// Set distance to target
-	distanceToTarget = camPos.getDistanceTo(tarPos);
+	// From further away, the map moves faster
+	initialZoomDistance = zoomDistanceFromTarget;
 
 	updateTimer -> start();
 }
@@ -118,7 +120,7 @@ void CameraController::updateCamera(f32 deltaTime) {
 			sqrtf(powf(tarIncr.x, 2) + powf(tarIncr.z, 2)), 
 			d,
 			0
-		) * camSpeed * deltaTime;
+		) * camSpeed * std::max(1.0f, zoomDistanceFromTarget / initialZoomDistance) * deltaTime;
 
 		// border collision + apply update
 		if (tarPos.x < Map::Instance()->getMapMargins()->top) {
@@ -209,25 +211,16 @@ void CameraController::Move() {
 void CameraController::Zoom() {
 	zoomMode = false;
 
-	if (IO::Instance() -> getMouse() -> getWheelY() > 0.0f) {
-		if (zoomDistanceFromTarget > minZoom) {
-			Vector3<f32> incr = distanceToTarget / zoomLevels;
-			zoomDistanceFromTarget -= incr.y;
+	f32 wheel = IO::Instance() -> getMouse() -> getWheelY();
+	if (wheel == 0.0f) return;
 
-			camSpeed += sqrt(zoomLevels);
+	// Each step is a part of the distance, so that it looks the same from near and from far
+	f32 step = 1.0f + 1.0f / zoomLevels;
+	f32 distance = (wheel > 0.0f) ? zoomDistanceFromTarget / step : zoomDistanceFromTarget * step;
+	distance = std::max((f32)minZoom, std::min((f32)maxZoom, distance));
 
-			zoomMode = true;
-		}
-	} else if (IO::Instance() -> getMouse() -> getWheelY() < 0.0f) {
-		if (zoomDistanceFromTarget < maxZoom) {
-			Vector3<f32> incr = distanceToTarget / zoomLevels;
-			zoomDistanceFromTarget += incr.y;
-
-			camSpeed -= sqrt(zoomLevels);
-
-			zoomMode = true;
-		}
-	}
+	zoomMode = (distance != zoomDistanceFromTarget);
+	zoomDistanceFromTarget = distance;
 }
 
 void CameraController::RotateAndInclinate() {
@@ -275,9 +268,6 @@ void CameraController::RotateAndInclinate() {
 
         // reset cursor position to center
         IO::Instance() -> getMouse() -> setPosition(Window::Instance()->screenCenter); 
-
-		// refresh distance to target
-		distanceToTarget = camPos.getDistanceTo(tarPos);
 	}
 }
 
