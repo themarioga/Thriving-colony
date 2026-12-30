@@ -243,6 +243,15 @@ void CameraController::Zoom() {
 	zoomDistanceFromTarget = distance;
 }
 
+void CameraController::stopRotating() {
+	// The button can also be released without having rotated, if it was pressed over the interface
+	if (!rotationOrInclinationMode) return;
+
+	IO::Instance() -> getMouse() -> setPosition(cursorPosSaved);
+	IO::Instance() -> getMouse() -> show();
+	rotationOrInclinationMode = false;
+}
+
 void CameraController::RotateAndInclinate() {
     // If mouse button pressed
     if (IO::Instance() -> getMouse() -> middleMousePressed()) {
@@ -254,11 +263,7 @@ void CameraController::RotateAndInclinate() {
 
         rotationOrInclinationMode = true;
     } else if (IO::Instance() -> getMouse() -> middleMouseReleased()) {
-        IO::Instance() -> getMouse() -> setPosition(cursorPosSaved);
-		
-		IO::Instance() -> getMouse() -> show();
-
-        rotationOrInclinationMode = false;
+        stopRotating();
     }
 
 	if (rotationOrInclinationMode) {

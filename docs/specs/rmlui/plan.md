@@ -143,7 +143,8 @@ La parte más grande.
 ## Fase 7. Cierre
 
 - [x] Que lo pruebe una persona en su escritorio: ventana, pantalla completa y sonido.
-- [ ] Probar a mano una partida larga y el giro de la cámara con el botón central.
+- [x] Probar con clics simulados tres partidas de 5 minutos y el giro de la cámara con el botón central.
+- [ ] Probar lo mismo a mano.
 - [x] Unir la rama a `master`, con permiso del usuario.
 - [ ] Si se quiere, empezar el rediseño, ya solo con RML y RCSS.
 

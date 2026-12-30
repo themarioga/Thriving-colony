@@ -30,12 +30,15 @@ void GameState::Input() {
 
     if (Hud::Instance() -> getPopUpOpen()) {
         IO::Instance() -> getMouse() -> changeCustomIcon(0);
+        map -> getCamera() -> stopRotating();
         if (escape) Hud::Instance() -> hidePopup();
     } else {
         map -> Input();
 
         if (escape) {
             IO::Instance() -> getMouse() -> changeCustomIcon(0);
+            // While the game is paused, the camera does not know if the button is released
+            map -> getCamera() -> stopRotating();
             pauseMenu = new PauseMenu();
             gamePaused = true;
             IO::Instance() -> setTimersPaused(true);
@@ -62,6 +65,7 @@ void GameState::Render() {
 
 void GameState::CleanUp() {
     cleanGamePaused();
+    map -> getCamera() -> stopRotating();
 
     map -> CleanUp();
 }

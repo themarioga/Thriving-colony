@@ -45,6 +45,11 @@ class CameraController {
 		void RotateAndInclinate();
 
 		/**
+		* @brief Stop rotating the camera and give the mouse cursor back to the player. If the camera is not rotating, it does nothing.
+		*/
+		void stopRotating();
+
+		/**
 		* @brief Zoom in or out when the wheel of the mouse is used.
 		*/
 		void Zoom();
