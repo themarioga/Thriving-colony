@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: plan
 
-Estado: fases 0 a 5 hechas, a falta de ver la pantalla completa en GNOME. Sigue la 6.
+Estado: fases 0 a 6 hechas, a falta de ver la pantalla completa en GNOME. Sigue la 7.
 
 Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
@@ -125,12 +125,20 @@ La parte más grande.
 
 ## Fase 6. Quitar nanogui
 
-- [ ] Borrar `src/GUIEngine`, `include/nanogui`, `include/nanovg`, `lib/libnanogui.so` y `lib/libnanovg.a`.
-- [ ] Quitar nanogui y Eigen del Makefile. Algunas cabeceras usan `<map>` sin incluirlo, porque hoy les llega a través de Eigen; hay que añadirlo.
-- [ ] Actualizar el README, `CLAUDE.md` y `docs/CODEBASE_MAP.md`.
-- [ ] Compilar desde cero en una carpeta limpia, siguiendo solo el README.
+- [x] Borrar `src/GUIEngine`, `include/nanogui`, `include/nanovg`, `lib/libnanogui.so` y `lib/libnanovg.a`.
+- [x] Quitar nanogui y Eigen del Makefile. Algunas cabeceras usan `<map>` sin incluirlo, porque hoy les llega a través de Eigen; hay que añadirlo.
+- [x] Actualizar el README, `CLAUDE.md` y `docs/CODEBASE_MAP.md`.
+- [x] Compilar desde cero en una carpeta limpia, siguiendo solo el README.
 
 **Comprobar:** los diez criterios de aceptación de la sección 7 de la especificación.
+
+**Resultado (30-12-2026):** se cumplen los criterios, menos lo que hay que ver en un escritorio real.
+
+- Un clon nuevo compila siguiendo el README, y sin el submódulo `make` dice cómo descargarlo.
+- Las pantallas caben también en 4:3, 16:10 y 21:9.
+- A Full HD, en el equipo de desarrollo, un fotograma con la interfaz tarda unos 0,4 ms.
+- `es.json` tiene ahora 100 textos: `Army size` se ha quitado, porque su etiqueta estaba siempre oculta.
+- Corregido un fallo anterior a la migración: si al pulsar «Desplegar» había una tropa bajo el cursor, ningún clic en el suelo desplegaba.
 
 ## Fase 7. Cierre
 

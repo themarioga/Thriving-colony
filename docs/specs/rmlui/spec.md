@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: especificación
 
-Estado: **cerrado, listo para implementar**, 30-12-2026. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
+Estado: **cerrado, implementado salvo el cierre (fase 7 del plan)**, 30-12-2026. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
 
 ## 1. Por qué
 
@@ -182,7 +182,7 @@ El último cambia el equilibrio: hasta ahora solo la IA podía tener esa tropa. 
 
 1. Cada pantalla de la sección 3 hace lo mismo que antes, salvo el botón nuevo de la sección 6, y los fallos ya arreglados no vuelven.
 2. Se ve bien en HD Ready y Full HD, en ventana y a pantalla completa, y en una proporción distinta de 16:9.
-3. Todos los textos de `es.json` (101 el 30-12-2026) salen en español, también en las ayudas, y el cambio de idioma se aplica sin reiniciar.
+3. Todos los textos de `es.json` (100 desde la fase 6) salen en español, también en las ayudas, y el cambio de idioma se aplica sin reiniciar.
 4. El monitor nunca cambia de resolución.
 5. Tres partidas seguidas, ganar, perder y salir desde la pausa terminan sin errores de memoria (AddressSanitizer).
 6. El juego mantiene 60 fps en el equipo de desarrollo, a Full HD.
