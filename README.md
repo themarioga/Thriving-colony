@@ -19,7 +19,7 @@ git submodule update --init
 En Debian, además de un compilador, `make`, OpenGL, GLFW, glm, nlohmann/json y FFmpeg (con sus paquetes de desarrollo), hacen falta:
 
 ```sh
-sudo apt install clang libeigen3-dev libfreetype-dev libxxf86vm-dev libxcursor-dev libxinerama-dev libxi-dev
+sudo apt install clang libfreetype-dev libxxf86vm-dev libxcursor-dev libxinerama-dev libxi-dev
 ```
 
 Desde la carpeta de este repositorio:

@@ -33,9 +33,9 @@ graph TB
     Ent --> World[WorldEngine: rejilla + quadtree]
     Path --> World
     Ent --> GE[GraphicEngine]
-    Menus --> GUI[GUIEngine]
-    Hud --> GUI
-    GUI --> Nano[nanogui]
+    Menus --> UI[UIEngine]
+    Hud --> UI
+    UI --> Rml[RmlUi]
     GE --> OBD[OBDEngine]
     Game --> IO[IOEngine: ratón, teclado, timers, eventos]
     Game --> Sound[SoundEngine] --> FMOD
@@ -49,22 +49,24 @@ graph TB
 src/                  Código del juego (en la raíz: estados, menús, jugadores, entidades, HUD)
   AIEngine/           Nodos, condiciones y acciones de la IA enemiga
   GraphicEngine/      Ventana y envoltorios sobre OBDEngine
-  GUIEngine/          Envoltorios sobre nanogui
   IOEngine/           Entrada, timers y eventos
   MathEngine/         Vectores, cajas y color
   PathPlanner/        A* y suavizado del camino
   SoundEngine/        FMOD Studio
+  UIEngine/           RmlUi: contexto, eventos, base de las pantallas y ayudas
   WorldEngine/        Rejilla de celdas, quadtree y colisiones
+extern/RmlUi/         Submódulo de git con la biblioteca de la interfaz
 include/              Cabeceras de terceros (y priorityqueue, que usa A*)
-lib/                  Bibliotecas precompiladas: FMOD, GLFW, nanogui
+lib/                  Bibliotecas precompiladas: FMOD y GLFW
 media/
   gameConfig/         JSON de unidades, edificios y audio
   maps/               maplist.json y una carpeta por mapa
+  ui/                 Pantallas (RML y RCSS) y fuentes
   languages/          Traducciones (es.json)
   shaders/            Copias de los shaders de OBDEngine
   models/, animations/  OBJ por raza (Drorania, Kaonov)
   soundBank/, videos/, icons/
-docs/specs/           Propuestas sin implementar: ia (arreglar la IA) y rmlui (cambiar nanogui)
+docs/specs/           Propuestas sin implementar: ia (arreglar la IA) y rmlui (la interfaz, casi terminado)
 extras/terrainGenerator/  Pese al nombre, solo abre una escena vacía del motor
 obj/, bin/            Resultado de compilar (ignorado por git)
 ```
@@ -120,7 +122,7 @@ El árbol se monta en `src/IA.cpp:191-534`, con una función por personalidad:
 
 | Clase | Función |
 |---|---|
-| `Window` | Singleton: GLFW, contexto GL 3.3, motor, nanogui, framebuffer de la escena, capas y delta time |
+| `Window` | Singleton: GLFW, contexto GL 3.3, motor, framebuffer de la escena, capas y delta time |
 | `Compositor` | Pista X11 para saltarse el compositor. Va aparte porque Xlib también define `Window` |
 | `SceneNode`, `Model`, `Animation`, `Billboard` | Nodos, OBJ, animación por fotogramas y barras de vida |
 | `Terrain`, `Skybox`, `Texture`, `Light`, `Camera`, `Video` | Elementos de escena. El vídeo es solo el fondo del menú |
@@ -128,9 +130,9 @@ El árbol se monta en `src/IA.cpp:191-534`, con una función por personalidad:
 
 La escena se dibuja a la resolución elegida en un framebuffer con MSAA 4x y se escala a la ventana. La interfaz va encima a tamaño nativo. Orden de las capas: skybox, terreno y entidades, billboards, imagen y vídeo.
 
-### GUIEngine, IOEngine, SoundEngine y MathEngine
+### UIEngine, IOEngine, SoundEngine y MathEngine
 
-- **GUI**: cada clase envuelve un widget de nanogui. Se diseña a 1280×720 y se escala. Tras crear widgets hay que llamar a `Window::setGUI()`. Sin usar: `CheckBox`, `Slider`, `TextBox` y `Font`.
+- **UI**: singleton que arranca RmlUi, le pasa los eventos y la dibuja al final de `Window::endScene`. Cada pantalla hereda de `UIScreen` y su diseño está en `media/ui/`. Se diseña a 1280×720, en `dp`, y se escala. RmlUi es un submódulo en `extern/RmlUi`, que **no se modifica** y se compila una vez en `obj/RmlUi/`.
 - **IO**: singleton con `Mouse`, `Keyboard`, `EventSystem` (nombre → función), los `Timer` y su propio `ResourceManager`, distinto del que usa el motor.
 - **Sound**: `playMusicEvent`, `playSFXEvent` y `playVoiceEvent`, con un solo hueco por tipo. `SoundEvent` está sin usar.
 - **Math**: `Vector2`, `Vector3`, `Box2D` y `Color`. `Rect2D` está sin usar.
@@ -139,7 +141,7 @@ La escena se dibuja a la resolución elegida en un framebuffer con MSAA 4x y se 
 
 | Biblioteca | Estado |
 |---|---|
-| OBDEngine, GLFW, nanogui/nanovg, FMOD, OpenGL, X11, nlohmann/json | En uso |
+| OBDEngine, GLFW, RmlUi, FreeType, FMOD, OpenGL, X11, nlohmann/json | En uso |
 | Irrlicht | Resto antiguo, pero `src/Building.h:11` aún lo incluye: hay que quitar esa línea antes de borrar la carpeta |
 | objloader, stb_image | `src/` no los incluye |
 
@@ -268,8 +270,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 - Las ayudas emergentes son el atributo `tooltip` de cualquier elemento, en inglés; `Tooltip` las traduce y las coloca.
 - Los clics de RmlUi (`UIScreen::onClick` y `bindAction`) se ejecutan al empezar el siguiente `Game::Input`, así que pueden borrar su propia pantalla.
 - El id del contexto de RmlUi (`ui-context`) es también el del padre de todos los documentos: un estilo con ese id se aplicaría a todo.
-- RmlUi recibe antes los eventos: lo que queda debajo, sea nanogui o el mapa, no ve el clic.
-- Los callbacks de nanogui se ejecutan dentro de `Render`, al leer los eventos. Un cambio de estado se pide con `changeState`.
+- RmlUi recibe antes los eventos: el mapa no ve el clic si el cursor está sobre un panel.
 - Un `Timer` no puede borrarse desde su propio callback.
 - Un error de FMOD termina el programa, y un nombre de sonido desconocido es comportamiento indefinido.
 - Una voz o efecto nuevo se descarta si el anterior sigue sonando.
@@ -279,7 +280,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **IA enemiga**: [specs/ia/](specs/ia/), spec abierto. Antes de implementarlo hay que preguntar al usuario las tres decisiones de su sección 7.
 
-**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. El spec está cerrado desde el 30-12-2026, con las decisiones tomadas; RmlUi irá como submódulo. Fases 0 a 5 hechas en la rama `rmlui`: `src/UIEngine/` arranca RmlUi y la dibuja sobre nanogui al final de `Window::endScene`. La usa toda la interfaz; nanogui se inicia, pero ya no dibuja nada y se quita en la fase 6. RmlUi se compila en `obj/RmlUi/` y **no se modifica** en `extern/RmlUi`.
+**RmlUi**: [specs/rmlui/](specs/rmlui/). La interfaz ya usa solo RmlUi, en la rama `rmlui`. Falta la fase 7: que la pruebe una persona y unirla a `master`. Después se puede rediseñar solo con RML y RCSS.
 
 ## Guía de cambios
 
@@ -291,11 +292,11 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 | Añadir un mapa | `media/maps/<nombre>/` y `maplist.json` |
 | Añadir un texto | `tr("...")` y `media/languages/es.json` |
 | Añadir un idioma | `LANGUAGES` en `Language.cpp` y `media/languages/<código>.json` |
-| Añadir un ajuste | `loadSetting`/`saveSetting` y los widgets de `StartMenu` |
+| Añadir un ajuste | `loadSetting`/`saveSetting` `StartMenu` y `media/ui/start.rml` |
 | Añadir un estado o menú | Copiar `WinState` y `EndMenu`, y crear su `.rml` en `media/ui/`; añadirlo a `Enumeration::State`, a `Game.h` y a `Game.cpp` (`applyState`) |
 | Ajustar la IA | `BehaviourTree::init`; quitar `IA.cpp:166` para usar otras personalidades |
 | Añadir una acción de IA | Par `C*`/`A*` en `AIEngine/` y cada función de `IA.cpp` |
 | Añadir un shader | `Window::Init`, `Window.h` y `media/shaders/`. Los uniforms nuevos requieren tocar OBDEngine |
-| Añadir un widget | Clase nueva en `GUIEngine/` siguiendo `Button` |
+| Cambiar el aspecto de la interfaz | `media/ui/`: `common.rcss` para todas las pantallas y el `.rml` de cada una |
 | Añadir un sonido | Banco de FMOD, `AudioConfig.json` y `play*Event("Nombre")` |
 | Añadir una tecla | No hay tabla: consultar `keyPressed` en el `Input` que toque |

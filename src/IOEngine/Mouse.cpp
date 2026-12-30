@@ -4,14 +4,6 @@
 #include <IOEngine/IO.h>
 #include <UIEngine/UI.h>
 
-
-// Whether the cursor is over a panel or a button, and not over the map
-static bool isOverGUI() {
-    nanogui::Screen *gui = Window::Instance() -> getGUIEnvironment();
-    nanogui::Widget *widget = gui -> findWidget(gui -> mousePos());
-    return widget != nullptr && widget != gui;
-}
-
 Mouse::Mouse() {
     visible = true;
     currentCursor = CURSOR_NORMAL;
@@ -29,9 +21,6 @@ Mouse::Mouse() {
     glfwSetCursorPosCallback(window,
             [](GLFWwindow *w, f64 x, f64 y) {
             UI::Instance() -> cursorEvent(w, x, y);
-            // RmlUi is drawn over nanogui: what is under it does not see the cursor
-            if (UI::Instance() -> isMouseOver()) x = y = -1;
-            Window::Instance() -> getGUIEnvironment() -> cursorPosCallbackEvent(x, y);
         }
     );
 
@@ -39,10 +28,6 @@ Mouse::Mouse() {
         [](GLFWwindow *w, f64 x, f64 y) {
             UI::Instance() -> scrollEvent(y);
             if (UI::Instance() -> isMouseOver()) return;
-            // Before the event, because it can hide what is under the cursor
-            bool overGUI = isOverGUI();
-            Window::Instance() -> getGUIEnvironment() -> scrollCallbackEvent(x, y);
-            if (overGUI) return;
             Mouse *s = IO::Instance() -> getMouse();
             s -> wheel.x = x;
             s -> wheel.y = y;
@@ -53,11 +38,8 @@ Mouse::Mouse() {
     glfwSetMouseButtonCallback(window,
         [](GLFWwindow *w, i32 button, i32 action, i32 modifiers) {
             UI::Instance() -> buttonEvent(button, action, modifiers);
-            if (UI::Instance() -> isMouseOver() && action == GLFW_PRESS) return;
-            bool overGUI = isOverGUI();
-            Window::Instance() -> getGUIEnvironment() -> mouseButtonCallbackEvent(button, action, modifiers);
             // The game always knows when a button is released, so that it is not left pressed
-            if (overGUI && action == GLFW_PRESS) return;
+            if (UI::Instance() -> isMouseOver() && action == GLFW_PRESS) return;
             Mouse *s = IO::Instance() -> getMouse();
             if (action == GLFW_PRESS /*&& s->getOldState() == GLFW_RELEASE*/) {
                 //s->setOldState(action);

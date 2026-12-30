@@ -1,6 +1,7 @@
 #ifndef MODEL_H
 #define MODEL_H
 
+#include <map>
 #include <cmath>
 #include <OBDEngine/OBDObject.h>
 

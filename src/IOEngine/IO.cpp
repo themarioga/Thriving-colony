@@ -1,4 +1,5 @@
 #include "IO.h"
+#include <algorithm>
 #include <OBDEngine/ResourceManager/ResourceIMG.h>
 IO* IO::pinstance = 0;
 

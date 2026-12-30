@@ -3,7 +3,8 @@
 
 #include <OBDEngine/OBDEngine.h>
 #include <GLFW/glfw3.h>
-#include <nanogui/nanogui.h>
+#include <string>
+#include <vector>
 
 #include <Types.h>
 #include <MathEngine/Vector2.h>
@@ -58,10 +59,6 @@ class Window {
          */
         bool isFocused() const;
 
-        void handleGUIEvents();
-
-        void setGUI();
-
         void beginScene();
         void endScene();
 
@@ -72,8 +69,6 @@ class Window {
         void onClose();
 
 		OBDEngine *getEngine();
-
-        nanogui::Screen* getGUIEnvironment();
 
         i32 getWindowWidth();
         i32 getWindowHeight();
@@ -181,8 +176,6 @@ class Window {
         void drawScene();
         // Adapt everything to the size of the window
         void resize(i32, i32);
-        // The interface is designed for 1280x720: scale it to the size of the window
-        void scaleGUI();
 
         std::vector<Resolution> resolutions;
         i32 currentResolution;
@@ -216,9 +209,6 @@ class Window {
         //Layer where are going to be created all image;
 		OBDShaderProgram *imageProgram;
         OBDSceneNode* imageLayer;
-		
-		GLuint VAO;
-        nanogui::Screen* gui;
         
         f64 dtThen;
         f64 deltaTime;

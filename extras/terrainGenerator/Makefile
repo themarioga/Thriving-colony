@@ -24,7 +24,7 @@ DBG = lldb
 ####
 # Include paths
 # The ones of the engine go first: it has to be used with its own versions of json and aabbtree
-CPPFLAGS = -I$(ENGINEPATH)/include -I$(ENGINEPATH)/include/OBDEngine -I/usr/include -I$(PROJECTROOT)/include -I/usr/include/eigen3 -I$(PROJECTROOT)/include/nanovg -I$(PROJECTROOT)/src
+CPPFLAGS = -I$(ENGINEPATH)/include -I$(ENGINEPATH)/include/OBDEngine -I/usr/include -I$(PROJECTROOT)/include -I$(PROJECTROOT)/src
 # Compiler params
 CPPFLAGS += -O3 -ffast-math -g -Wall -Wno-macro-redefined -Wno-unsequenced -Wno-unused-value -std=c++11 -m64 -pthread -DGL_GLEXT_PROTOTYPES -DUSEVIDEO -DPATH=$(PROJECTROOT)
 # Lib paths

@@ -2,8 +2,10 @@
 #include "Compositor.h"
 #include <Settings.h>
 #include <UIEngine/UI.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <iostream>
 #include <sstream>
 
 // Resolutions of the game
@@ -31,12 +33,6 @@ static bool loadResolution(i32 &width, i32 &height, bool &windowed) {
 static void saveResolution(const Resolution &r, bool windowed) {
     saveSetting("resolution", std::to_string(r.width) + "x" + std::to_string(r.height) + (windowed ? " window" : ""));
 }
-
-// nanogui does not have a public method to change the scale
-class ScaledScreen : public nanogui::Screen {
-    public:
-        void setScale(f32 s) { mPixelRatio = s; }
-};
 
 Window* Window::pinstance = 0;
 
@@ -68,7 +64,6 @@ Window::Window() {
 }
 
 Window::~Window() {
-	glDeleteVertexArrays(1, &VAO);
     //ToDo: destructor
 }
 
@@ -171,11 +166,6 @@ void Window::setResolution(i32 r, bool inWindow) {
     saveResolution(resolutions[r], windowed);
 }
 
-void Window::scaleGUI() {
-    static_cast<ScaledScreen*>(gui) -> setScale(std::min(screenWidth / 1280.0f, screenHeight / 720.0f));
-    gui -> resizeCallbackEvent(screenWidth, screenHeight);
-}
-
 void Window::setSize(i32 width, i32 height) {
     screenWidth = width;
     screenHeight = height;
@@ -198,7 +188,6 @@ void Window::resize(i32 width, i32 height) {
     setSize(width, height);
     engine -> setWindowSize(windowWidth, windowHeight);
     createSceneBuffer();
-    scaleGUI();
     UI::Instance() -> resize(screenWidth, screenHeight);
 }
 
@@ -309,23 +298,13 @@ void Window::Init() {
 	engine -> Init(windowWidth, windowHeight);
 	engine -> createShaderProgram("defaultProgram", "media/shaders/vertexShader.glsl", "media/shaders/fragmentShader.glsl");
 	engine -> setCurrentShaderProgram("defaultProgram");
-   
-	//Gen VAO
-	glGenVertexArrays(1, &VAO);
 
-    // create gui manager    
-    gui = new ScaledScreen();
-    gui -> initialize(window, true);
     // Wait for the monitor before showing each frame, whatever the default of the driver is
     glfwSwapInterval(1);
-    scaleGUI();
     UI::Instance() -> Init(screenWidth, screenHeight);
-
-    glfwSetWindowUserPointer(window, gui);
 
     glfwSetCharCallback(window,
         [](GLFWwindow *w, u32 codepoint) {
-            Window::Instance() -> getGUIEnvironment() -> charCallbackEvent(codepoint);
             UI::Instance() -> charEvent(codepoint);
         }
     );
@@ -351,11 +330,6 @@ void Window::Init() {
 	imageProgram = engine -> getRegisteredShaderProgram("imageShader");
 }
 
-void Window::setGUI() { 
-    gui -> setVisible(true);
-    gui -> performLayout();
-}
-
 void Window::beginScene() {
     f64 now = glfwGetTime();
     lastDeltaTime = deltaTime;
@@ -365,11 +339,7 @@ void Window::beginScene() {
 
 void Window::endScene() {
 	drawScene();
-	glBindVertexArray(VAO);
-    gui -> drawWidgets();
     UI::Instance() -> Render();
-	glBindVertexArray(0);
-    glEnable(GL_DEPTH_TEST);
 	glfwSwapBuffers(window);
 
     // Once per second, in case it has been lost
@@ -397,10 +367,6 @@ void Window::onClose() {
 
 OBDEngine *Window::getEngine() {
 	return engine;
-}
-
-nanogui::Screen* Window::getGUIEnvironment() {
-    return gui;
 }
 
 i32 Window::getWindowWidth() {

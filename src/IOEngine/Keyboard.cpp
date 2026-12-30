@@ -16,7 +16,6 @@ Keyboard::Keyboard() {
 
     glfwSetKeyCallback(window,
         [](GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods) {
-            Window::Instance() -> getGUIEnvironment() -> keyCallbackEvent(key, scancode, action, mods);
             UI::Instance() -> keyEvent(key, action, mods);
             // The keys that GLFW does not know, like some multimedia ones, are -1
             if (key < 0 || key > GLFW_KEY_LAST) return;

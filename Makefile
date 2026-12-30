@@ -31,7 +31,7 @@ DBG = lldb
 ####
 # Include paths
 # The ones of the engine go first: it has to be used with its own versions of json and aabbtree
-CPPFLAGS = -I$(ENGINEPATH)/include -I$(ENGINEPATH)/include/OBDEngine -I/usr/include -I/usr/include/eigen3 -I$(PROJECTROOT)/include -I$(PROJECTROOT)/include/nanovg
+CPPFLAGS = -I$(ENGINEPATH)/include -I$(ENGINEPATH)/include/OBDEngine -I/usr/include -I$(PROJECTROOT)/include
 # Compiler params
 CPPFLAGS += -g -O3 -std=c++17 -m64 -ffast-math -pthread -Wall -Wno-macro-redefined -Wno-unused-value -Wno-delete-non-virtual-dtor -Wno-nan-infinity-disabled -DGL_GLEXT_PROTOTYPES -DUSEVIDEO
 # RmlUi
@@ -44,7 +44,7 @@ RMLUIFLAGS = -I$(RMLUIPATH)/Include -I$(RMLUIPATH)/Backends -I/usr/include/freet
 LDFLAGS = -Wl,--disable-new-dtags -Wl,-rpath,$(ENGINEPATH)/lib -Wl,-rpath,/usr/lib/x86_64-linux-gnu
 LDFLAGS += -L$(ENGINEPATH)/lib -L/usr/lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/X11 -L/usr/local/lib -L$(PROJECTROOT)/lib -Wl,-R -Wl,$(PROJECTROOT)/lib -Wl,--no-as-needed
 # Libs
-LIBS = $(RMLUILIB) -lfreetype -lOBDEngine -lGL -lXxf86vm -lXext -lX11 -lXcursor -lXrandr -lXinerama -lXi -lpthread -ldl -lrt -lglfw -lnanogui -lfmod -lfmodstudio
+LIBS = $(RMLUILIB) -lfreetype -lOBDEngine -lGL -lXxf86vm -lXext -lX11 -lXcursor -lXrandr -lXinerama -lXi -lpthread -ldl -lrt -lglfw -lfmod -lfmodstudio
 
 ######## DON'T EDIT ANYTHING BELOW THIS LINE
 EXECUTABLE := $(BINPATH)/$(TARGET)
