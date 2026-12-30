@@ -1,0 +1,40 @@
+<rml>
+<head>
+    <title>Tooltip</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <style>
+        /* Tooltip.cpp moves it. It is relative so that its width does not depend on its position */
+        #tooltip {
+            display: inline-block;
+            position: relative;
+            box-sizing: border-box;
+            max-width: 156dp;
+            padding: 3dp;
+            border-radius: 3dp;
+            background: #000000;
+            color: #ffffff;
+            font-size: 11.4dp;
+            line-height: 16.5dp;
+            text-align: center;
+        }
+        #text { white-space: pre-line; }
+        #arrow {
+            position: absolute;
+            top: -6dp;
+            width: 0;
+            height: 0;
+            border-width: 0 6dp 6dp 6dp;
+            border-color: transparent transparent #000000 transparent;
+        }
+        .above #arrow {
+            top: auto;
+            bottom: -6dp;
+            border-width: 6dp 6dp 0 6dp;
+            border-color: #000000 transparent transparent transparent;
+        }
+    </style>
+</head>
+<body>
+    <div id="tooltip"><div id="text"></div><div id="arrow"></div></div>
+</body>
+</rml>

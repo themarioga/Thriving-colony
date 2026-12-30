@@ -1,6 +1,7 @@
 #include "UI.h"
 
 #include <RmlUi/Core.h>
+#include <RmlUi/Core/DataTypeRegister.h>
 #include <RmlUi_Platform_GLFW.h>
 #include <RmlUi_Renderer_GL3.h>
 #ifdef UIDEBUG
@@ -52,6 +53,7 @@ UI* UI::Instance() {
 UI::UI() {
     renderer = nullptr;
     context = nullptr;
+    tooltip = nullptr;
 }
 
 UI::~UI() {
@@ -92,11 +94,14 @@ void UI::Init(i32 width, i32 height) {
 #endif
 
     resize(width, height);
+    tooltip = new Tooltip(context);
 }
 
 void UI::CleanUp() {
     if (context == nullptr) return;
 
+    delete tooltip;
+    tooltip = nullptr;
     // It also destroys the context
     Rml::Shutdown();
     context = nullptr;
@@ -112,6 +117,8 @@ void UI::resize(i32 width, i32 height) {
     renderer -> SetViewport(width, height);
     context -> SetDimensions(Rml::Vector2i(width, height));
     context -> SetDensityIndependentPixelRatio(std::min(width / 1280.0f, height / 720.0f));
+    // It is put again in its place
+    if (tooltip != nullptr) tooltip -> restart();
 }
 
 bool UI::isAnyVisible() const {
@@ -126,6 +133,7 @@ void UI::Render() {
 
     // Also Update() can use OpenGL, to load textures
     GLState state;
+    tooltip -> update();
     context -> Update();
     if (!isAnyVisible()) return;
 
@@ -139,12 +147,14 @@ Rml::ElementDocument *UI::loadDocument(const std::string &path) {
 }
 
 void UI::createData(const std::string &name, const std::function<void(Rml::DataModelConstructor &)> &bind) {
-    Rml::DataModelConstructor model = context -> CreateDataModel(name);
+    dataTypes[name] = std::make_unique<Rml::DataTypeRegister>();
+    Rml::DataModelConstructor model = context -> CreateDataModel(name, dataTypes[name].get());
     if (model) bind(model);
 }
 
 void UI::removeData(const std::string &name) {
     context -> RemoveDataModel(name);
+    dataTypes.erase(name);
 }
 
 void UI::dataChanged(const std::string &name, const std::string &variable) {
@@ -175,18 +185,22 @@ bool UI::isMouseOver() const {
 }
 
 void UI::cursorEvent(GLFWwindow *window, f64 x, f64 y) {
+    tooltip -> restart();
     RmlGLFW::ProcessCursorPosCallback(context, window, x, y, 0);
 }
 
 void UI::buttonEvent(i32 button, i32 action, i32 mods) {
+    tooltip -> restart();
     RmlGLFW::ProcessMouseButtonCallback(context, button, action, mods);
 }
 
 void UI::scrollEvent(f64 y) {
+    tooltip -> restart();
     RmlGLFW::ProcessScrollCallback(context, y, 0);
 }
 
 void UI::keyEvent(i32 key, i32 action, i32 mods) {
+    tooltip -> restart();
     RmlGLFW::ProcessKeyCallback(context, key, action, mods);
 }
 

@@ -60,6 +60,13 @@ void UIScreen::close() {
     if (!model.empty()) UI::Instance() -> removeData(model);
 }
 
+void UIScreen::bindAction(Rml::DataModelConstructor &data, const std::string &name, std::function<void(const std::string &)> action) {
+    data.BindEventCallback(name, [this, action](Rml::DataModelHandle, Rml::Event &, const Rml::VariantList &parameters) {
+        const std::string parameter = parameters.empty() ? "" : parameters[0].Get<Rml::String>();
+        UI::Instance() -> addAction(this, [action, parameter] { action(parameter); });
+    });
+}
+
 void UIScreen::dataChanged(const std::string &name) {
     UI::Instance() -> dataChanged(model, name);
 }
@@ -101,6 +108,11 @@ void UIScreen::setOptions(const std::string &id, const std::vector<std::string> 
         list -> Add(Rml::StringUtilities::EncodeRml(options[i]), std::to_string(i));
     }
     list -> SetSelection(selected);
+}
+
+void UIScreen::setSelected(const std::string &id, i32 selected) {
+    Rml::ElementFormControlSelect *list = getList(id);
+    if (list != nullptr) list -> SetSelection(selected);
 }
 
 i32 UIScreen::getSelected(const std::string &id) const {

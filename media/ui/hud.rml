@@ -34,6 +34,120 @@
             white-space: nowrap;
             pointer-events: none;
         }
+
+        /* Its place is relative to the center of the screen */
+        #buildings {
+            left: 125dp;
+            top: 50%;
+            margin-top: 85dp;
+        }
+        .groups {
+            display: flex;
+            align-items: center;
+        }
+        .group {
+            flex: 0 0 auto;
+            min-width: 100dp;
+            margin-left: 6dp;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .group:first-child { margin-left: 0; }
+        .group .row {
+            box-sizing: border-box;
+            height: 36dp;
+            padding-top: 7dp;
+        }
+        .group button {
+            vertical-align: top;
+            width: 100dp;
+            height: 29dp;
+            margin: 0;
+            padding: 0;
+            line-height: 27dp;
+        }
+        .general button { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #1e9494 1dp, #188e8e 100%); }
+        .general button:hover { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #1a9090 1dp, #148a8a 100%); }
+        .general button:active { decorator: linear-gradient(to bottom, #108686 0dp, #0c8282 100%); }
+        .resource button { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #1e941e 1dp, #188e18 100%); }
+        .resource button:hover { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #1a901a 1dp, #148a14 100%); }
+        .resource button:active { decorator: linear-gradient(to bottom, #108610 0dp, #0c820c 100%); }
+        .service button { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #941e94 1dp, #8e188e 100%); }
+        .service button:hover { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #901a90 1dp, #8a148a 100%); }
+        .service button:active { decorator: linear-gradient(to bottom, #861086 0dp, #820c82 100%); }
+        .military button { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #941e1e 1dp, #8e1818 100%); }
+        .military button:hover { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #901a1a 1dp, #8a1414 100%); }
+        .military button:active { decorator: linear-gradient(to bottom, #861010 0dp, #820c0c 100%); }
+        .defense button { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #1e1e94 1dp, #18188e 100%); }
+        .defense button:hover { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #1a1a90 1dp, #14148a 100%); }
+        .defense button:active { decorator: linear-gradient(to bottom, #101086 0dp, #0c0c82 100%); }
+
+        #city {
+            left: 50%;
+            top: 50%;
+            width: 350dp;
+            min-height: 300dp;
+            margin-left: -175dp;
+            margin-top: -150dp;
+            padding-bottom: 15dp;
+        }
+        #tabs {
+            height: 19dp;
+            margin-top: 9dp;
+            text-align: center;
+            white-space: nowrap;
+        }
+        #tabs button {
+            height: 19dp;
+            margin: 0;
+            padding: 0 9dp;
+            border-bottom-width: 0;
+            border-radius: 2dp 2dp 0 0;
+            line-height: 18dp;
+            box-shadow: none;
+            decorator: linear-gradient(to bottom, #292929 0dp, #1d1d1d 100%);
+        }
+        #tabs button.active { decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #ffffff14 1dp, #ffffff14 100%); }
+        .page {
+            margin: 0 15dp;
+            padding: 19dp 19dp 21dp 19dp;
+            border: 1dp #1d1d1d;
+            border-radius: 2dp;
+            box-shadow: #5c5c5c 0dp 1dp 0dp 0dp;
+        }
+        .page button {
+            display: block;
+            width: 100%;
+            margin-bottom: 7dp;
+        }
+        .content { margin: 21dp 15dp 14dp 15dp; }
+
+        #hall {
+            width: 280dp;
+            height: 25dp;
+            margin-bottom: 7dp;
+            font-size: 12.13dp;
+        }
+        #hall selectvalue, #hall selectarrow {
+            height: 23dp;
+            line-height: 23dp;
+        }
+        /* Out of the panel */
+        #hall selectbox {
+            max-height: 300dp;
+            margin-left: 330dp;
+            margin-top: -40dp;
+        }
+
+        .queue {
+            height: 50dp;
+            overflow: hidden auto;
+            text-align: center;
+        }
+        .queue progress {
+            width: 70dp;
+            margin: 6dp auto;
+        }
     </style>
 </head>
 <body>
@@ -47,6 +161,41 @@
                 <p class="people"><span>Citizens</span>: {{ citizens }}</p>
                 <p class="people"><span>Warriors</span>: {{ warriors }}</p>
                 <p><span>Happiness</span>: {{ happiness }}</p>
+            </div>
+        </div>
+        <div id="buildings" class="panel" data-if="any_group">
+            <div class="title">Buildings</div>
+            <div class="groups">
+                <div data-for="group : groups" data-if="group.visible" data-attr-class="group.style">
+                    <p>{{ group.title }}</p>
+                    <div class="row" data-for="button : group.buttons" data-if="button.visible">
+                        <button data-attr-tooltip="button.tooltip" data-event-click="press(button.type)">{{ button.text }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="city" class="panel" data-if="city_open">
+            <div class="title">Building viewer</div>
+            <div id="tabs"><button data-class-active="tab == 0" data-event-click="tab = 0">Main Building</button><button data-class-active="tab == 1" data-event-click="tab = 1">Barrack</button><button data-class-active="tab == 2" data-event-click="tab = 2">Barn</button><button data-class-active="tab == 3" data-event-click="tab = 3">Workshop</button></div>
+            <div class="page" data-if="tab == 0">
+                <button tooltip="Close popup" data-event-click="city('close')">Close</button>
+                <select id="hall"></select>
+                <button tooltip="Deploy your selected unit onto the map" data-event-click="city('deploy')">Deploy selected troop</button>
+                <button tooltip="Deploy all your units onto the map" data-event-click="city('deploy_all')">Deploy all troops</button>
+                <button tooltip="Retract your units back into your town hall" data-event-click="city('retract')">Retract all troops</button>
+            </div>
+            <div class="page" data-for="trainer, i : trainers" data-if="tab == i + 1">
+                <button tooltip="Close popup" data-event-click="city('close')">Close</button>
+                <p class="content" data-if="!trainer.active">This building is not active yet</p>
+                <div class="content" data-if="trainer.active">
+                    <button data-for="unit : trainer.units" data-attr-tooltip="unit.tooltip" data-event-click="train(unit.type)">{{ unit.text }}</button>
+                    <div class="queue">
+                        <div data-for="troop : trainer.queue">
+                            <p>{{ troop.name }}</p>
+                            <progress max="100" data-attr-value="troop.progress"></progress>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         <div id="toast" class="panel" data-if="toast != ''">{{ toast }}</div>

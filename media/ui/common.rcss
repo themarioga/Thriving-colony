@@ -162,3 +162,24 @@ progress fill {
     border-radius: 3dp;
     background: #f0f0f064;
 }
+
+/* Bars to scroll */
+scrollbarvertical {
+    width: 8dp;
+}
+
+scrollbarvertical slidertrack {
+    border-radius: 3dp;
+    background: #00000050;
+}
+
+scrollbarvertical sliderbar {
+    width: 8dp;
+    border-radius: 3dp;
+    background: #f0f0f064;
+}
+
+scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc {
+    width: 0;
+    height: 0;
+}

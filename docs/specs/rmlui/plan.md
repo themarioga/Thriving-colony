@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: plan
 
-Estado: fases 0 a 4 hechas, a falta de ver la pantalla completa en GNOME. Sigue la 5.
+Estado: fases 0 a 5 hechas, a falta de ver la pantalla completa en GNOME. Sigue la 6.
 
 Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
@@ -101,12 +101,12 @@ Victoria, derrota y pausa: poco contenido y toda la mecánica.
 
 La parte más grande.
 
-- [ ] Botones de edificios como lista, con grupos, colores y visibilidad.
-- [ ] Ayudas emergentes, sin salirse de la pantalla.
-- [ ] Panel de la ciudad: pestañas, lista de tropas y colas con progreso.
-- [ ] `isOverGUI()` pregunta a `UI`: el mapa sigue ignorando los clics y la rueda que son de la interfaz.
+- [x] Botones de edificios como lista, con grupos, colores y visibilidad.
+- [x] Ayudas emergentes, sin salirse de la pantalla.
+- [x] Panel de la ciudad: pestañas, lista de tropas y colas con progreso.
+- [x] `isOverGUI()` pregunta a `UI`: el mapa sigue ignorando los clics y la rueda que son de la interfaz.
 - [ ] Mostrar el botón de `AdvancedR` en el establo, con su texto en los dos idiomas, en un commit separado.
-- [ ] Repasar la sección 6: ningún fallo ya arreglado ha vuelto.
+- [x] Repasar la sección 6: ningún fallo ya arreglado ha vuelto.
 
 **Comprobar:**
 - Construir cada edificio desde su botón, y que aparece solo en los mapas que lo permiten.
@@ -114,6 +114,14 @@ La parte más grande.
 - Un clic en un botón no selecciona, no construye y no mueve nada en el mapa; un clic justo fuera del panel, sí.
 - La cámara sigue moviéndose con el borde de la pantalla, girando y haciendo zoom.
 - Partida completa contra la IA, con AddressSanitizer.
+
+**Resultado (30-12-2026):** probado con clics simulados y AddressSanitizer: los 11 edificios construidos desde su botón, cada tropa entrenada, desplegada y retirada, y las ayudas de todos los botones, también en las esquinas de la ventana.
+
+- La pestaña «Edificio principal» ya no sale vacía la primera vez que se abre el panel.
+- Las tres colas se ven igual. La del cuartel tenía más margen y siempre mostraba la barra de desplazamiento.
+- Una ayuda sin sitio debajo se pone encima, y nunca sale de la ventana.
+- Los tres mapas permiten todos los edificios, así que ocultar botones y grupos se ha probado llamando a `setButtonStatus`.
+- nanogui ya no dibuja nada, pero se sigue iniciando hasta la fase 6.
 
 ## Fase 6. Quitar nanogui
 

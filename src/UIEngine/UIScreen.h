@@ -46,6 +46,16 @@ class UIScreen {
         void open(const std::string &, const std::string &, std::function<void(Rml::DataModelConstructor &)>);
 
         /**
+         * @brief Give the model something that the elements can do with data-event-click. As in
+         * onClick(), it is done at the beginning of the next frame.
+         *
+         * @param Rml::DataModelConstructor& model.
+         * @param std::string name in the document.
+         * @param std::function what it does with the parameter written in the document.
+         */
+        void bindAction(Rml::DataModelConstructor &, const std::string &, std::function<void(const std::string &)>);
+
+        /**
          * @brief Change a variable of the model, and what shows it.
          *
          * @param std::string name in the document.
@@ -58,6 +68,11 @@ class UIScreen {
             variable = value;
             dataChanged(name);
         }
+
+        /**
+         * @brief Show again a variable of the model that has been changed without setData().
+         */
+        void dataChanged(const std::string &);
 
         /**
          * @brief Set what an element does when it is clicked. It is not done inside of the event,
@@ -92,6 +107,11 @@ class UIScreen {
         void setOptions(const std::string &, const std::vector<std::string> &, i32);
 
         /**
+         * @brief Select an option of a list by its position.
+         */
+        void setSelected(const std::string &, i32);
+
+        /**
          * @brief Get the position of the selected option of a list, or -1.
          */
         i32 getSelected(const std::string &) const;
@@ -115,7 +135,6 @@ class UIScreen {
 
         void open();
         void close();
-        void dataChanged(const std::string &);
         // nullptr if there is not any
         Rml::Element *getElement(const std::string &) const;
         Rml::ElementFormControlSelect *getList(const std::string &) const;

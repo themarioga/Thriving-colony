@@ -223,7 +223,6 @@ void Map::Init() {
     IO::Instance() -> getEventManager() -> addEvent("showRecruitedText", [&]() {
         Hud::Instance() -> addToastToQueue(tr("A troop has been recruited"));
     });
-	hud->InitPlayerStats();
 
 	loadProgress(95);
 

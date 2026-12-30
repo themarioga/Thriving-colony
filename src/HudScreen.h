@@ -2,12 +2,14 @@
 #define HUDSCREEN_H
 
 #include <string>
+#include <vector>
 #include <Types.h>
 #include <UIEngine/UIScreen.h>
 
 /**
  * @class HudScreen.
- * @brief Document of the HUD, with a copy of the values that it shows.
+ * @brief Document of the HUD: resources, messages, buttons of the buildings and panel of the city.
+ * It has a copy of the values that it shows.
  */
 class HudScreen : public UIScreen {
     public:
@@ -23,9 +25,92 @@ class HudScreen : public UIScreen {
          */
         void setToast(const std::string &);
 
+        /**
+         * @brief Show or hide a button of the buildings, and what is empty or not because of it.
+         *
+         * @param std::string type of the building, or "expandableTerrain".
+         * @param bool true to show it.
+         */
+        void setButtonVisible(const std::string &, bool);
+
+        /**
+         * @brief Open or close the panel of the city, in the last tab.
+         */
+        void setCityOpen(bool);
+        bool isCityOpen() const;
+
+        /**
+         * @brief Open the panel of the city in the tab of a building. It does nothing if it has no tab.
+         */
+        void openCity(const std::string &);
+
+        /**
+         * @brief Set whether a building that trains troops is built.
+         */
+        void setBuildingActive(const std::string &, bool);
+
+        // Troops in the town hall: id and type
+        void addTroopToHall(i32, const std::string &);
+        void removeTroopFromHall(i32);
+
+        // Troops in training: id and type, and progress from 0 to 1
+        void addTroopToQueue(i32, const std::string &);
+        void setTroopProgress(i32, f32);
+        void removeTroopFromQueue(i32);
+
     private:
+        struct Button {
+            std::string type;
+            std::string text;
+            std::string tooltip;
+            bool visible;
+        };
+
+        struct Group {
+            std::string style;
+            std::string title;
+            std::vector<Button> buttons;
+            bool visible;
+        };
+
+        struct QueuedTroop {
+            i32 id;
+            std::string name;
+            // From 0 to 100
+            i32 progress;
+        };
+
+        // Building that trains troops
+        struct Trainer {
+            std::string type;
+            bool active;
+            std::vector<Button> units;
+            std::vector<QueuedTroop> queue;
+        };
+
+        struct HallTroop {
+            i32 id;
+            std::string name;
+        };
+
+        void createButtons();
+        // What the buttons do
+        void pressButton(const std::string &);
+        void pressCity(const std::string &);
+        // Fill the list of troops of the town hall
+        void showHall();
+
         i32 metal, crystal, people, citizens, warriors, happiness;
         std::string toast;
+
+        std::vector<Group> groups;
+        bool anyGroup;
+
+        bool cityOpen;
+        // 0 is the town hall, and then the trainers
+        i32 tab;
+        std::vector<Trainer> trainers;
+        std::vector<HallTroop> hall;
 };
 
 #endif

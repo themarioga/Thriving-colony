@@ -3,14 +3,18 @@
 
 #include <deque>
 #include <functional>
+#include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <Types.h>
+#include "Tooltip.h"
 #include "UISystem.h"
 
 namespace Rml {
     class Context;
     class DataModelConstructor;
+    class DataTypeRegister;
     class ElementDocument;
 }
 class RenderInterface_GL3;
@@ -125,6 +129,9 @@ class UI {
         RenderInterface_GL3 *renderer;
         // It belongs to RmlUi
         Rml::Context *context;
+        Tooltip *tooltip;
+        // Types of the variables of each model. They are declared again each time that it is created
+        std::map<std::string, std::unique_ptr<Rml::DataTypeRegister>> dataTypes;
 
         std::deque<std::pair<UIScreen*, std::function<void()>>> actions;
 };
