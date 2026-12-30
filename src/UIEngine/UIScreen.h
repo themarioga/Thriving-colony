@@ -4,11 +4,14 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include <Types.h>
 
 namespace Rml {
+    class Element;
     class ElementDocument;
+    class ElementFormControlSelect;
 }
-class ClickListener;
+class ScreenListener;
 
 /**
  * @class UIScreen
@@ -36,6 +39,39 @@ class UIScreen {
         void onClick(const std::string &, std::function<void()>);
 
         /**
+         * @brief Set what is done when another option of a list is chosen. As in onClick(), it is
+         * done at the beginning of the next frame.
+         *
+         * @param std::string id of the list.
+         * @param std::function what it does.
+         */
+        void onChange(const std::string &, std::function<void()>);
+
+        /**
+         * @brief Show or hide an element.
+         */
+        void setVisible(const std::string &, bool);
+
+        /**
+         * @brief Set the options of a list.
+         *
+         * @param std::string id of the list.
+         * @param std::vector texts in English. They are translated.
+         * @param i32 position of the selected one.
+         */
+        void setOptions(const std::string &, const std::vector<std::string> &, i32);
+
+        /**
+         * @brief Get the position of the selected option of a list, or -1.
+         */
+        i32 getSelected(const std::string &) const;
+
+        /**
+         * @brief Open the document again, as it is in its file. What the elements do has to be set again.
+         */
+        void reload();
+
+        /**
          * @brief Change the text of an element.
          *
          * @param std::string id of the element.
@@ -47,9 +83,16 @@ class UIScreen {
         UIScreen(const UIScreen &) = delete;
         UIScreen &operator = (const UIScreen &) = delete;
 
+        void open();
+        void close();
+        // nullptr if there is not any
+        Rml::Element *getElement(const std::string &) const;
+        Rml::ElementFormControlSelect *getList(const std::string &) const;
+
+        std::string path;
         // It belongs to RmlUi. nullptr if it could not be loaded
         Rml::ElementDocument *document;
-        std::vector<ClickListener*> listeners;
+        std::vector<ScreenListener*> listeners;
 };
 
 #endif

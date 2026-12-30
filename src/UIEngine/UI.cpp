@@ -76,7 +76,8 @@ void UI::Init(i32 width, i32 height) {
         exit(1);
     }
 
-    context = Rml::CreateContext("main", Rml::Vector2i(width, height));
+    // Its name is also the id of the parent of all the documents, so the styles can not use it
+    context = Rml::CreateContext("ui-context", Rml::Vector2i(width, height));
     if (context == nullptr) {
         std::cerr << "Error al iniciar la interfaz" << std::endl;
         exit(1);

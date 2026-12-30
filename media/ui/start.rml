@@ -1,0 +1,85 @@
+<rml>
+<head>
+    <title>Main menu</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <style>
+        /* The background video has a frame, whose hole is not in the center of the screen */
+        #frame {
+            position: absolute;
+            left: -0.14%;
+            top: 8.4%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #main, #options, #play {
+            width: 260dp;
+            text-align: center;
+        }
+        /* The ones above are more specific than the class */
+        #main.hidden, #options.hidden, #play.hidden {
+            display: none;
+        }
+        #frame button {
+            display: block;
+            width: 260dp;
+            height: 41dp;
+            line-height: 39dp;
+            font-size: 15dp;
+        }
+        #main button {
+            height: 55dp;
+            line-height: 53dp;
+            font-size: 21dp;
+            margin-bottom: 25dp;
+        }
+        #main button.last { margin-bottom: 1dp; }
+
+        h1 {
+            display: block;
+            height: 28dp;
+            line-height: 28dp;
+            font-size: 21dp;
+        }
+        p {
+            height: 18dp;
+            line-height: 18dp;
+            font-size: 14dp;
+        }
+        #options h1, #options p { margin-bottom: 5dp; }
+        #options select { margin-bottom: 6dp; }
+        #play h1, #play p { margin-bottom: 7dp; }
+        #play select, #start { margin-bottom: 8dp; }
+    </style>
+</head>
+<body>
+    <div id="frame">
+        <div id="main">
+            <button id="open-play">Play</button>
+            <button id="open-options">Options</button>
+            <button id="quit" class="last">Quit</button>
+        </div>
+        <div id="options" class="hidden">
+            <h1>Options</h1>
+            <p>Choose a language</p>
+            <select id="language"></select>
+            <p>Choose a screen resolution</p>
+            <select id="resolution"></select>
+            <p>Choose a screen mode</p>
+            <select id="screen-mode"></select>
+            <button id="accept">Accept changes</button>
+        </div>
+        <div id="play" class="hidden">
+            <h1>Game options</h1>
+            <p>Select a race</p>
+            <select id="race"></select>
+            <p>Select a map</p>
+            <select id="map"></select>
+            <button id="start">Start match</button>
+            <button id="back">Main menu</button>
+        </div>
+    </div>
+</body>
+</rml>

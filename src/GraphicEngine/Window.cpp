@@ -200,7 +200,6 @@ void Window::resize(i32 width, i32 height) {
     createSceneBuffer();
     scaleGUI();
     UI::Instance() -> resize(screenWidth, screenHeight);
-    triggerResizeCallback(windowWidth, windowHeight);
 }
 
 void Window::createSceneBuffer() {
@@ -398,14 +397,6 @@ void Window::onClose() {
 
 OBDEngine *Window::getEngine() {
 	return engine;
-}
-
-void Window::setResizeCallback(std::function<void(i32, i32)> f) {
-	resizeCallback = f;
-}
-
-void Window::triggerResizeCallback(i32 width, i32 height) {
-	if (resizeCallback) resizeCallback(width, height);
 }
 
 nanogui::Screen* Window::getGUIEnvironment() {

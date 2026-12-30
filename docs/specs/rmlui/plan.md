@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: plan
 
-Estado: fases 0, 1 y 2 hechas. Sigue la 3.
+Estado: fases 0 a 3 hechas, a falta de ver la pantalla completa en GNOME. Sigue la 4.
 
 Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
@@ -68,13 +68,20 @@ Victoria, derrota y pausa: poco contenido y toda la mecánica.
 
 ## Fase 3. Menú principal
 
-- [ ] `start.rml` con sus tres pantallas, colocadas en el marco del vídeo.
-- [ ] Listas desplegables, con el valor guardado seleccionado.
-- [ ] Sonido de clic en los mismos sitios que ahora.
-- [ ] Recargar el documento al cambiar de idioma.
-- [ ] Actualizar la resolución de la lista si la ventana no cabía.
+- [x] `start.rml` con sus tres pantallas, colocadas en el marco del vídeo.
+- [x] Listas desplegables, con el valor guardado seleccionado.
+- [x] Sonido de clic en los mismos sitios que ahora.
+- [x] Recargar el documento al cambiar de idioma.
+- [x] Actualizar la resolución de la lista si la ventana no cabía.
 
 **Comprobar:** todas las combinaciones de idioma, resolución y modo, y que se guardan al reiniciar. En GNOME, que la pantalla completa sigue bien y el monitor no cambia. Empezar partida con las dos razas y los tres mapas.
+
+- [ ] Comprobar en GNOME la pantalla completa, el cambio a ventana y el sonido de los clics. Lo tiene que hacer una persona.
+
+**Resultado (30-12-2026):** probadas con clics simulados las 12 combinaciones de idioma, resolución y modo, y las 6 de raza y mapa, sin errores de memoria. Los ajustes se conservan al reiniciar.
+
+- El aspecto coincide con las capturas, menos el pico triangular que unía cada lista con sus opciones, que no se ha imitado.
+- El menú se centra con RCSS, así que se ha quitado de `Window` el aviso de cambio de tamaño, que ya no usaba nadie.
 
 ## Fase 4. HUD: información
 

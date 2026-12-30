@@ -66,3 +66,82 @@ button:active {
     font-effect: glow(0dp 1dp 0dp 0dp #00000080);
     decorator: vertical-gradient(#4a4a4a #3a3a3a);
 }
+
+.hidden {
+    display: none;
+}
+
+/* Lists. The options are shown on the right */
+select {
+    display: block;
+    box-sizing: border-box;
+    width: 260dp;
+    height: 39dp;
+    margin-bottom: 1dp;
+    border: 1dp #1d1d1d;
+    border-radius: 2dp;
+    font-size: 15dp;
+    font-weight: bold;
+    font-effect: shadow(0dp -1dp #000000a0);
+    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #4a4a4a 1dp, #3a3a3a 100%);
+    box-shadow: #5c5c5c 0dp 1dp 0dp 0dp;
+    pointer-events: auto;
+}
+
+select:hover {
+    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #404040 1dp, #303030 100%);
+}
+
+/* While its options are shown */
+select selectvalue:checked {
+    decorator: linear-gradient(to bottom, #292929 0dp, #1d1d1d 100%);
+}
+
+select selectvalue {
+    width: 100%;
+    height: 37dp;
+    line-height: 37dp;
+    text-align: center;
+    white-space: nowrap;
+}
+
+select selectarrow {
+    width: 24dp;
+    height: 37dp;
+    /* Over selectvalue */
+    z-index: 1;
+    decorator: text("›" inherit-color center center);
+}
+
+select selectbox {
+    margin-left: 275dp;
+    margin-top: -50dp;
+    width: 173dp;
+    padding: 10dp 10dp 4dp 10dp;
+    background: #323232;
+    border-radius: 2dp;
+    box-shadow: #00000080 0dp 0dp 10dp 0dp;
+}
+
+select selectbox option {
+    display: block;
+    box-sizing: border-box;
+    height: 29dp;
+    margin-bottom: 7dp;
+    padding: 0 9dp;
+    border: 1dp #1d1d1d;
+    border-radius: 2dp;
+    line-height: 27dp;
+    text-align: center;
+    white-space: nowrap;
+    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #4a4a4a 1dp, #3a3a3a 100%);
+    box-shadow: #5c5c5c 0dp 1dp 0dp 0dp;
+}
+
+select selectbox option:hover {
+    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #404040 1dp, #303030 100%);
+}
+
+select selectbox option:checked {
+    decorator: linear-gradient(to bottom, #292929 0dp, #1d1d1d 100%);
+}

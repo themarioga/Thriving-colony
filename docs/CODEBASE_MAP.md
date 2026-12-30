@@ -77,8 +77,7 @@ obj/, bin/            Resultado de compilar (ignorado por git)
 |---|---|
 | `main.cpp`, `Game` | Bucle principal y máquina de estados (`changeState`, `applyState`) |
 | `State`, `MenuState`, `GameState`, `WinState`, `DefeatState` | Interfaz `Init/Input/Update/Render/CleanUp` y sus estados |
-| `StartMenu` | Menú principal, opciones, raza y mapa. Todavía con nanogui |
-| `PauseMenu`, `EndMenu` | Pausa y final de partida (victoria y derrota). Con RmlUi: heredan de `UIScreen` y su diseño está en `media/ui/` |
+| `StartMenu`, `PauseMenu`, `EndMenu` | Menú principal (con opciones, raza y mapa), pausa y final de partida (victoria y derrota). Con RmlUi: heredan de `UIScreen` y su diseño está en `media/ui/` |
 | `Settings`, `Language` | Un archivo por ajuste en `$XDG_CONFIG_HOME` o `~/.config`, dentro de `thriving-colony/`; `tr()` traduce |
 | `Types.h`, `Enumeration.h`, `EntityData.h` | Alias (`i32`, `f32`), `cSize=80`, `cDepth=4`, enumerados y datos de entidades |
 
@@ -265,6 +264,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 - El objetivo de una entidad se cambia con `Entity::changeTarget`, que mantiene al día la lista de atacantes.
 - Un clic o la rueda sobre la interfaz no llegan al mapa (`Mouse.cpp`).
 - Los clics de RmlUi (`UIScreen::onClick`) se ejecutan al empezar el siguiente `Game::Input`, así que pueden borrar su propia pantalla.
+- El id del contexto de RmlUi (`ui-context`) es también el del padre de todos los documentos: un estilo con ese id se aplicaría a todo.
 - RmlUi recibe antes los eventos: lo que queda debajo, sea nanogui o el mapa, no ve el clic.
 - Los callbacks de nanogui se ejecutan dentro de `Render`, al leer los eventos. Un cambio de estado se pide con `changeState`.
 - Un `Timer` no puede borrarse desde su propio callback.
@@ -276,7 +276,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **IA enemiga**: [specs/ia/](specs/ia/), spec abierto. Antes de implementarlo hay que preguntar al usuario las tres decisiones de su sección 7.
 
-**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. El spec está cerrado desde el 30-12-2026, con las decisiones tomadas; RmlUi irá como submódulo. Fases 0 a 2 hechas en la rama `rmlui`: `src/UIEngine/` arranca RmlUi y la dibuja sobre nanogui al final de `Window::endScene`. La usan la pausa y el final de partida; el resto sigue con nanogui. RmlUi se compila en `obj/RmlUi/` y **no se modifica** en `extern/RmlUi`.
+**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. El spec está cerrado desde el 30-12-2026, con las decisiones tomadas; RmlUi irá como submódulo. Fases 0 a 3 hechas en la rama `rmlui`: `src/UIEngine/` arranca RmlUi y la dibuja sobre nanogui al final de `Window::endScene`. La usan todos los menús; el HUD sigue con nanogui. RmlUi se compila en `obj/RmlUi/` y **no se modifica** en `extern/RmlUi`.
 
 ## Guía de cambios
 

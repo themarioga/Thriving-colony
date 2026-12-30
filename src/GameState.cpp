@@ -51,11 +51,6 @@ void GameState::Update() {
         //ToDo: NEW SOUND SYSTEM
         //SoundSystem::Instance() -> playMusicEvent("GameMusic");
         //SoundSystem::Instance() -> update();
-
-		//Resize trigger
-        Window::Instance()->setResizeCallback([&](i32 newWidth, i32 newHeight) {
-			//std::cout << "Resized to (" << newWidth << "," << newHeight << ")" << std::endl;
-		});
     }
     //fps count goes after game logic to see how long it took to go through the logic
     Window::Instance() -> calculateFramerate();

@@ -73,10 +73,6 @@ class Window {
 
 		OBDEngine *getEngine();
 
-		void setResizeCallback(std::function<void(i32, i32)>);
-
-		void triggerResizeCallback(i32, i32);
-		
         nanogui::Screen* getGUIEnvironment();
 
         i32 getWindowWidth();
@@ -228,8 +224,6 @@ class Window {
         f64 deltaTime;
         f64 lastDeltaTime;
         i32 framerate;
-
-		std::function<void(i32, i32)> resizeCallback;
 };
 
 #endif

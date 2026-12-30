@@ -2,15 +2,16 @@
 #include "UI.h"
 
 #include <RmlUi/Core.h>
+#include <RmlUi/Core/Elements/ElementFormControlSelect.h>
 
-class ClickListener : public Rml::EventListener {
+class ScreenListener : public Rml::EventListener {
     public:
-        ClickListener(UIScreen *s, Rml::Element *e, std::function<void()> a) : screen(s), element(e), action(a) {
-            element -> AddEventListener(Rml::EventId::Click, this);
+        ScreenListener(UIScreen *s, Rml::Element *e, Rml::EventId i, std::function<void()> a) : screen(s), element(e), event(i), action(a) {
+            element -> AddEventListener(event, this);
         }
 
-        ~ClickListener() {
-            element -> RemoveEventListener(Rml::EventId::Click, this);
+        ~ScreenListener() {
+            element -> RemoveEventListener(event, this);
         }
 
         void ProcessEvent(Rml::Event &) override {
@@ -20,28 +21,76 @@ class ClickListener : public Rml::EventListener {
     private:
         UIScreen *screen;
         Rml::Element *element;
+        Rml::EventId event;
         std::function<void()> action;
 };
 
-UIScreen::UIScreen(const std::string &path) {
+UIScreen::UIScreen(const std::string &p) : path(p) {
+    open();
+}
+
+UIScreen::~UIScreen() {
+    close();
+}
+
+void UIScreen::open() {
     document = UI::Instance() -> loadDocument(path);
     if (document != nullptr) document -> Show();
 }
 
-UIScreen::~UIScreen() {
+void UIScreen::close() {
     UI::Instance() -> removeActions(this);
-    for (ClickListener *l : listeners) delete l;
+    for (ScreenListener *l : listeners) delete l;
+    listeners.clear();
     if (document != nullptr) document -> Close();
+    document = nullptr;
+}
+
+void UIScreen::reload() {
+    close();
+    open();
+}
+
+Rml::Element *UIScreen::getElement(const std::string &id) const {
+    return document != nullptr ? document -> GetElementById(id) : nullptr;
+}
+
+Rml::ElementFormControlSelect *UIScreen::getList(const std::string &id) const {
+    return rmlui_dynamic_cast<Rml::ElementFormControlSelect*>(getElement(id));
 }
 
 void UIScreen::onClick(const std::string &id, std::function<void()> action) {
-    if (document == nullptr) return;
-    Rml::Element *element = document -> GetElementById(id);
-    if (element != nullptr) listeners.push_back(new ClickListener(this, element, action));
+    Rml::Element *element = getElement(id);
+    if (element != nullptr) listeners.push_back(new ScreenListener(this, element, Rml::EventId::Click, action));
+}
+
+void UIScreen::onChange(const std::string &id, std::function<void()> action) {
+    Rml::Element *element = getElement(id);
+    if (element != nullptr) listeners.push_back(new ScreenListener(this, element, Rml::EventId::Change, action));
+}
+
+void UIScreen::setVisible(const std::string &id, bool visible) {
+    Rml::Element *element = getElement(id);
+    if (element != nullptr) element -> SetClass("hidden", !visible);
+}
+
+void UIScreen::setOptions(const std::string &id, const std::vector<std::string> &options, i32 selected) {
+    Rml::ElementFormControlSelect *list = getList(id);
+    if (list == nullptr) return;
+
+    list -> RemoveAll();
+    for (std::size_t i = 0; i < options.size(); i++) {
+        list -> Add(Rml::StringUtilities::EncodeRml(options[i]), std::to_string(i));
+    }
+    list -> SetSelection(selected);
+}
+
+i32 UIScreen::getSelected(const std::string &id) const {
+    Rml::ElementFormControlSelect *list = getList(id);
+    return list != nullptr ? list -> GetSelection() : -1;
 }
 
 void UIScreen::setText(const std::string &id, const std::string &text) {
-    if (document == nullptr) return;
-    Rml::Element *element = document -> GetElementById(id);
+    Rml::Element *element = getElement(id);
     if (element != nullptr) element -> SetInnerRML(Rml::StringUtilities::EncodeRml(text));
 }
