@@ -41,7 +41,7 @@ i32 SceneNode::getNodeCollision(Vector2<i32> cursor) {
 	OBDLine l = Window::Instance()->getEngine()->getRaycastFromScreenCoordinates(glm::vec2(cursor.x, cursor.y));
 
 	// From the nearest to the furthest, without the hidden ones
-	std::vector<OBDObject*> res = node->getCollisions(l);
+	auto res = node->getCollisions(l);
 	if (res.size() > 0) {
 		return res[0]->getID();
 	}
