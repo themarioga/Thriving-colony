@@ -82,6 +82,7 @@ void IA::Input() {
 
 void IA::Update() {
 	Player::Update();
+    buildings -> updateBuildings();
     units -> updateUnitManager();
     Vector3<f32> tarPos = Map::Instance() -> getCamera() -> getTargetPosition();
     Vector2<f32> IAPos = hallPosition.toVector2();

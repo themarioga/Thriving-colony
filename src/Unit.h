@@ -69,7 +69,6 @@ class Unit : public Entity {
         void chaseState();
         void retractState();
         void moveUnit();
-        bool inRangeOfAttack();
         
         
         bool hasArrived();

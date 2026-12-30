@@ -41,6 +41,7 @@ void Human::Update() {
 	Player::Update();
 	
 	buildings -> drawBuilding();
+	buildings -> updateBuildings();
     units -> updateUnitManager();
 }
 

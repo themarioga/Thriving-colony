@@ -111,6 +111,21 @@ void Entity::putHostileTargetsToNull() {
     }
 }
 
+bool Entity::inRangeOfAttack() {
+    bool inRange = false;
+    if(target != nullptr){
+        Vector2<f32> tmp(target->getPosition() - vectorPos);
+        f32 distance = std::sqrt(std::pow(tmp.x, 2) + 
+                                 std::pow(tmp.y, 2));
+
+        distance = distance - target->getHitbox().getRadius() - this->getHitbox().getRadius();
+        if( distance <= attackRange){
+            inRange = true;
+        }
+    }
+    return inRange;
+}
+
 //SETTERS
 void Entity::setID(i32 id) {
     ID = id;

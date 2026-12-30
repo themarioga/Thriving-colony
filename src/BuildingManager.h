@@ -35,6 +35,11 @@ class BuildingManager {
 		void testRaycastCollisions();
 
 		/**
+		 * @brief Update all the buildings of the map, so that the ones that can do it attack.
+		 */
+		void updateBuildings();
+
+		/**
 		 * @brief Set the value of the buildingMode variable to true if the building can be paid and the value of the buildingMode variable is false. Change the value of tempBuilding value to a new Building.
 		 * 
 		 * @param std::string is the type of building of the new Building at temBuilding.

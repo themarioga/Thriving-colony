@@ -38,8 +38,21 @@ Building::Building(
 		buildingTime(baseData.buildingTime),
 		finished(false),
 		callback(nullptr),
-		buildingManager(_buildingManager)
+		buildingManager(_buildingManager),
+		isArmed(baseData.attackDamage > 0 && baseData.attackRange > 0),
+		attackTimer(nullptr),
+		searchTimer(nullptr),
+		canAttack(true),
+		canSearch(true)
 {
+    if (isArmed) {
+        // They only set a flag: killing a troop deletes its timers, and it can not be done while they are being updated
+        attackTimer = new Timer(baseData.attackSpeed, false, false);
+        attackTimer -> setCallback([&]{ canAttack = true; });
+        searchTimer = new Timer(0.5, false, false);
+        searchTimer -> setCallback([&]{ canSearch = true; });
+    }
+
     // Set the building timer
     buildTimer = new Timer(baseData.buildingTime, false, false);
     buildTimer -> setCallback([&]{
@@ -58,6 +71,8 @@ Building::~Building() {
     WorldGeometry::Instance() -> clearBuildingCell(this);
     delete buildTimer;
     buildTimer = nullptr;
+    delete attackTimer;
+    delete searchTimer;
 }
 
 void Building::startBuilding() {
@@ -136,6 +151,37 @@ void Building::takeDamage(i32 _damage) {
 
 void Building::setTarget(Entity *newTarget) {
     changeTarget(newTarget);
+    // When the target dies or hides, the next one does not have to wait
+    if (target == nullptr) canSearch = true;
+}
+
+void Building::update() {
+    if (!isArmed || !finished) return;
+
+    if (target != nullptr && !inRangeOfAttack()) setTarget(nullptr);
+    if (target == nullptr && canSearch) searchTarget();
+
+    if (target != nullptr && canAttack) {
+        canAttack = false;
+        attackTimer -> restart();
+        // The last thing, because the target can die
+        target -> takeDamage(attackDamage);
+    }
+}
+
+void Building::searchTarget() {
+    canSearch = false;
+    searchTimer -> restart();
+
+    // The range starts at the edge of both entities. The cells that the box touches are searched whole
+    const f32 reach = attackRange + hitBox.getRadius() + cSize;
+    Entity *closest = nullptr;
+    WorldGeometry::Instance() -> getCollidingEntities(Box2D(vectorPos - reach, vectorPos + reach), &closest, team);
+    // It is only a building if there are not any troops
+    if (closest == nullptr || closest -> getEntityType() != Enumeration::EntityType::Unit) return;
+
+    changeTarget(closest);
+    if (!inRangeOfAttack()) changeTarget(nullptr);
 }
 
 void Building::setCantBuildColor() {

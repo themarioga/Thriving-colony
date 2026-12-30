@@ -36,6 +36,11 @@ class Building : public Entity {
          */
         void startBuilding();
 
+        /**
+         * @brief Attack the enemy troops in range, if the building is finished and can attack. It has to be called in each frame.
+         */
+        void update();
+
 		/**
 		 * @brief 
 		 * 
@@ -107,6 +112,11 @@ class Building : public Entity {
          */
         void adjustCityStats();
 
+        /**
+         * @brief Aim at the closest enemy troop, if there is any in range.
+         */
+        void searchTarget();
+
         //Amount of level that provides to the player's city.
         i32 cityLevel;
 
@@ -127,6 +137,16 @@ class Building : public Entity {
 
 		//
         BuildingManager* buildingManager;
+
+        //Only the buildings with damage and range attack.
+        bool isArmed;
+
+        //Time between shots, and between searches while there is not any enemy in range. nullptr if the building is not armed.
+        Timer* attackTimer;
+        Timer* searchTimer;
+
+        bool canAttack;
+        bool canSearch;
 };
 
 #endif

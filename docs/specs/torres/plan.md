@@ -1,6 +1,6 @@
 # Torres que atacan: plan
 
-Estado: fases 0 y 1 hechas. Sigue la 2. Qué se hace y por qué está en [spec.md](spec.md). Los códigos (T1, T2…) son los de su sección 3.
+Estado: fases 0 a 2 hechas. Sigue la 3. Qué se hace y por qué está en [spec.md](spec.md). Los códigos (T1, T2…) son los de su sección 3.
 
 ## Reglas
 
@@ -30,12 +30,18 @@ Va primero porque, sin esto, la primera baja de una torre puede cerrar el juego.
 
 ## Fase 2. Disparar
 
-- [ ] Pasar `inRangeOfAttack` de `Unit` a `Entity`.
-- [ ] `Building::update()`: buscar objetivo, soltarlo y disparar (T3, T6).
-- [ ] `BuildingManager::updateBuildings()`, llamado desde `Human::Update` e `IA::Update` (T1).
-- [ ] En los dos JSON, `attackDamage` 10 y `attackSpeed` 1 (T4).
+- [x] Pasar `inRangeOfAttack` de `Unit` a `Entity`.
+- [x] `Building::update()`: buscar objetivo, soltarlo y disparar (T3, T6).
+- [x] `BuildingManager::updateBuildings()`, llamado desde `Human::Update` e `IA::Update` (T1).
+- [x] En los dos JSON, `attackDamage` 10 y `attackSpeed` 1 (T4).
 
 **Comprobar:** criterios 1 a 6 y 10.
+
+**Resultado (30-12-2026):** criterios 1 a 6 y 10 comprobados con las dos razas y los dos bandos, sin errores de memoria.
+
+- Un `StandardM` quieto cae en 7,9 s, contando la búsqueda.
+- Con 100 de felicidad pierde 1 de vida por disparo.
+- Un solo `StandardM` pegado a la torre le quita 80 de sus 500 de vida antes de caer.
 
 ## Fase 3. Que se note
 

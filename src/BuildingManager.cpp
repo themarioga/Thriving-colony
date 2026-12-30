@@ -59,6 +59,12 @@ void BuildingManager::testRaycastCollisions() {
 	}
 }
 
+void BuildingManager::updateBuildings() {
+	for (std::map<i32, Building*>::iterator it = inMapBuildings -> begin(); it != inMapBuildings -> end(); ++it) {
+		it -> second -> update();
+	}
+}
+
 bool BuildingManager::setBuildingMode(std::string type) {
 	std::map<std::string, BuildingData>::iterator it = baseBuildings.find(type);
 	if (it != baseBuildings.end() && checkCanPay(type)) {

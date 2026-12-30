@@ -239,6 +239,13 @@ class Entity {
          */
         void changeTarget(Entity*);
 
+        /**
+         * @brief Know if the target is near enough to attack it, without counting the size of both entities.
+         * 
+         * @return true if it is, and false if it is further or there is not any target.
+         */
+        bool inRangeOfAttack();
+
         //Number that identifies the entity.
         i32 ID;
 
