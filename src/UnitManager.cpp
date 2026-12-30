@@ -194,8 +194,11 @@ void UnitManager::updateTroops(std::map<i32, Unit*> *troops) {
 void UnitManager::testRaycastCollisions() {
 	if (!deployingTroop) {
 		currentCollisionID = unitLayer -> getNodeCollision(IO::Instance() -> getMouse()->getPosition());
+	} else {
+		// Or the troop that was under the cursor when the deployment started would get all the clicks
+		currentCollisionID = -1;
 	}
-} 
+}
 
 void UnitManager::startDeployingTroop(i32 troopID) {
     if (!deployingTroop) {
