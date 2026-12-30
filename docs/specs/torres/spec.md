@@ -26,7 +26,7 @@ Los datos de ataque ya existen y `Building` los recibe, pero ningún código los
 
 ## 3. Cómo está hoy
 
-Todo sale de leer el código; no se ha medido en partida.
+T1, T2 y T5 se han reproducido en una prueba; el resto sale de leer el código.
 
 | Nº | Dónde | Qué pasa |
 |---|---|---|

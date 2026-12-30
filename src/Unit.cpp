@@ -6,6 +6,7 @@
 #include "Hud.h"
 #include "GraphicEngine/Window.h"
 #include <WorldEngine/WorldGeometry.h>
+#include <algorithm>
 #include <functional>
 #include <cmath>
 #include "UnitFighter.h"
@@ -428,8 +429,9 @@ void Unit::takeDamage(i32 _damage) {
 
     i32 dmg = _damage - resistance;
 
-    if (dmg < 0) {
-        dmg = 0;
+    // However happy its city is, each hit does some damage
+    if (dmg < 1) {
+        dmg = std::min(_damage, 1);
     }
 
     currentHP = currentHP - dmg;
@@ -440,6 +442,8 @@ void Unit::takeDamage(i32 _damage) {
         // A copy, because they can remove themselves from the list
         std::vector<Entity*> attackers = hostile;
         for (std::size_t i = 0; i < attackers.size(); i++) {
+            // The towers also attack, and they do not go anywhere
+            if (attackers[i] -> getEntityType() != Enumeration::EntityType::Unit) continue;
             Unit* aux = (Unit*)attackers[i];
             aux -> setUnitDestination(aux -> getFinalDestination());
         }

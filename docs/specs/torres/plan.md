@@ -1,6 +1,6 @@
 # Torres que atacan: plan
 
-Estado: sin empezar. Qué se hace y por qué está en [spec.md](spec.md). Los códigos (T1, T2…) son los de su sección 3.
+Estado: fases 0 y 1 hechas. Sigue la 2. Qué se hace y por qué está en [spec.md](spec.md). Los códigos (T1, T2…) son los de su sección 3.
 
 ## Reglas
 
@@ -11,18 +11,22 @@ Estado: sin empezar. Qué se hace y por qué está en [spec.md](spec.md). Los c�
 ## Fase 0. Decisiones y punto de partida
 
 - [x] Preguntar al usuario los tres puntos de la sección 7 de la especificación y apuntar su respuesta allí.
-- [ ] Crear la rama `torres`.
-- [ ] Añadir la prueba `torres`: una torre y un escuadrón enemigo quieto a distancia fija, que mide la vida cada segundo. Hoy la vida no debe bajar.
+- [x] Crear la rama `torres`.
+- [x] Añadir la prueba `torres`: una torre y un escuadrón enemigo quieto a distancia fija, que mide la vida cada segundo. Hoy la vida no debe bajar.
+
+**Resultado (30-12-2026):** con un escuadrón quieto a 450 de la torre, su vida no baja en 8 s.
 
 ## Fase 1. Dejar segura la muerte de una tropa
 
 Va primero porque, sin esto, la primera baja de una torre puede cerrar el juego.
 
-- [ ] En `Unit::takeDamage`, redirigir solo a los atacantes de tipo `Unit` (T2).
-- [ ] Buscar cualquier otra conversión de `Entity*` a `Unit*`.
-- [ ] Daño mínimo de 1 (T5).
+- [x] En `Unit::takeDamage`, redirigir solo a los atacantes de tipo `Unit` (T2).
+- [x] Buscar cualquier otra conversión de `Entity*` a `Unit*`.
+- [x] Daño mínimo de 1 (T5).
 
 **Comprobar:** criterio 10 con un golpe de tropa, y pasan las pruebas de combate y de tropas que ya existen.
+
+**Resultado (30-12-2026):** antes del arreglo, la prueba terminaba con un error de memoria en `Unit::takeDamage`. No hay más conversiones de `Entity*` a `Unit*`.
 
 ## Fase 2. Disparar
 
