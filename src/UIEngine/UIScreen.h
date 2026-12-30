@@ -7,6 +7,7 @@
 #include <Types.h>
 
 namespace Rml {
+    class DataModelConstructor;
     class Element;
     class ElementDocument;
     class ElementFormControlSelect;
@@ -29,6 +30,35 @@ class UIScreen {
         virtual ~UIScreen();
 
     protected:
+        /**
+         * @brief UIScreen constructor for the screens with data. They have to call open() in their
+         * constructor, when their variables already exist.
+         */
+        UIScreen();
+
+        /**
+         * @brief Open a document with data.
+         *
+         * @param std::string path of the .rml file.
+         * @param std::string name of its data-model.
+         * @param std::function gives the variables of the screen to the model.
+         */
+        void open(const std::string &, const std::string &, std::function<void(Rml::DataModelConstructor &)>);
+
+        /**
+         * @brief Change a variable of the model, and what shows it.
+         *
+         * @param std::string name in the document.
+         * @param T& variable given to the model.
+         * @param T new value.
+         */
+        template <typename T>
+        void setData(const std::string &name, T &variable, const T &value) {
+            if (variable == value) return;
+            variable = value;
+            dataChanged(name);
+        }
+
         /**
          * @brief Set what an element does when it is clicked. It is not done inside of the event,
          * but at the beginning of the next frame, so it can delete this screen.
@@ -85,11 +115,15 @@ class UIScreen {
 
         void open();
         void close();
+        void dataChanged(const std::string &);
         // nullptr if there is not any
         Rml::Element *getElement(const std::string &) const;
         Rml::ElementFormControlSelect *getList(const std::string &) const;
 
         std::string path;
+        // Empty if it has no data
+        std::string model;
+        std::function<void(Rml::DataModelConstructor &)> bindData;
         // It belongs to RmlUi. nullptr if it could not be loaded
         Rml::ElementDocument *document;
         std::vector<ScreenListener*> listeners;

@@ -5,6 +5,8 @@
 #include <Enumeration.h>
 #include <MathEngine/Vector2.h>
 #include <MathEngine/Vector3.h>
+#include "HudScreen.h"
+#include "LoadingScreen.h"
 #include <GUIEngine/TextBox.h>
 #include <GUIEngine/Button.h>
 #include <GUIEngine/TabPanel.h>
@@ -53,22 +55,9 @@ class Hud {
         void CleanUp();
 
 		/**
-		 * @brief 
-		 * 
-		 */
-		void InitProgressBar();
-
-		/**
-		 * @brief 
-		 * 
+		 * @brief Open the document of the HUD, with the resources of the player.
 		 */
 		void InitPlayerStats();
-
-		/**
-		 * @brief 
-		 * 
-		 */
-		void UpdatePlayerStats();
 
         /**
          * @brief Enable the tab pssaed by parameter.
@@ -166,16 +155,12 @@ class Hud {
 		void addToastToQueue(std::string);
 
 		/**
-		 * @brief 
-		 * 
-		 * @param a
+		 * @brief Change the progress of the loading bar, from 0 to 1.
 		 */
 		void setProgressBar(f32);
 
 		/**
-		 * @brief 
-		 * 
-		 * @param a 
+		 * @brief Show or hide the loading bar.
 		 */
 		void showProgressBar(bool);
 
@@ -208,17 +193,6 @@ class Hud {
          */
         void adjustMenuVisibility();
 
-		/**
-		 * @brief 
-		 * 
-		 */
-		void InitDebug();
-
-        /**
-         * @brief Shows all relevant player's variables.
-         */
-        void debug();
-
         //Pointer to the only instance of Hud class.
         static Hud* pinstance;
 
@@ -237,11 +211,11 @@ class Hud {
 		//
 		std::queue<std::string> notificationQueue;
 
-		//
-		Panel *loadPanel;
+        // Document of the HUD: resources and messages. Only while there is a match
+        HudScreen *screen;
 
-		//
-		ProgressBar *loadProgressBar;
+        // Only while the map is loading
+        LoadingScreen *loadingScreen;
 
         //Panel with all types of buildings.
         Panel *buildingsPanel;
@@ -336,95 +310,8 @@ class Hud {
         //Place where the troops that are in the command center will be listed.
         ComboBox *hallTroopList;
         
-        //Panel where will be listed player's resources.
-        Panel *playerResources;
-
-        //Player's metal amount.
-        Label *playerMetalAmount;
-
-        //Player's crystal amount.
-        Label *playerCrystalAmount;
-
-        //Player's maximum people amount.
-        Label *playerPeople;
-
-        //Player's citizens amount.
-        Label *playerCitizens;
-
-        //Player's individual units amount.
-        Label *playerUnitFighters;
-
-        //Player's happiness amount.
-        Label *playerHappiness;
-
-        //Player's city level.
-        Label *playerCityLevel;
-
-        //Player's army size.
-        Label *playerArmySize;
-
-        //Player's melees amount.
-        Label *playerMelees;
-
-        //Player's rangeds amount.
-        Label *playerRangeds;
-
-        //Player's sieges amount.
-        Label *playerSieges;
-
-        //Panel where will be listed AI's resources.
-        Panel *iaResources;
-
-        //AI's metal amount.
-        Label *iaMetalAmount;
-
-        //AI's crystal amount.
-        Label *iaCrystalAmount;
-
-        //AI's citizens amount.
-        Label *iaCitizens;
-
-        //AI's citizens amount.
-        Label *iaUnitFighters;
-
-        //AI's happiness amount.
-        Label *iaHappiness;
-
-        //AI's city level.
-        Label *iaCityLevel;
-
-        //AI's army size.
-        Label *iaArmySize;
-
-        //AI's melees amount.
-        Label *iaMelees;
-
-        //AI's rangeds amount.
-        Label *iaRangeds;
-
-        //AI's sieges amount.
-        Label *iaSieges;
-
-        //AI's next choice.
-        Label *iaNextChoice;
-
-        //AI's behaviour.
-        Label *iaBehaviour;
-
-        //Time that controls when the players' panels will be updated.
+        //Time that controls when the player's resources will be updated.
         Timer* playerTimer;
-
-        //Time that controls when the debug panels will be updated.
-        Timer* debugTimer;
-
-        //
-        Panel *toast;
-
-        //
-        Label *toastText;
-
-        //Frame per second of the game.
-        Label *framerateLabel;
 
         //
         Timer* toastTimer;

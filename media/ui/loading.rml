@@ -1,0 +1,22 @@
+<rml>
+<head>
+    <title>Loading</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <style>
+        #loading {
+            left: 50%;
+            top: 50%;
+            width: 70dp;
+            height: 18dp;
+            margin-left: -35dp;
+            margin-top: -9dp;
+            padding-top: 3dp;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading" class="panel" data-model="loading">
+        <progress id="progress" max="1" data-attr-value="progress"></progress>
+    </div>
+</body>
+</rml>

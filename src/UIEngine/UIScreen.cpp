@@ -25,7 +25,11 @@ class ScreenListener : public Rml::EventListener {
         std::function<void()> action;
 };
 
-UIScreen::UIScreen(const std::string &p) : path(p) {
+UIScreen::UIScreen() : document(nullptr) {
+
+}
+
+UIScreen::UIScreen(const std::string &p) : path(p), document(nullptr) {
     open();
 }
 
@@ -33,7 +37,16 @@ UIScreen::~UIScreen() {
     close();
 }
 
+void UIScreen::open(const std::string &p, const std::string &m, std::function<void(Rml::DataModelConstructor &)> bind) {
+    path = p;
+    model = m;
+    bindData = bind;
+    open();
+}
+
 void UIScreen::open() {
+    // The document looks for its model when it is loaded
+    if (!model.empty()) UI::Instance() -> createData(model, bindData);
     document = UI::Instance() -> loadDocument(path);
     if (document != nullptr) document -> Show();
 }
@@ -44,6 +57,11 @@ void UIScreen::close() {
     listeners.clear();
     if (document != nullptr) document -> Close();
     document = nullptr;
+    if (!model.empty()) UI::Instance() -> removeData(model);
+}
+
+void UIScreen::dataChanged(const std::string &name) {
+    UI::Instance() -> dataChanged(model, name);
 }
 
 void UIScreen::reload() {

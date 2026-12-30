@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: plan
 
-Estado: fases 0 a 3 hechas, a falta de ver la pantalla completa en GNOME. Sigue la 4.
+Estado: fases 0 a 4 hechas, a falta de ver la pantalla completa en GNOME. Sigue la 5.
 
 Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
@@ -85,11 +85,17 @@ Victoria, derrota y pausa: poco contenido y toda la mecánica.
 
 ## Fase 4. HUD: información
 
-- [ ] `hud.rml` con los recursos, los avisos y la barra de carga.
-- [ ] Modelo de datos del HUD, que copia los valores del jugador.
-- [ ] Barra de carga funcionando desde `Map::loadProgress`.
+- [x] `hud.rml` con los recursos y los avisos, y `loading.rml` con la barra de carga.
+- [x] Modelo de datos del HUD, que copia los valores del jugador.
+- [x] Barra de carga funcionando desde `Map::loadProgress`.
 
 **Comprobar:** los números coinciden con los del juego, los avisos salen en orden y la barra avanza durante la carga. Tres partidas seguidas empiezan sin nada de la anterior.
+
+**Resultado (30-12-2026):** la barra muestra en cada paso de la carga el progreso que le da `Map::loadProgress`. Los números coinciden, los avisos salen en orden y esperan durante la pausa, y las partidas seguidas empiezan sin nada de la anterior.
+
+- Los textos de depuración de `Hud` (`InitDebug` y `debug`) se han borrado: nadie los llamaba y dependían del panel antiguo.
+- Un clic sobre un aviso llega ahora al mapa. Antes lo bloqueaba.
+- RmlUi recorta la sombra de un panel antes de difuminarla, así que sin desplazamiento no se ve. Faltaba desde la fase 2 en la pausa y el final. Ahora se hace con varias sombras sin difuminar, en `common.rcss`.
 
 ## Fase 5. HUD: edificios y panel
 

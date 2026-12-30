@@ -44,25 +44,9 @@ Hud* Hud::Instance() {
 Hud::Hud() {
     popUpOpen = false;
 
-    // They are only created in the debug mode, but always deleted
-    playerCityLevel = nullptr;
-    playerMelees = nullptr;
-    playerRangeds = nullptr;
-    playerSieges = nullptr;
-    iaMetalAmount = nullptr;
-    iaCrystalAmount = nullptr;
-    iaCitizens = nullptr;
-    iaHappiness = nullptr;
-    iaCityLevel = nullptr;
-    iaArmySize = nullptr;
-    iaMelees = nullptr;
-    iaRangeds = nullptr;
-    iaSieges = nullptr;
-    iaNextChoice = nullptr;
-    iaBehaviour = nullptr;
-    iaUnitFighters = nullptr;
-    iaResources = nullptr;
-    framerateLabel = nullptr;
+    screen = nullptr;
+    loadingScreen = nullptr;
+    playerTimer = nullptr;
 }
 
 Hud::~Hud() {
@@ -70,9 +54,6 @@ Hud::~Hud() {
 }
 
 void Hud::Init() {
-	debugTimer = nullptr;
-	playerTimer = nullptr;
-
     toastTimer = new Timer(2, true);
     toastTimer -> setCallback([&]() {
 		if (notificationQueue.size()) {
@@ -391,10 +372,6 @@ void Hud::Init() {
     tabContainer->refreshLayout();
     tabContainer->center();
 
-    toast = new Panel("");
-    toast->setPosition(Vector2<i32>(600, 50));
-    toastText = new Label(toast, "");
-
     //Hide tabs
     mainBuildingTab->hide();
     barrackContent -> hide();
@@ -426,9 +403,6 @@ void Hud::Init() {
     // Hide panel
     buildingsPanel -> hide();
 
-    //Hide toast
-    toast->hide();
-
     Window::Instance() -> setGUI();
 }
 
@@ -438,8 +412,10 @@ void Hud::Update() {
 
 void Hud::CleanUp() {
     delete toastTimer;
-    if (debugTimer != nullptr) delete debugTimer;
-	if (playerTimer != nullptr) delete playerTimer;
+    delete playerTimer;
+    playerTimer = nullptr;
+    delete screen;
+    screen = nullptr;
 
     delete buttonExpandTerrain;
     delete buttonOpenPanel;
@@ -461,32 +437,6 @@ void Hud::CleanUp() {
     delete buildingsPanel;
     delete generalWidget;
 
-    delete playerMetalAmount;
-    delete playerCrystalAmount;
-    delete playerPeople;
-    delete playerCitizens;
-    delete playerUnitFighters;
-    delete playerHappiness;
-    delete playerCityLevel;
-    delete playerArmySize;
-    delete playerMelees;
-    delete playerRangeds;
-    delete playerSieges;
-    delete playerResources;
-
-    delete iaMetalAmount;
-    delete iaCrystalAmount;
-    delete iaCitizens;
-    delete iaHappiness;
-    delete iaCityLevel;
-    delete iaArmySize;
-    delete iaMelees;
-    delete iaRangeds;
-    delete iaSieges;
-    delete iaNextChoice;
-    delete iaBehaviour;
-    delete iaResources;
-
     delete hallTroopList;
     delete barrackEmpty;
     delete barrackTroopQueueWidget;
@@ -500,13 +450,6 @@ void Hud::CleanUp() {
     delete tabs;
     delete tabContainer;
 
-    delete toastText;
-    delete toast;
-    delete framerateLabel;
-
-    delete loadProgressBar;
-    delete loadPanel;
-
     // The next match starts without anything of this one
     popUpOpen = false;
     troopsInHallIDs.clear();
@@ -515,85 +458,13 @@ void Hud::CleanUp() {
     notificationQueue = std::queue<std::string>();
 }
 
-void Hud::InitProgressBar(){
-	loadPanel = new Panel("");
-	loadProgressBar = new ProgressBar(loadPanel);
-	loadPanel->refreshLayout();
-	loadPanel->center();
-	loadPanel -> hide();
-}
-
 void Hud::InitPlayerStats(){
+    screen = new HudScreen();
+
     playerTimer = new Timer (0.5, true);
     playerTimer -> setCallback([&]() {
-        UpdatePlayerStats();
+        screen -> updateResources();
     });
-
-    playerResources = new Panel(tr("Player Resources"));
-    playerResources ->setVerticalLayout();
-    playerResources -> setSize(Vector2<i32> (120, 165));
-
-    std::stringstream os;
-    os << tr("Metal") << ": " << std::to_string(Human::Instance() -> metalAmount);
-    playerMetalAmount = new Label(playerResources, os.str());
-    playerMetalAmount -> setColor(255, 255, 255, 255);
-
-    os = std::stringstream();
-    os << tr("Crystal") << ": " << std::to_string(Human::Instance() -> crystalAmount);
-    playerCrystalAmount = new Label(playerResources, os.str());
-    playerCrystalAmount -> setColor(255, 255, 255, 255);
-
-    os = std::stringstream();
-    os << tr("Denizens") << ": " << std::to_string(Human::Instance() -> getMaxPeople());
-    playerPeople = new Label(playerResources, os.str());
-    playerPeople -> setColor(255, 255, 255, 170);
-
-    os = std::stringstream();
-    os << tr("Citizens") << ": " << std::to_string(Human::Instance() -> getCitizens());
-    playerCitizens = new Label(playerResources, os.str());
-    playerCitizens -> setColor(255, 255, 255, 170);
-
-    os = std::stringstream();
-    os << tr("Warriors") << ": " << std::to_string(Human::Instance() -> getUnitManager() -> getUnitFighters());
-    playerUnitFighters = new Label(playerResources, os.str());
-    playerUnitFighters -> setColor(255, 255, 255, 170);
-
-    os = std::stringstream();
-    os << tr("Army size") << ": " << std::to_string(Human::Instance() -> getArmySize());
-    playerArmySize = new Label(playerResources, os.str());
-    playerArmySize -> setColor(150, 200, 200, 0);
-    playerArmySize ->hide();
-
-    os = std::stringstream();
-    os << tr("Happiness") << ": " << std::to_string(Human::Instance() -> getHappiness());
-    playerHappiness = new Label(playerResources, os.str());
-    playerHappiness -> setColor(255, 255, 255, 255);
-    
-	Window::Instance() -> setGUI();
-}
-
-void Hud::UpdatePlayerStats(){
-    std::stringstream os;
-    os << tr("Metal") << ": " << std::to_string(Human::Instance() -> metalAmount);
-    playerMetalAmount -> setLabel(os.str());
-    os = std::stringstream();
-    os << tr("Crystal") << ": " << std::to_string(Human::Instance() -> crystalAmount);
-    playerCrystalAmount -> setLabel(os.str());
-    os = std::stringstream();
-    os << tr("Denizens") << ": " << std::to_string(Human::Instance() -> getMaxPeople());
-    playerPeople -> setLabel(os.str());
-    os = std::stringstream();
-    os << tr("Citizens") << ": " << std::to_string(Human::Instance() -> getCitizens());
-    playerCitizens -> setLabel(os.str());
-    os = std::stringstream();
-    os << tr("Warriors") << ": " << std::to_string(Human::Instance() -> getUnitManager() -> getUnitFighters());
-    playerUnitFighters -> setLabel(os.str());
-    os = std::stringstream();
-    os << tr("Army size") << ": " << std::to_string(Human::Instance() -> getArmySize());
-    playerArmySize -> setLabel(os.str());
-    os = std::stringstream();
-    os << tr("Happiness") << ": " << std::to_string(Human::Instance() -> getHappiness());
-    playerHappiness -> setLabel(os.str());
 }
 
 void Hud::enableTab(std::string t) {
@@ -780,23 +651,20 @@ void Hud::addToastToQueue(std::string s) {
 }
 
 void Hud::showToast(std::string s) {
-    toastText->setLabel(s);
-    toast->refreshLayout();
-    toast->show();
+    screen -> setToast(s);
 }
 
 void Hud::hideToast() {
-    toast->hide();
+    screen -> setToast("");
 }
 
 void Hud::setProgressBar(f32 a){
-	loadProgressBar->setValue(a);
-    loadPanel->refreshLayout();
+	if (loadingScreen != nullptr) loadingScreen -> setProgress(a);
 }
 
 void Hud::showProgressBar(bool a){
-	if (a) loadPanel->show();
-	else loadPanel->hide();
+	delete loadingScreen;
+	loadingScreen = a ? new LoadingScreen() : nullptr;
 }
 
 void Hud::setButtonStatus(std::string t, bool status) {
@@ -864,173 +732,4 @@ void Hud::adjustMenuVisibility() {
 
 bool Hud::getPopUpOpen() {
     return popUpOpen;
-}
-
-/////////////////////DEBUG/////////////////////////
-void Hud::InitDebug(){
-    debugTimer = new Timer (0.5, true);
-    debugTimer -> setCallback([&]() {
-        debug();
-    });
-
-    ///// DEBUG /////
-    i32 melees = 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("StandardM") + 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("AdvancedM");
-    i32 ranges = 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("StandardR") + 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("AdvancedR");
-    i32 sieges = 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("Desintegrator") + 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("Launcher");
-
-    std::stringstream os;
-    os = std::stringstream();
-    os << "Melee: " << std::to_string(melees);
-    playerMelees = new Label(playerResources, os.str());
-    os = std::stringstream();
-    playerMelees ->hide();
-    os << "Ranged: " << std::to_string(ranges);
-    playerRangeds = new Label(playerResources, os.str());
-    os = std::stringstream();
-    playerRangeds ->hide();
-    os << "Siege: " << std::to_string(sieges);
-    playerSieges = new Label(playerResources, os.str());
-    os = std::stringstream();
-    playerSieges ->hide();
-    os << "FPS: " << std::to_string(Window::Instance() -> getFrameRate());
-    framerateLabel = new Label(os.str());
-    framerateLabel -> setSize(Vector2<i32> (50, 15));
-    framerateLabel -> setPosition(Vector2<i32> (0, 0));
-    os = std::stringstream();
-    
-    iaResources = new Panel("IA Resources");
-    iaResources -> hide();
-    iaResources -> setVerticalLayout();
-    iaResources -> setPosition(Vector2<i32>(1000, 0));
-    iaResources -> setSize(Vector2<i32> (200, 270));
-    melees = 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("StandardM") + 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("AdvancedM");
-    ranges = 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("StandardR") + 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("AdvancedR");
-    sieges = 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("Desintegrator") + 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("Launcher");
-    std::stringstream iaos;
-    iaos << "Metal: " << std::to_string(IA::Instance() -> metalAmount);
-    iaMetalAmount = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Crystal: " << std::to_string(IA::Instance() -> crystalAmount);
-    iaCrystalAmount = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Citizens: " << std::to_string(IA::Instance() -> getCitizens());
-    iaCitizens = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Warriors: " << std::to_string(IA::Instance() -> getUnitManager() -> getUnitFighters());
-    iaUnitFighters = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Happiness: " << std::to_string(IA::Instance() -> getHappiness());
-    iaHappiness = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Army size: " << std::to_string(IA::Instance() -> getArmySize());
-    iaArmySize = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Melee: " << std::to_string(melees);
-    iaMelees = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Ranged: " << std::to_string(ranges);
-    iaRangeds = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Siege: " << std::to_string(sieges);
-    iaSieges = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Next choice: " << IA::Instance() -> getNextChoice();
-    iaNextChoice = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    iaos << "Behaviour: " << IA::Instance() -> getChosenBehaviour();
-    iaBehaviour = new Label(iaResources, iaos.str());
-    iaos = std::stringstream();
-    
-	Window::Instance() -> setGUI();
-}
-
-void Hud::debug() {
-    i32 melees = 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("StandardM") + 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("AdvancedM");
-    i32 ranges = 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("StandardR") + 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("AdvancedR");
-    i32 sieges = 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("Desintegrator") + 
-        Human::Instance() -> getUnitManager() -> getTroopAmount("Launcher");
-
-    std::stringstream os;
-    os = std::stringstream();
-    os << "Melee: " << std::to_string(melees);
-    playerMelees -> setLabel(os.str());
-    os = std::stringstream();
-    os << "Ranged: " << std::to_string(ranges);
-    playerRangeds -> setLabel(os.str());
-    os = std::stringstream();
-    os << "Siege: " << std::to_string(sieges);
-    playerSieges -> setLabel(os.str());
-    os = std::stringstream();
-    os << "FPS: " << std::to_string(Window::Instance() -> getFrameRate());
-    framerateLabel -> setLabel(os.str());
-    os = std::stringstream();
-
-    melees = 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("StandardM") + 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("AdvancedM");
-    ranges = 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("StandardR") + 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("AdvancedR");
-    sieges = 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("Desintegrator") + 
-        IA::Instance() -> getUnitManager() -> getTroopAmount("Launcher");
-
-    std::stringstream iaos;
-    iaos << "Metal: " << std::to_string(IA::Instance() -> metalAmount);
-    iaMetalAmount -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "Crystal: " << std::to_string(IA::Instance() -> crystalAmount);
-    iaCrystalAmount -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "Citizens: " << std::to_string(IA::Instance() -> getCitizens());
-    iaCitizens -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "UnitFighters: " << std::to_string(IA::Instance() -> getUnitManager() -> getUnitFighters());
-    iaUnitFighters -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "Happiness: " << std::to_string(IA::Instance() -> getHappiness());
-    iaHappiness -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "Army size: " << std::to_string(IA::Instance() -> getArmySize());
-    iaArmySize -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "Melee: " << std::to_string(melees);
-    iaMelees -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "Ranged: " << std::to_string(ranges);
-    iaRangeds -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "Siege: " << std::to_string(sieges);
-    iaSieges -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "Next choice: " << IA::Instance() -> getNextChoice();
-    iaNextChoice -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    iaos << "Behaviour: " << IA::Instance() -> getChosenBehaviour();
-    iaBehaviour -> setLabel(iaos.str());
-    iaos = std::stringstream();
-    if (IA::Instance() -> getFast() == true) {
-        iaos << "Timer: Fast";
-    } else {
-        iaos << "Timer: Slow";
-    }
-    iaBehaviour -> setLabel(iaos.str());
-    iaos = std::stringstream();
 }

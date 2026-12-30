@@ -138,6 +138,20 @@ Rml::ElementDocument *UI::loadDocument(const std::string &path) {
     return context -> LoadDocument(path);
 }
 
+void UI::createData(const std::string &name, const std::function<void(Rml::DataModelConstructor &)> &bind) {
+    Rml::DataModelConstructor model = context -> CreateDataModel(name);
+    if (model) bind(model);
+}
+
+void UI::removeData(const std::string &name) {
+    context -> RemoveDataModel(name);
+}
+
+void UI::dataChanged(const std::string &name, const std::string &variable) {
+    Rml::DataModelConstructor model = context -> GetDataModel(name);
+    if (model) model.GetModelHandle().DirtyVariable(variable);
+}
+
 void UI::addAction(UIScreen *screen, std::function<void()> action) {
     actions.emplace_back(screen, action);
 }

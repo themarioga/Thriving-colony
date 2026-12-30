@@ -1,0 +1,55 @@
+<rml>
+<head>
+    <title>HUD</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <style>
+        #resources {
+            left: 0;
+            top: 0;
+            width: 120dp;
+            height: 165dp;
+            text-align: center;
+            color: #ffffff;
+        }
+        /* It starts a bit over the end of the title */
+        #resources .values {
+            position: absolute;
+            left: 0;
+            top: 27dp;
+            width: 100%;
+        }
+        #resources p {
+            height: 22dp;
+            line-height: 22dp;
+        }
+        #resources .people { color: #ffffaa; }
+
+        /* It starts 40dp before the center of the screen, and its width is the one of the text */
+        #toast {
+            left: 50%;
+            top: 50dp;
+            height: 18dp;
+            margin-left: -40dp;
+            line-height: 18dp;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div data-model="hud">
+        <div id="resources" class="panel">
+            <div class="title">Player Resources</div>
+            <div class="values">
+                <p><span>Metal</span>: {{ metal }}</p>
+                <p><span>Crystal</span>: {{ crystal }}</p>
+                <p class="people"><span>Denizens</span>: {{ people }}</p>
+                <p class="people"><span>Citizens</span>: {{ citizens }}</p>
+                <p class="people"><span>Warriors</span>: {{ warriors }}</p>
+                <p><span>Happiness</span>: {{ happiness }}</p>
+            </div>
+        </div>
+        <div id="toast" class="panel" data-if="toast != ''">{{ toast }}</div>
+    </div>
+</body>
+</rml>

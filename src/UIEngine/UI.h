@@ -10,6 +10,7 @@
 
 namespace Rml {
     class Context;
+    class DataModelConstructor;
     class ElementDocument;
 }
 class RenderInterface_GL3;
@@ -55,6 +56,24 @@ class UI {
          * @return Rml::ElementDocument* nullptr if it could not be loaded.
          */
         Rml::ElementDocument *loadDocument(const std::string &);
+
+        /**
+         * @brief Create a data model. It has to be done before loading the document that uses it.
+         *
+         * @param std::string name of the model.
+         * @param std::function gives the variables to the model.
+         */
+        void createData(const std::string &, const std::function<void(Rml::DataModelConstructor &)> &);
+
+        /**
+         * @brief Remove a data model. Its variables are not used any more.
+         */
+        void removeData(const std::string &);
+
+        /**
+         * @brief Show the new value of a variable of a model.
+         */
+        void dataChanged(const std::string &, const std::string &);
 
         /**
          * @brief Leave something to be done at the beginning of the next frame.

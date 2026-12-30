@@ -33,7 +33,6 @@ Map::~Map() {
 }
 
 void Map::Init() {
-	hud->InitProgressBar();
 	hud->showProgressBar(true);
 
     loadProgress(0);

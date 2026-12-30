@@ -93,7 +93,8 @@ obj/, bin/            Resultado de compilar (ignorado por git)
 | `UnitFighter` | Soldado visual del escuadrón: animación y movimiento en grupo |
 | `Sensor` | Busca enemigos cercanos para una `Unit` |
 | `CameraController` | Desplazamiento, rotación, zoom y límites |
-| `Hud` | Toda la interfaz de la partida |
+| `Hud` | Interfaz de la partida. Los edificios y el panel de la ciudad siguen con nanogui |
+| `HudScreen`, `LoadingScreen` | Con RmlUi: recursos y avisos (`hud.rml`), y barra de carga (`loading.rml`). Copian los valores en un modelo de datos |
 
 ### AIEngine
 
@@ -251,7 +252,6 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 - `damageModifier` se calcula, pero no se aplica. Con los valores actuales anularía el daño de muchas tropas de una ciudad infeliz.
 - Las torres tienen datos de ataque, pero ningún código las hace atacar.
 - Los envoltorios de la interfaz solo ocultan el widget al destruirse, así que se acumulan entre partidas. Desaparece con RmlUi.
-- `Hud::InitDebug` no se llama nunca: los paneles de depuración son código muerto.
 - `Entity.cpp`: el tamaño de la barra de vida tiene mal los paréntesis. Se ve bien; al corregirlo cambia de tamaño y de orientación.
 - Una tropa que persigue a un enemigo encerrado espera lo más cerca posible y busca ruta cada 0,5 s.
 
@@ -263,6 +263,8 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 - En pausa se paran todos los `Timer` (`IO::setTimersPaused`).
 - El objetivo de una entidad se cambia con `Entity::changeTarget`, que mantiene al día la lista de atacantes.
 - Un clic o la rueda sobre la interfaz no llegan al mapa (`Mouse.cpp`).
+- Una pantalla de RmlUi con datos llama a `UIScreen::open` en su constructor, con sus variables ya creadas, y las cambia con `setData`; si no, el documento no se entera.
+- RmlUi no dibuja un `box-shadow` difuminado sin desplazamiento ni extensión: recorta la sombra antes de difuminarla.
 - Los clics de RmlUi (`UIScreen::onClick`) se ejecutan al empezar el siguiente `Game::Input`, así que pueden borrar su propia pantalla.
 - El id del contexto de RmlUi (`ui-context`) es también el del padre de todos los documentos: un estilo con ese id se aplicaría a todo.
 - RmlUi recibe antes los eventos: lo que queda debajo, sea nanogui o el mapa, no ve el clic.
@@ -276,7 +278,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **IA enemiga**: [specs/ia/](specs/ia/), spec abierto. Antes de implementarlo hay que preguntar al usuario las tres decisiones de su sección 7.
 
-**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. El spec está cerrado desde el 30-12-2026, con las decisiones tomadas; RmlUi irá como submódulo. Fases 0 a 3 hechas en la rama `rmlui`: `src/UIEngine/` arranca RmlUi y la dibuja sobre nanogui al final de `Window::endScene`. La usan todos los menús; el HUD sigue con nanogui. RmlUi se compila en `obj/RmlUi/` y **no se modifica** en `extern/RmlUi`.
+**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. El spec está cerrado desde el 30-12-2026, con las decisiones tomadas; RmlUi irá como submódulo. Fases 0 a 4 hechas en la rama `rmlui`: `src/UIEngine/` arranca RmlUi y la dibuja sobre nanogui al final de `Window::endScene`. La usan los menús, la carga, los recursos y los avisos; los edificios y el panel de la ciudad siguen con nanogui. RmlUi se compila en `obj/RmlUi/` y **no se modifica** en `extern/RmlUi`.
 
 ## Guía de cambios
 
