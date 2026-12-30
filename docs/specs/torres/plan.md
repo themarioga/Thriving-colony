@@ -58,9 +58,9 @@ Va primero porque, sin esto, la primera baja de una torre puede cerrar el juego.
 
 ## Fase 4. Cierre
 
-- [ ] Repetir todas las pruebas que ya existen (criterio 9).
-- [ ] Actualizar `docs/CODEBASE_MAP.md`: quitar la nota de que las torres no atacan y explicar cómo se hace que un edificio ataque.
-- [ ] Quitar este spec de los pendientes de `CLAUDE.md`.
+- [x] Repetir todas las pruebas que ya existen (criterio 9).
+- [x] Actualizar `docs/CODEBASE_MAP.md`: quitar la nota de que las torres no atacan y explicar cómo se hace que un edificio ataque.
+- [x] Quitar este spec de los pendientes de `CLAUDE.md`.
 - [ ] Que el usuario lo pruebe en una partida.
 - [ ] Unir la rama a `master`, con su permiso.
 

@@ -66,7 +66,7 @@ media/
   shaders/            Copias de los shaders de OBDEngine
   models/, animations/  OBJ por raza (Drorania, Kaonov)
   soundBank/, videos/, icons/
-docs/specs/           Sin implementar: ia (arreglar la IA) y torres (que ataquen). Implementado: rmlui (la interfaz)
+docs/specs/           Sin implementar: ia (arreglar la IA). Implementados: rmlui (la interfaz) y torres (que ataquen)
 extras/terrainGenerator/  Pese al nombre, solo abre una escena vacía del motor
 obj/, bin/            Resultado de compilar (ignorado por git)
 ```
@@ -252,7 +252,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 ### Pendiente fuera de la IA
 
 - `damageModifier` se calcula, pero no se aplica. Con los valores actuales anularía el daño de muchas tropas de una ciudad infeliz.
-- Las torres tienen datos de ataque, pero ningún código las hace atacar. Hay un [spec](specs/torres/spec.md).
+- Una tropa parada no responde a quien le dispara desde más lejos de lo que ve, sea una torre o una tropa de largo alcance.
 - `Entity.cpp`: el tamaño de la barra de vida tiene mal los paréntesis. Se ve bien; al corregirlo cambia de tamaño y de orientación.
 - Una tropa que persigue a un enemigo encerrado espera lo más cerca posible y busca ruta cada 0,5 s.
 
@@ -270,7 +270,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 - Los clics de RmlUi (`UIScreen::onClick` y `bindAction`) se ejecutan al empezar el siguiente `Game::Input`, así que pueden borrar su propia pantalla.
 - El id del contexto de RmlUi (`ui-context`) es también el del padre de todos los documentos: un estilo con ese id se aplicaría a todo.
 - RmlUi recibe antes los eventos: el mapa no ve el clic si el cursor está sobre un panel.
-- Un `Timer` no puede borrarse desde su propio callback.
+- Un `Timer` no puede borrarse desde su propio callback. Tampoco se puede hacer daño desde uno: matar una tropa borra los suyos. Las torres solo marcan ahí que pueden disparar.
 - Un error de FMOD termina el programa, y un nombre de sonido desconocido es comportamiento indefinido.
 - Una voz o efecto nuevo se descarta si el anterior sigue sonando.
 - El orden de creación de los nodos en `Window::Init` fija el orden de dibujo.
@@ -279,7 +279,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **IA enemiga**: [specs/ia/](specs/ia/), spec abierto. Antes de implementarlo hay que preguntar al usuario las tres decisiones de su sección 7.
 
-**Torres**: [specs/torres/](specs/torres/), spec cerrado, listo para implementar.
+**Torres**: [specs/torres/](specs/torres/). Implementado: atacan a las tropas enemigas. La IA todavía no las construye.
 
 **RmlUi**: [specs/rmlui/](specs/rmlui/). Implementado: la interfaz usa solo RmlUi. Se puede rediseñar solo con RML y RCSS.
 
@@ -290,6 +290,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 | Reequilibrar una unidad o edificio | Los JSON de `media/gameConfig` (ambas razas). Los tooltips leen de ahí los costes |
 | Añadir una unidad | Ambos `*Units.json`, `AudioConfig.json`, `UNITS` en `HudScreen.cpp`, `IA.cpp` (5 árboles), `CRecruit`, `ARecruit`, `BehaviourTree`, `IAChoices` e `initializeChoices` (mismo orden), animaciones |
 | Añadir un edificio | Ambos `*Buildings.json`, `buildables` de cada `map.json`, `createButtons` en `HudScreen.cpp`, `buildBuilding` en `BuildingManager.cpp` si entrena tropas, `IA.cpp`, `CBuild`, `ABuild` |
+| Hacer que un edificio ataque | `attackDamage`, `attackRange` y `attackSpeed` (segundos entre disparos) en ambos `*Buildings.json`. El código está en `Building::update`, y lo que se ve, en `Projectile`. El disparo sale a la altura de una torre (`SHOT_HEIGHT`) |
 | Añadir un mapa | `media/maps/<nombre>/` y `maplist.json` |
 | Añadir un texto | `tr("...")` y `media/languages/es.json` |
 | Añadir un idioma | `LANGUAGES` en `Language.cpp` y `media/languages/<código>.json` |
