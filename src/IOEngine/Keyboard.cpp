@@ -2,6 +2,7 @@
 
 #include <GraphicEngine/Window.h>
 #include <IOEngine/IO.h>
+#include <UIEngine/UI.h>
 
 /// ==============================
 /// Keyboard
@@ -19,6 +20,9 @@ Keyboard::Keyboard() {
             // The keys that GLFW does not know, like some multimedia ones, are -1
             if (key < 0 || key > GLFW_KEY_LAST) return;
             Keyboard *s = IO::Instance() -> getKeyboard();
+#ifdef UIDEBUG
+            if (key == GLFW_KEY_F8 && action == GLFW_PRESS) UI::Instance() -> toggleDebugger();
+#endif
             // Key actions
             if (action == GLFW_PRESS) {
                 s -> keyState[key] = Enumeration::PRESSED;

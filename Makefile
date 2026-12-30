@@ -15,6 +15,12 @@ SOURCEPATHS = $(PROJECTROOT)/src
 OBDENGINE ?= $(PROJECTROOT)/../OBDEngine
 ENGINEPATH = $(abspath $(BUILDPATH))/OBDEngine
 ENGINETMP = $(abspath $(BUILDPATH))/OBDEngine.tmp
+# RmlUi, the library of the interface. It is a git submodule, that is compiled once in RMLUIBUILD
+RMLUIPATH = $(PROJECTROOT)/extern/RmlUi
+RMLUIBUILD = $(BUILDPATH)/RmlUi
+RMLUILIB = $(RMLUIBUILD)/libRmlUi.a
+# make UIDEBUG=1 adds the debugger of the interface, that is opened with F8
+UIDEBUG ?=
 #C++ compiler
 CXX = clang++
 #C++ debugger
@@ -28,13 +34,17 @@ DBG = lldb
 CPPFLAGS = -I$(ENGINEPATH)/include -I$(ENGINEPATH)/include/OBDEngine -I/usr/include -I/usr/include/eigen3 -I$(PROJECTROOT)/include -I$(PROJECTROOT)/include/nanovg
 # Compiler params
 CPPFLAGS += -g -O3 -std=c++17 -m64 -ffast-math -pthread -Wall -Wno-macro-redefined -Wno-unused-value -Wno-delete-non-virtual-dtor -Wno-nan-infinity-disabled -DGL_GLEXT_PROTOTYPES -DUSEVIDEO
+# RmlUi
+CPPFLAGS += -isystem $(RMLUIPATH)/Include -isystem $(RMLUIPATH)/Backends -DRMLUI_STATIC_LIB $(if $(UIDEBUG),-DUIDEBUG)
+# Without -ffast-math, and without its warnings
+RMLUIFLAGS = -I$(RMLUIPATH)/Include -I$(RMLUIPATH)/Backends -I/usr/include/freetype2 -O2 -std=c++17 -m64 -pthread -w -DNDEBUG -DRMLUI_STATIC_LIB -DRMLUI_FONT_ENGINE_FREETYPE -DRMLUI_VERSION='"6.3"'
 # Lib paths
 # At run time the libraries of the system go before ./lib, whose libstdc++ is too old for the engine,
 # and with --disable-new-dtags the paths are also used for the libraries of the libraries
 LDFLAGS = -Wl,--disable-new-dtags -Wl,-rpath,$(ENGINEPATH)/lib -Wl,-rpath,/usr/lib/x86_64-linux-gnu
 LDFLAGS += -L$(ENGINEPATH)/lib -L/usr/lib -L/usr/lib/x86_64-linux-gnu -L/usr/lib/X11 -L/usr/local/lib -L$(PROJECTROOT)/lib -Wl,-R -Wl,$(PROJECTROOT)/lib -Wl,--no-as-needed
 # Libs
-LIBS = -lOBDEngine -lGL -lXxf86vm -lXext -lX11 -lXcursor -lXrandr -lXinerama -lXi -lpthread -ldl -lrt -lglfw -lnanogui -lfmod -lfmodstudio
+LIBS = $(RMLUILIB) -lfreetype -lOBDEngine -lGL -lXxf86vm -lXext -lX11 -lXcursor -lXrandr -lXinerama -lXi -lpthread -ldl -lrt -lglfw -lnanogui -lfmod -lfmodstudio
 
 ######## DON'T EDIT ANYTHING BELOW THIS LINE
 EXECUTABLE := $(BINPATH)/$(TARGET)
@@ -50,14 +60,18 @@ OBJ_FILES := $(foreach FILE,$(SRC_FILES),$(patsubst %.cpp, $(BUILDPATH)/%.o, $(F
 INCLUDE_DIRS := $(foreach DIR,$(SOURCEPATHS),$(patsubst %, -I%, $(DIR)))
 CPPFLAGS += $(INCLUDE_DIRS)
 
+RMLUI_FILES := $(shell find $(RMLUIPATH)/Source/Core $(RMLUIPATH)/Source/Debugger -name '*.cpp' 2>/dev/null)
+RMLUI_FILES += $(RMLUIPATH)/Backends/RmlUi_Renderer_GL3.cpp $(RMLUIPATH)/Backends/RmlUi_Platform_GLFW.cpp
+RMLUI_OBJ := $(patsubst $(RMLUIPATH)/%.cpp, $(RMLUIBUILD)/%.o, $(RMLUI_FILES))
+
 #MAKE OPTIONS
-.PHONY: all game run debug clean cleanfolder engine
+.PHONY: all game run debug clean cleanfolder engine checkrmlui FORCE
 
 # In two steps, so that the game sees which headers of the engine have changed
-all: engine
+all: checkrmlui engine
 	@$(MAKE) --no-print-directory game
 
-game: $(OBJ_FILES)
+game: checkrmlui $(OBJ_FILES) $(RMLUILIB)
 	$(info =================================)
 	$(info Creando el ejecutable $(TARGET)...)
 	$(info =================================)
@@ -66,7 +80,7 @@ game: $(OBJ_FILES)
 # Its own Makefile only compiles what has changed
 # It is installed first in ENGINETMP, and only what is different is moved: with new dates in all the
 # headers, the whole game would be compiled each time
-engine: | $(BUILDPATH)
+engine: | checkrmlui $(BUILDPATH)
 	@$(MAKE) -C $(OBDENGINE) install PREFIX=$(ENGINEPATH) DESTDIR=$(ENGINETMP)
 	@cd $(ENGINETMP)$(ENGINEPATH) && find . ! -type d | while read -r f; do \
 		cmp -s "$$f" "$(ENGINEPATH)/$$f" && continue; \
@@ -81,6 +95,30 @@ $(BUILDPATH)/%.o: %.cpp
 	$(info Creando el binario para el archivo $<...)
 	@mkdir -p $(@D)
 	@$(CXX) $(CPPFLAGS) -MMD -MP -c $< -o $@
+
+# git does not download the submodules when cloning, unless it is asked to
+checkrmlui:
+	@test -f $(RMLUIPATH)/Include/RmlUi/Core.h || { \
+		echo "Falta RmlUi. Descargalo con: git submodule update --init"; exit 1; }
+
+$(RMLUI_OBJ): | checkrmlui
+$(RMLUIBUILD)/%.o: $(RMLUIPATH)/%.cpp
+	$(info Creando el binario para el archivo $<...)
+	@mkdir -p $(@D)
+	@$(CXX) $(RMLUIFLAGS) -MMD -MP -c $< -o $@
+
+$(RMLUILIB): $(RMLUI_OBJ)
+	$(info Creando la biblioteca de RmlUi...)
+	@$(RM) $@
+	@ar rcs $@ $^
+
+-include $(RMLUI_OBJ:.o=.d)
+
+# It only changes when UIDEBUG does, to compile again what uses it
+$(BUILDPATH)/uidebug: FORCE | $(BUILDPATH)
+	@echo "$(UIDEBUG)" | cmp -s - $@ || echo "$(UIDEBUG)" > $@
+FORCE:
+$(BUILDPATH)/$(PROJECTROOT)/src/UIEngine/UI.o $(BUILDPATH)/$(PROJECTROOT)/src/UIEngine/UISystem.o $(BUILDPATH)/$(PROJECTROOT)/src/IOEngine/Keyboard.o: $(BUILDPATH)/uidebug
 
 # The compiler writes in the .d files the headers that each .cpp uses
 -include $(OBJ_FILES:.o=.d)

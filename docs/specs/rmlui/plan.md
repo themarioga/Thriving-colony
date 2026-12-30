@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: plan
 
-Estado: fase 0 casi hecha; solo falta instalar FreeType.
+Estado: fases 0 y 1 hechas. Sigue la 2.
 
 Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
@@ -15,7 +15,7 @@ Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué
 
 - [x] Tomar las decisiones de la sección 9 de la especificación (30-12-2026).
 - [x] Unir `arreglos-y-specs` a `master` y subirlo.
-- [ ] Instalar FreeType: `sudo apt install libfreetype-dev`.
+- [x] Instalar FreeType: `sudo apt install libfreetype-dev`.
 - [x] Crear la rama `rmlui` desde `master`.
 - [x] Guardar capturas de todas las pantallas actuales, en los dos idiomas y a 1280x720 y 1920x1080, para comparar. Están en `test/capturas-nanogui/` y el programa que las hace, en `test/herramientas/`. Git ignora `test/`, así que solo existen en el equipo de desarrollo.
 - [x] Pasar el juego a C++17.
@@ -26,13 +26,13 @@ Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué
 
 Es la fase que decide si se sigue. No migra ninguna pantalla.
 
-- [ ] Añadir el submódulo `extern/RmlUi` (`https://github.com/mikke89/RmlUi.git`), en el commit de la versión 6.3 y con `shallow = true`.
-- [ ] Compilar desde el Makefile en `obj/RmlUi/` solo el núcleo, el depurador, el dibujado de OpenGL 3 y la parte de GLFW.
-- [ ] Parar `make` con un mensaje claro si falta el submódulo, y explicar en el README cómo descargarlo.
-- [ ] Crear `UI` y `UISystem`: arranque, cierre, tamaño, escala y registro.
-- [ ] Dibujar un documento de prueba en `Window::endScene`, sobre el menú y sobre una partida.
-- [ ] Restaurar el estado de OpenGL que necesita el motor.
-- [ ] Activar el depurador de RmlUi con una tecla, solo al compilar para depurar.
+- [x] Añadir el submódulo `extern/RmlUi` (`https://github.com/mikke89/RmlUi.git`), en el commit de la versión 6.3 y con `shallow = true`.
+- [x] Compilar desde el Makefile en `obj/RmlUi/` solo el núcleo, el depurador, el dibujado de OpenGL 3 y la parte de GLFW.
+- [x] Parar `make` con un mensaje claro si falta el submódulo, y explicar en el README cómo descargarlo.
+- [x] Crear `UI` y `UISystem`: arranque, cierre, tamaño, escala y registro.
+- [x] Dibujar un documento de prueba en `Window::endScene`, sobre el menú y sobre una partida.
+- [x] Restaurar el estado de OpenGL que necesita el motor.
+- [x] Activar el depurador de RmlUi con F8, solo al compilar con `make UIDEBUG=1`. Hasta la fase 2 se ve, pero no recibe el ratón.
 
 **Comprobar:**
 - La escena se ve idéntica con y sin el documento de prueba: terreno, cielo, barras de vida y vídeo del menú.
@@ -41,6 +41,13 @@ Es la fase que decide si se sigue. No migra ninguna pantalla.
 - Cambiar de resolución y entre ventana y pantalla completa redimensiona bien el documento.
 
 **Si falla:** se para aquí. Solo se habría perdido esta fase, y queda la nanogui nueva como alternativa.
+
+**Resultado (30-12-2026): se sigue adelante.** Con un documento de prueba, en el menú y en una partida en pausa:
+
+- Ni un píxel distinto fuera del documento, ni al quitarlo.
+- El estado de OpenGL queda igual y no hay errores en 30 fotogramas.
+- Cuesta unos 0,06 ms por fotograma a 1920x1080 en la RTX 4060 Ti (de 0,41 a 0,46 ms), medido en una ventana oculta.
+- El tamaño y la escala siguen a la ventana en las tres resoluciones, en ventana y a pantalla completa, en una pantalla virtual. Falta verlo en GNOME, que queda para la fase 3.
 
 ## Fase 2. Pantallas sencillas
 

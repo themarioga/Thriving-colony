@@ -1,6 +1,7 @@
 #include "Window.h"
 #include "Compositor.h"
 #include <Settings.h>
+#include <UIEngine/UI.h>
 #include <cmath>
 #include <cstdlib>
 #include <sstream>
@@ -198,6 +199,7 @@ void Window::resize(i32 width, i32 height) {
     engine -> setWindowSize(windowWidth, windowHeight);
     createSceneBuffer();
     scaleGUI();
+    UI::Instance() -> resize(screenWidth, screenHeight);
     triggerResizeCallback(windowWidth, windowHeight);
 }
 
@@ -318,6 +320,7 @@ void Window::Init() {
     // Wait for the monitor before showing each frame, whatever the default of the driver is
     glfwSwapInterval(1);
     scaleGUI();
+    UI::Instance() -> Init(screenWidth, screenHeight);
 
     glfwSetWindowUserPointer(window, gui);
 
@@ -364,6 +367,7 @@ void Window::endScene() {
 	drawScene();
 	glBindVertexArray(VAO);
     gui -> drawWidgets();
+    UI::Instance() -> Render();
 	glBindVertexArray(0);
     glEnable(GL_DEPTH_TEST);
 	glfwSwapBuffers(window);
@@ -386,6 +390,8 @@ bool Window::isOpen() {
 }
 
 void Window::onClose() {
+    // It needs the window to free what it has in OpenGL
+    UI::Instance() -> CleanUp();
     glfwTerminate();
 }
 

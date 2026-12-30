@@ -1,0 +1,4 @@
+[submodule "extern/RmlUi"]
+	path = extern/RmlUi
+	url = https://github.com/mikke89/RmlUi.git
+	shallow = true
