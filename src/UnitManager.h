@@ -92,9 +92,11 @@ class UnitManager{
         void unSelectTroop();
 
         /**
-         * @brief Change the state of the selected troop to Enumeration::UnitState::AttackMove when the A key is pressed and to Enumeration::UnitState::Move in other case.
+         * @brief Change the state of the selected troop to Enumeration::UnitState::AttackMove when the A key is pressed and to Enumeration::UnitState::Move in other case. Out of the terrain, nothing changes.
+         * 
+         * @return true if there was a selected troop and it has received the order.
          */
-        void moveOrder();
+        bool moveOrder();
 
         /**
          * @brief Set selectedTroop variable to the troop in inMapTroops variable that has the key that is the same number passed by parameter.

@@ -292,20 +292,23 @@ void UnitManager::unSelectTroop() {
 }
 
 //Pass the order to the selected unit
-void UnitManager::moveOrder() {
-    if (selectedTroop != nullptr) {
+bool UnitManager::moveOrder() {
+    Vector3<f32> point;
+    if (selectedTroop != nullptr && Map::Instance() -> getTerrain() -> getPointCollision(IO::Instance() -> getMouse()->getPosition(), point)) {
         if (IO::Instance() -> getKeyboard() -> keyPressed(GLFW_KEY_A)) { //ToDo: fachada
             selectedTroop->switchState(Enumeration::UnitState::AttackMove);
 
-            selectedTroop->setPathToTarget(Map::Instance() -> getTerrain() -> getPointCollision(IO::Instance() -> getMouse()->getPosition()).toVector2());
+            selectedTroop->setPathToTarget(point.toVector2());
         } else {
             selectedTroop->switchState(Enumeration::UnitState::Move);
 
-            selectedTroop->setPathToTarget(Map::Instance() -> getTerrain() -> getPointCollision(IO::Instance() -> getMouse()->getPosition()).toVector2());
+            selectedTroop->setPathToTarget(point.toVector2());
         }
         //MOVEMENT VOICE
         //SoundSystem::Instance() -> playVoiceEvent(selectedTroop -> getMoveEvent());
+        return true;
     }
+    return false;
 }
 
 /**

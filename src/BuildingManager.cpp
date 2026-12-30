@@ -81,21 +81,25 @@ bool BuildingManager::setBuildingMode(std::string type) {
 void BuildingManager::drawBuilding() {
     if (buildingMode && tempBuilding != nullptr) {
 		//Get position where the cursor is pointing to the terrain
-        Vector2<f32> collisionPoint = Map::Instance() -> getTerrain() -> getPointCollision(IO::Instance() -> getMouse() -> getPosition()).toVector2();
-		// Change 2nd parameter
-		bool canBuild = true;
-		Vector2<f32> dummy = WorldGeometry::Instance()->correctBuildingPosition(collisionPoint, tempBuilding->getHitbox());
+		// Out of the terrain it stays in its last position, and it can not be built
+		Vector3<f32> collisionPoint;
+		bool canBuild = Map::Instance() -> getTerrain() -> getPointCollision(IO::Instance() -> getMouse() -> getPosition(), collisionPoint);
+		Vector2<f32> dummy;
 
-		tempBuilding -> setPosition(dummy);
+		if (canBuild) {
+			// Change 2nd parameter
+			dummy = WorldGeometry::Instance()->correctBuildingPosition(collisionPoint.toVector2(), tempBuilding->getHitbox());
+			tempBuilding -> setPosition(dummy);
 
-		if (team == Enumeration::Team::Human) {
-			Vector3<f32> tmp = Human::Instance()->hallPosition;
-			f32 distance = std::sqrt(std::pow(tmp.x - dummy.x, 2) + std::pow(tmp.z - dummy.y, 2));
-			if (Human::Instance()->buildableRange < distance) {
-				canBuild = false;
-			}
-			else {
-				canBuild = WorldGeometry::Instance()->checkHitBoxCollision(tempBuilding->getHitbox(), true);
+			if (team == Enumeration::Team::Human) {
+				Vector3<f32> tmp = Human::Instance()->hallPosition;
+				f32 distance = std::sqrt(std::pow(tmp.x - dummy.x, 2) + std::pow(tmp.z - dummy.y, 2));
+				if (Human::Instance()->buildableRange < distance) {
+					canBuild = false;
+				}
+				else {
+					canBuild = WorldGeometry::Instance()->checkHitBoxCollision(tempBuilding->getHitbox(), true);
+				}
 			}
 		}
 

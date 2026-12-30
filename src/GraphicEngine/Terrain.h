@@ -17,7 +17,8 @@ class Terrain{
 
         void setSize(Vector3<f32>);
 
-        Vector3<f32> getPointCollision(Vector2<i32> cursor);
+        // Point of the terrain under the cursor. If there is none it returns false, and point does not change
+        bool getPointCollision(Vector2<i32> cursor, Vector3<f32> &point);
 
         f32 getY(f32, f32);
 

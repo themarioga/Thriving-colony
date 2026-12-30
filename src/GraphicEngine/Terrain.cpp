@@ -29,10 +29,12 @@ void Terrain::setSize(Vector3<f32> s) {
 	t->setPosition(glm::vec3(256 * s.x, 0, 0));
 }
 
-Vector3<f32> Terrain::getPointCollision(Vector2<i32> cursor) {
+bool Terrain::getPointCollision(Vector2<i32> cursor, Vector3<f32> &point) {
 	OBDLine l = Window::Instance()->getEngine()->getRaycastFromScreenCoordinates(glm::vec2(cursor.x, cursor.y));
-	glm::vec3 c = t->getRayCollision(l);
-	return Vector3<f32>(c.x, c.y, -c.z);
+	glm::vec3 c;
+	if (!t->getRayCollision(l, c)) return false;
+	point = Vector3<f32>(c.x, c.y, -c.z);
+	return true;
 }
 
 f32 Terrain::getY(f32 x, f32 z) {

@@ -247,7 +247,8 @@ void Map::Input() {
     camera -> Zoom();
     camera -> CenterCamera();
 
-    collisionPoint = terrain->getPointCollision(IO::Instance()->getMouse()->getPosition());
+    // Out of the terrain, the orders that need a point are ignored
+    bool onTerrain = terrain->getPointCollision(IO::Instance()->getMouse()->getPosition(), collisionPoint);
 
 	human -> Input();
 	if (iaEnabled) ia -> Input();
@@ -281,8 +282,7 @@ void Map::Input() {
 					SoundSystem::Instance() -> playVoiceEvent(human -> getUnitManager() -> getSelectedTroop() -> getMoveEvent());
 				}
 				// Move order here
-				else {
-					human -> getUnitManager() -> moveOrder();
+				else if (human -> getUnitManager() -> moveOrder()) {
 					SoundSystem::Instance() -> playVoiceEvent(human -> getUnitManager() -> getSelectedTroop() -> getMoveEvent());
 				}
 			}
@@ -343,8 +343,8 @@ void Map::Input() {
 	if(onMap){
 		if(human -> getUnitManager() -> isTroopSelected()){
 			if (IO::Instance()-> getMouse() -> rightMousePressed()) {
-				human -> getUnitManager() -> moveOrder();
-				SoundSystem::Instance() -> playVoiceEvent(human -> getUnitManager()->getSelectedTroop() -> getMoveEvent());
+				if (human -> getUnitManager() -> moveOrder())
+					SoundSystem::Instance() -> playVoiceEvent(human -> getUnitManager()->getSelectedTroop() -> getMoveEvent());
 			}
 		}
 	}
@@ -358,7 +358,7 @@ void Map::Input() {
 			IO::Instance() -> getMouse() -> changeCustomIcon(0);
 			i32 idTroop = human -> getUnitManager() -> getDeployingTroopID();
 			if (idTroop > 0) {
-				if (IO::Instance() -> getMouse() -> rightMousePressed()) {
+				if (onTerrain && IO::Instance() -> getMouse() -> rightMousePressed()) {
 					Vector3<f32> p = getMouseCollitionPoint();
 					human -> getUnitManager() -> deploySelectedTroop(Vector2<f32>(p.x, p.z));
 					// It stays in the hall if there is not any free place
@@ -368,7 +368,7 @@ void Map::Input() {
 					}
 				}
 			} else if (idTroop == 0) {
-				if (IO::Instance() -> getMouse() -> rightMousePressed()) {
+				if (onTerrain && IO::Instance() -> getMouse() -> rightMousePressed()) {
 					Vector3<f32> p = getMouseCollitionPoint();
 					human -> getUnitManager() -> deployAllTroops(Vector2<f32>(p.x, p.z));
 				}
