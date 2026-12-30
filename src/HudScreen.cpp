@@ -21,8 +21,7 @@ static const UnitTexts UNITS[] = {
     {"StandardM", "Barrack", "Melee footman", "Create melee footman", "Create a melee unit that moves around by feet"},
     {"StandardR", "Barrack", "Ranged footman", "Create ranged footman", "Create a ranged unit that moves around by feet"},
     {"AdvancedM", "Barn", "Mounted melee unit", "Create mounted melee unit", "Create a melee unit that rides a mighty beast"},
-    // Without button
-    {"AdvancedR", "Barn", "Mounted ranged unit", "", ""},
+    {"AdvancedR", "Barn", "Mounted ranged unit", "Create mounted ranged unit", "Create a ranged unit that rides a mighty beast"},
     {"Idol", "Barn", "Idol", "Create idol", "Create a overwhelmingly powerful creature to destroy your enemies"},
     {"Desintegrator", "Workshop", "Ram", "Create ram", "Create a ram that specializes in destroying buildings"},
     {"Launcher", "Workshop", "Catapult", "Create catapult", "Create a catapult that heavy area of damage"},
@@ -150,7 +149,7 @@ void HudScreen::createButtons() {
     for (const char *type : {"Barrack", "Barn", "Workshop"}) {
         Trainer trainer = {type, false, {}, {}};
         for (const UnitTexts &u : UNITS) {
-            if (trainer.type != u.trainer || *u.button == '\0') continue;
+            if (trainer.type != u.trainer) continue;
             trainer.units.push_back({u.type, tr(u.button), unitTooltip(u.type, tr(u.description)), true});
         }
         trainers.push_back(trainer);

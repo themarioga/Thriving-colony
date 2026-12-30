@@ -105,7 +105,7 @@ La parte más grande.
 - [x] Ayudas emergentes, sin salirse de la pantalla.
 - [x] Panel de la ciudad: pestañas, lista de tropas y colas con progreso.
 - [x] `isOverGUI()` pregunta a `UI`: el mapa sigue ignorando los clics y la rueda que son de la interfaz.
-- [ ] Mostrar el botón de `AdvancedR` en el establo, con su texto en los dos idiomas, en un commit separado.
+- [x] Mostrar el botón de `AdvancedR` en el establo, con su texto en los dos idiomas, en un commit separado.
 - [x] Repasar la sección 6: ningún fallo ya arreglado ha vuelto.
 
 **Comprobar:**

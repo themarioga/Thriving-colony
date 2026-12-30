@@ -174,7 +174,7 @@ Casi todos se arreglaron con nanogui en la rama `arreglos-y-specs` (commit `0f33
 | La tropa montada sale en la cola del cuartel y no en la del establo | Arreglado; conservar |
 | El idol aparece como «Create idol» en la lista de tropas | Arreglado; conservar |
 | La ayuda de la torre habla de un muro | Arreglado; conservar |
-| El botón «Create creature» está siempre oculto, y es el único que entrena `AdvancedR` | **Por hacer:** mostrarlo como «Create mounted ranged unit» / «Crear tropa montada a distancia» |
+| El botón «Create creature» está siempre oculto, y es el único que entrena `AdvancedR` | Arreglado: se muestra como «Create mounted ranged unit» / «Crear tropa montada a distancia» |
 
 El último cambia el equilibrio: hasta ahora solo la IA podía tener esa tropa. Sus costes y estadísticas no se tocan aquí.
 
