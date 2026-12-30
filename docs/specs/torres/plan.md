@@ -1,6 +1,6 @@
 # Torres que atacan: plan
 
-Estado: fases 0 a 2 hechas. Sigue la 3. Qué se hace y por qué está en [spec.md](spec.md). Los códigos (T1, T2…) son los de su sección 3.
+Estado: fases 0 a 3 hechas. Sigue la 4. Qué se hace y por qué está en [spec.md](spec.md). Los códigos (T1, T2…) son los de su sección 3.
 
 ## Reglas
 
@@ -45,11 +45,16 @@ Va primero porque, sin esto, la primera baja de una torre puede cerrar el juego.
 
 ## Fase 3. Que se note
 
-- [ ] Proyectil con `Billboard`, sin sonido.
-- [ ] Capturas con las dos razas, en HD Ready y Full HD.
-- [ ] Medir los fps con 20 torres.
+- [x] Proyectil con `Billboard`, sin sonido.
+- [x] Capturas con las dos razas, en HD Ready y Full HD.
+- [x] Medir los fps con 20 torres.
 
 **Comprobar:** criterios 7 y 8.
+
+**Resultado (30-12-2026):** el proyectil es un cuadrado naranja que se ve con las dos razas y en las dos resoluciones.
+
+- A Full HD, en el equipo de desarrollo, 20 torres disparando a la vez llevan el fotograma de 0,89 a 1,01 ms. El peor fotograma fue de 3,4 ms.
+- Si el juego va a menos de unos 5 fps, el proyectil solo se ve en lo alto de la torre. El daño no cambia.
 
 ## Fase 4. Cierre
 

@@ -14,6 +14,7 @@
  * @brief Create a Building type object. Public heritage from Entity class.
  */
 class BuildingManager;
+class Projectile;
 class Building : public Entity {
     public:
         /**
@@ -117,6 +118,11 @@ class Building : public Entity {
          */
         void searchTarget();
 
+        /**
+         * @brief Damage the target, that can die.
+         */
+        void shoot();
+
         //Amount of level that provides to the player's city.
         i32 cityLevel;
 
@@ -147,6 +153,9 @@ class Building : public Entity {
 
         bool canAttack;
         bool canSearch;
+
+        //What is seen when it shoots. nullptr if the building is not armed.
+        Projectile* projectile;
 };
 
 #endif

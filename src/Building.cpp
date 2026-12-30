@@ -5,8 +5,14 @@
 #include "IA.h"
 #include "GraphicEngine/Window.h"
 #include "BuildingManager.h"
+#include "Map.h"
+#include "Projectile.h"
 #include <WorldEngine/WorldGeometry.h>
 #include <SoundEngine/SoundSystem.h>
+
+// Height of the top of the towers, and of the middle of the troops
+static const f32 SHOT_HEIGHT = 90.0f;
+static const f32 TARGET_HEIGHT = 25.0f;
 
 Building::Building(
 	SceneNode *_layer,
@@ -43,7 +49,8 @@ Building::Building(
 		attackTimer(nullptr),
 		searchTimer(nullptr),
 		canAttack(true),
-		canSearch(true)
+		canSearch(true),
+		projectile(nullptr)
 {
     if (isArmed) {
         // They only set a flag: killing a troop deletes its timers, and it can not be done while they are being updated
@@ -51,6 +58,7 @@ Building::Building(
         attackTimer -> setCallback([&]{ canAttack = true; });
         searchTimer = new Timer(0.5, false, false);
         searchTimer -> setCallback([&]{ canSearch = true; });
+        projectile = new Projectile(_layer);
     }
 
     // Set the building timer
@@ -73,6 +81,7 @@ Building::~Building() {
     buildTimer = nullptr;
     delete attackTimer;
     delete searchTimer;
+    delete projectile;
 }
 
 void Building::startBuilding() {
@@ -158,15 +167,28 @@ void Building::setTarget(Entity *newTarget) {
 void Building::update() {
     if (!isArmed || !finished) return;
 
+    projectile -> update();
+
     if (target != nullptr && !inRangeOfAttack()) setTarget(nullptr);
     if (target == nullptr && canSearch) searchTarget();
 
-    if (target != nullptr && canAttack) {
-        canAttack = false;
-        attackTimer -> restart();
-        // The last thing, because the target can die
-        target -> takeDamage(attackDamage);
-    }
+    if (target != nullptr && canAttack) shoot();
+}
+
+void Building::shoot() {
+    canAttack = false;
+    attackTimer -> restart();
+
+    // From the top of the tower to the middle of the troop
+    Terrain *terrain = Map::Instance() -> getTerrain();
+    const Vector2<f32> to = target -> getPosition();
+    projectile -> launch(
+        Vector3<f32>(vectorPos.x, terrain -> getY(vectorPos.x, vectorPos.y) + SHOT_HEIGHT, vectorPos.y),
+        Vector3<f32>(to.x, terrain -> getY(to.x, to.y) + TARGET_HEIGHT, to.y)
+    );
+
+    // The last thing, because the target can die
+    target -> takeDamage(attackDamage);
 }
 
 void Building::searchTarget() {
