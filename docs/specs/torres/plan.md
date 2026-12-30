@@ -1,6 +1,6 @@
 # Torres que atacan: plan
 
-Estado: fases 0 a 3 hechas. Sigue la 4. Qué se hace y por qué está en [spec.md](spec.md). Los códigos (T1, T2…) son los de su sección 3.
+Estado: terminado y unido a `master` el 30-12-2026. Qué se hace y por qué está en [spec.md](spec.md). Los códigos (T1, T2…) son los de su sección 3.
 
 ## Reglas
 
@@ -61,8 +61,8 @@ Va primero porque, sin esto, la primera baja de una torre puede cerrar el juego.
 - [x] Repetir todas las pruebas que ya existen (criterio 9).
 - [x] Actualizar `docs/CODEBASE_MAP.md`: quitar la nota de que las torres no atacan y explicar cómo se hace que un edificio ataque.
 - [x] Quitar este spec de los pendientes de `CLAUDE.md`.
-- [ ] Que el usuario lo pruebe en una partida.
-- [ ] Unir la rama a `master`, con su permiso.
+- [x] Que el usuario lo pruebe en una partida.
+- [x] Unir la rama a `master`, con su permiso.
 
 ## Orden y dependencias
 
