@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: plan
 
-Estado: fases 0 a 6 hechas, a falta de ver la pantalla completa en GNOME. Sigue la 7.
+Estado: fases 0 a 6 hechas. Sigue la 7.
 
 Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
@@ -76,7 +76,7 @@ Victoria, derrota y pausa: poco contenido y toda la mecánica.
 
 **Comprobar:** todas las combinaciones de idioma, resolución y modo, y que se guardan al reiniciar. En GNOME, que la pantalla completa sigue bien y el monitor no cambia. Empezar partida con las dos razas y los tres mapas.
 
-- [ ] Comprobar en GNOME la pantalla completa, el cambio a ventana y el sonido de los clics. Lo tiene que hacer una persona.
+- [x] Comprobar en GNOME la pantalla completa, el cambio a ventana y el sonido de los clics. Probado por el usuario el 30-12-2026, todo bien.
 
 **Resultado (30-12-2026):** probadas con clics simulados las 12 combinaciones de idioma, resolución y modo, y las 6 de raza y mapa, sin errores de memoria. Los ajustes se conservan al reiniciar.
 
