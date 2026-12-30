@@ -11,7 +11,6 @@ RTS en C++17 para Linux: el jugador construye una ciudad, recluta escuadrones y 
 ## Specs pendientes
 
 - **IA enemiga** ([docs/specs/ia/spec.md](docs/specs/ia/spec.md)): abierto. Antes de implementar cualquier parte, pregunta al usuario las tres decisiones de su sección 7 (personalidad, tiempo de obra y ritmo) y espera su respuesta. No des por buenas las propuestas.
-- **Interfaz con RmlUi** ([docs/specs/rmlui/spec.md](docs/specs/rmlui/spec.md)): cerrado y casi terminado. Falta la fase 7 de su plan: que el usuario lo pruebe en su escritorio y unir la rama `rmlui` a `master`, con su permiso.
 
 ## Más información
 

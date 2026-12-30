@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: especificación
 
-Estado: **cerrado, implementado salvo el cierre (fase 7 del plan)**, 30-12-2026. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
+Estado: **implementado**, 30-12-2026. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
 
 ## 1. Por qué
 

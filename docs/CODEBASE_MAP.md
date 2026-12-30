@@ -66,7 +66,7 @@ media/
   shaders/            Copias de los shaders de OBDEngine
   models/, animations/  OBJ por raza (Drorania, Kaonov)
   soundBank/, videos/, icons/
-docs/specs/           Propuestas sin implementar: ia (arreglar la IA) y rmlui (la interfaz, casi terminado)
+docs/specs/           Propuestas sin implementar: ia (arreglar la IA) y rmlui (la interfaz, ya implementado)
 extras/terrainGenerator/  Pese al nombre, solo abre una escena vacía del motor
 obj/, bin/            Resultado de compilar (ignorado por git)
 ```
@@ -280,7 +280,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **IA enemiga**: [specs/ia/](specs/ia/), spec abierto. Antes de implementarlo hay que preguntar al usuario las tres decisiones de su sección 7.
 
-**RmlUi**: [specs/rmlui/](specs/rmlui/). La interfaz ya usa solo RmlUi, en la rama `rmlui`. Falta la fase 7: que la pruebe una persona y unirla a `master`. Después se puede rediseñar solo con RML y RCSS.
+**RmlUi**: [specs/rmlui/](specs/rmlui/). Implementado: la interfaz usa solo RmlUi. Se puede rediseñar solo con RML y RCSS.
 
 ## Guía de cambios
 
