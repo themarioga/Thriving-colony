@@ -1,0 +1,16 @@
+<rml>
+<head>
+    <title>End of the match</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <style>
+        #result { position: absolute; left: 0; top: 0; }
+        #menu { position: absolute; left: 600dp; top: 300dp; }
+        #quit { position: absolute; left: 600dp; top: 400dp; }
+    </style>
+</head>
+<body>
+    <div id="result"></div>
+    <button id="menu">Main menu</button>
+    <button id="quit">Quit</button>
+</body>
+</rml>

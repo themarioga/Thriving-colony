@@ -1,6 +1,6 @@
 # Migrar la interfaz a RmlUi: plan
 
-Estado: fases 0 y 1 hechas. Sigue la 2.
+Estado: fases 0, 1 y 2 hechas. Sigue la 3.
 
 Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
@@ -53,13 +53,18 @@ Es la fase que decide si se sigue. No migra ninguna pantalla.
 
 Victoria, derrota y pausa: poco contenido y toda la mecánica.
 
-- [ ] `UIScreen`: abrir y cerrar documentos, botones y cierre aplazado.
-- [ ] `common.rcss`: fuente, colores y botones, comparando con las capturas.
-- [ ] Pasar los eventos de `Mouse` y `Keyboard` a `UI`.
-- [ ] Idiomas con `TranslateString`.
-- [ ] `end.rml` (victoria y derrota) y `pause.rml`.
+- [x] `UIScreen`: abrir y cerrar documentos, botones y cierre aplazado.
+- [x] `common.rcss`: fuente, colores y botones, comparando con las capturas.
+- [x] Pasar los eventos de `Mouse` y `Keyboard` a `UI`.
+- [x] Idiomas con `TranslateString`.
+- [x] `end.rml` (victoria y derrota) y `pause.rml`.
 
 **Comprobar:** ganar, perder, pausar y continuar 10 veces, y salir desde la pausa, con AddressSanitizer. Los textos salen en los dos idiomas.
+
+**Resultado (30-12-2026):** todas las comprobaciones pasan, sin errores de memoria, con clics simulados en una pantalla virtual.
+
+- `WinMenu` y `DefeatMenu` eran iguales salvo el texto: ahora son una sola clase, `EndMenu`.
+- El aspecto coincide con las capturas, salvo diferencias de 1 o 2 píxeles en el ancho de los textos. RmlUi redondea el tamaño de la letra a píxeles enteros: conviene tenerlo en cuenta al elegir los tamaños de las demás pantallas.
 
 ## Fase 3. Menú principal
 

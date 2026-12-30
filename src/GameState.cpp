@@ -26,9 +26,9 @@ void GameState::Input() {
     bool escape = escapeKey && !escapeKeyHeld;
     escapeKeyHeld = escapeKey;
 
-    if (gamePaused) {
-        pauseMenu -> update();
-    } else if (Hud::Instance() -> getPopUpOpen()) {
+    if (gamePaused) return;
+
+    if (Hud::Instance() -> getPopUpOpen()) {
         IO::Instance() -> getMouse() -> changeCustomIcon(0);
         if (escape) Hud::Instance() -> hidePopup();
     } else {
@@ -37,8 +37,6 @@ void GameState::Input() {
         if (escape) {
             IO::Instance() -> getMouse() -> changeCustomIcon(0);
             pauseMenu = new PauseMenu();
-            Window::Instance() -> setGUI();
-            pauseMenu -> setHUDEvents();
             gamePaused = true;
             IO::Instance() -> setTimersPaused(true);
         }

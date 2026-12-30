@@ -2,6 +2,7 @@
 #include <cmath>
 #include <GraphicEngine/Window.h>
 #include <IOEngine/IO.h>
+#include <UIEngine/UI.h>
 
 
 // Whether the cursor is over a panel or a button, and not over the map
@@ -27,12 +28,17 @@ Mouse::Mouse() {
     //Handle events on queue
     glfwSetCursorPosCallback(window,
             [](GLFWwindow *w, f64 x, f64 y) {
+            UI::Instance() -> cursorEvent(w, x, y);
+            // RmlUi is drawn over nanogui: what is under it does not see the cursor
+            if (UI::Instance() -> isMouseOver()) x = y = -1;
             Window::Instance() -> getGUIEnvironment() -> cursorPosCallbackEvent(x, y);
         }
     );
 
     glfwSetScrollCallback(window,
         [](GLFWwindow *w, f64 x, f64 y) {
+            UI::Instance() -> scrollEvent(y);
+            if (UI::Instance() -> isMouseOver()) return;
             // Before the event, because it can hide what is under the cursor
             bool overGUI = isOverGUI();
             Window::Instance() -> getGUIEnvironment() -> scrollCallbackEvent(x, y);
@@ -46,6 +52,8 @@ Mouse::Mouse() {
     /* Change this */
     glfwSetMouseButtonCallback(window,
         [](GLFWwindow *w, i32 button, i32 action, i32 modifiers) {
+            UI::Instance() -> buttonEvent(button, action, modifiers);
+            if (UI::Instance() -> isMouseOver() && action == GLFW_PRESS) return;
             bool overGUI = isOverGUI();
             Window::Instance() -> getGUIEnvironment() -> mouseButtonCallbackEvent(button, action, modifiers);
             // The game always knows when a button is released, so that it is not left pressed

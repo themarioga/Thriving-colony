@@ -5,11 +5,17 @@
 
 /**
  * @class UISystem
- * @brief What RmlUi needs from the game: the time and where to write its messages.
+ * @brief What RmlUi needs from the game: the time, the texts and where to write its messages.
  */
 class UISystem : public Rml::SystemInterface {
     public:
         double GetElapsedTime() override;
+
+        /**
+         * @brief Translate the texts of the documents to the language in use. They are written in
+         * English in the .rml files. The attributes are not translated.
+         */
+        int TranslateString(Rml::String &, const Rml::String &) override;
 
         /**
          * @brief Write the warnings and errors in the console. The other messages are only written

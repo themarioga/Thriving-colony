@@ -1,0 +1,29 @@
+<rml>
+<head>
+    <title>Pause</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <style>
+        #pause {
+            left: 50%;
+            top: 50%;
+            width: 400dp;
+            height: 300dp;
+            margin-left: -200dp;
+            margin-top: -150dp;
+            text-align: center;
+        }
+        #pause .row {
+            height: 26dp;
+            margin-bottom: 6dp;
+        }
+    </style>
+</head>
+<body>
+    <div id="pause" class="panel">
+        <div class="title">Game paused</div>
+        <div class="row"><button id="resume">Resume game</button></div>
+        <div class="row"><button id="menu">Main menu</button></div>
+        <div class="row"><button id="quit">Quit</button></div>
+    </div>
+</body>
+</rml>

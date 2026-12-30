@@ -2,7 +2,7 @@
 #define DEFEATSTATE_H
 
 #include "State.h"
-#include "DefeatMenu.h"
+#include "EndMenu.h"
 
 /**
  * @class DefeatState.
@@ -29,7 +29,7 @@ class DefeatState : public State {
         /**
          * @brief Update the hud variable.
          * 
-         * @see update() method of DefeatMenu class.
+         * @see update() method of EndMenu class.
          */
         void Input();
 
@@ -50,7 +50,7 @@ class DefeatState : public State {
 
     private:
         //Pointer to the hud that will be used.
-        DefeatMenu *hud;
+        EndMenu *hud;
 };
 
 #endif

@@ -1,6 +1,7 @@
 #include "UI.h"
 
 #include <RmlUi/Core.h>
+#include <RmlUi_Platform_GLFW.h>
 #include <RmlUi_Renderer_GL3.h>
 #ifdef UIDEBUG
 #include <RmlUi/Debugger.h>
@@ -134,6 +135,48 @@ void UI::Render() {
 
 Rml::ElementDocument *UI::loadDocument(const std::string &path) {
     return context -> LoadDocument(path);
+}
+
+void UI::addAction(UIScreen *screen, std::function<void()> action) {
+    actions.emplace_back(screen, action);
+}
+
+void UI::removeActions(UIScreen *screen) {
+    actions.erase(std::remove_if(actions.begin(), actions.end(),
+        [screen](const std::pair<UIScreen*, std::function<void()>> &a) { return a.first == screen; }), actions.end());
+}
+
+void UI::runActions() {
+    while (!actions.empty()) {
+        // It is removed first, because it can delete its screen
+        std::function<void()> action = actions.front().second;
+        actions.pop_front();
+        action();
+    }
+}
+
+bool UI::isMouseOver() const {
+    return context != nullptr && context -> IsMouseInteracting();
+}
+
+void UI::cursorEvent(GLFWwindow *window, f64 x, f64 y) {
+    RmlGLFW::ProcessCursorPosCallback(context, window, x, y, 0);
+}
+
+void UI::buttonEvent(i32 button, i32 action, i32 mods) {
+    RmlGLFW::ProcessMouseButtonCallback(context, button, action, mods);
+}
+
+void UI::scrollEvent(f64 y) {
+    RmlGLFW::ProcessScrollCallback(context, y, 0);
+}
+
+void UI::keyEvent(i32 key, i32 action, i32 mods) {
+    RmlGLFW::ProcessKeyCallback(context, key, action, mods);
+}
+
+void UI::charEvent(u32 character) {
+    RmlGLFW::ProcessCharCallback(context, character);
 }
 
 void UI::toggleDebugger() {

@@ -1,5 +1,4 @@
 #include "WinState.h"
-#include "GraphicEngine/Window.h"
 
 WinState::WinState() : State() {
 
@@ -10,9 +9,7 @@ WinState::~WinState() {
 }
 
 void WinState::Init() {
-    hud = new WinMenu();
-    Window::Instance() -> setGUI();
-    hud -> setHUDEvents();
+    hud = new EndMenu("Victory");
 }
 
 void WinState::Input() {
@@ -30,5 +27,4 @@ void WinState::Render() {
 void WinState::CleanUp() {
     delete hud;
 	hud = nullptr;
-    Window::Instance() -> setGUI();
 }

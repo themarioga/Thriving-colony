@@ -327,6 +327,7 @@ void Window::Init() {
     glfwSetCharCallback(window,
         [](GLFWwindow *w, u32 codepoint) {
             Window::Instance() -> getGUIEnvironment() -> charCallbackEvent(codepoint);
+            UI::Instance() -> charEvent(codepoint);
         }
     );
 

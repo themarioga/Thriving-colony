@@ -1,0 +1,68 @@
+/* Look shared by all the screens. The sizes are for a window of 1280x720, and dp scales them. */
+
+body {
+    width: 100%;
+    height: 100%;
+    font-family: Roboto;
+    font-size: 12.13dp;
+    line-height: 16dp;
+    color: #ffffffa0;
+    /* The clicks out of the panels go to the map */
+    pointer-events: none;
+}
+
+div, p {
+    display: block;
+}
+
+/* Buttons */
+button {
+    display: inline-block;
+    box-sizing: border-box;
+    height: 25dp;
+    margin-bottom: 1dp;
+    padding: 0 9dp;
+    border: 1dp #1d1d1d;
+    border-radius: 2dp;
+    line-height: 23dp;
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+    font-effect: shadow(0dp -1dp #000000a0);
+    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #4a4a4a 1dp, #3a3a3a 100%);
+    box-shadow: #5c5c5c 0dp 1dp 0dp 0dp;
+    pointer-events: auto;
+}
+
+button:hover {
+    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #404040 1dp, #303030 100%);
+}
+
+button:active {
+    decorator: linear-gradient(to bottom, #292929 0dp, #1d1d1d 100%);
+}
+
+/* Panels with a title */
+.panel {
+    position: absolute;
+    box-sizing: border-box;
+    background: #2d2d2de6;
+    border-radius: 2dp;
+    box-shadow: #00000080 0dp 0dp 10dp 0dp;
+    pointer-events: auto;
+}
+
+.panel .title {
+    box-sizing: border-box;
+    height: 30dp;
+    border-top: 1dp #5c5c5c;
+    border-bottom: 1dp #1d1d1d;
+    border-radius: 2dp 2dp 0dp 0dp;
+    line-height: 27dp;
+    font-size: 14dp;
+    font-weight: bold;
+    text-align: center;
+    color: #dcdcdca0;
+    font-effect: glow(0dp 1dp 0dp 0dp #00000080);
+    decorator: vertical-gradient(#4a4a4a #3a3a3a);
+}

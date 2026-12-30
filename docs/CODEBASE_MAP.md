@@ -77,7 +77,8 @@ obj/, bin/            Resultado de compilar (ignorado por git)
 |---|---|
 | `main.cpp`, `Game` | Bucle principal y máquina de estados (`changeState`, `applyState`) |
 | `State`, `MenuState`, `GameState`, `WinState`, `DefeatState` | Interfaz `Init/Input/Update/Render/CleanUp` y sus estados |
-| `StartMenu`, `PauseMenu`, `WinMenu`, `DefeatMenu` | Interfaz de los menús. `StartMenu` tiene opciones, raza y mapa |
+| `StartMenu` | Menú principal, opciones, raza y mapa. Todavía con nanogui |
+| `PauseMenu`, `EndMenu` | Pausa y final de partida (victoria y derrota). Con RmlUi: heredan de `UIScreen` y su diseño está en `media/ui/` |
 | `Settings`, `Language` | Un archivo por ajuste en `$XDG_CONFIG_HOME` o `~/.config`, dentro de `thriving-colony/`; `tr()` traduce |
 | `Types.h`, `Enumeration.h`, `EntityData.h` | Alias (`i32`, `f32`), `cSize=80`, `cDepth=4`, enumerados y datos de entidades |
 
@@ -263,7 +264,9 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 - En pausa se paran todos los `Timer` (`IO::setTimersPaused`).
 - El objetivo de una entidad se cambia con `Entity::changeTarget`, que mantiene al día la lista de atacantes.
 - Un clic o la rueda sobre la interfaz no llegan al mapa (`Mouse.cpp`).
-- Los callbacks de la interfaz se ejecutan dentro de `Render`, al leer los eventos. Un cambio de estado se pide con `changeState`.
+- Los clics de RmlUi (`UIScreen::onClick`) se ejecutan al empezar el siguiente `Game::Input`, así que pueden borrar su propia pantalla.
+- RmlUi recibe antes los eventos: lo que queda debajo, sea nanogui o el mapa, no ve el clic.
+- Los callbacks de nanogui se ejecutan dentro de `Render`, al leer los eventos. Un cambio de estado se pide con `changeState`.
 - Un `Timer` no puede borrarse desde su propio callback.
 - Un error de FMOD termina el programa, y un nombre de sonido desconocido es comportamiento indefinido.
 - Una voz o efecto nuevo se descarta si el anterior sigue sonando.
@@ -273,7 +276,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **IA enemiga**: [specs/ia/](specs/ia/), spec abierto. Antes de implementarlo hay que preguntar al usuario las tres decisiones de su sección 7.
 
-**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. El spec está cerrado desde el 30-12-2026, con las decisiones tomadas; RmlUi irá como submódulo. Fases 0 y 1 hechas en la rama `rmlui`: `src/UIEngine/` arranca RmlUi y la dibuja sobre nanogui al final de `Window::endScene`, pero todavía ninguna pantalla la usa. RmlUi se compila en `obj/RmlUi/` y **no se modifica** en `extern/RmlUi`.
+**RmlUi**: `docs/specs/rmlui/` propone cambiar nanogui, nanovg y Eigen por RmlUi 6.3, con una carpeta `src/UIEngine/`, la interfaz en `media/ui/` y C++17. El spec está cerrado desde el 30-12-2026, con las decisiones tomadas; RmlUi irá como submódulo. Fases 0 a 2 hechas en la rama `rmlui`: `src/UIEngine/` arranca RmlUi y la dibuja sobre nanogui al final de `Window::endScene`. La usan la pausa y el final de partida; el resto sigue con nanogui. RmlUi se compila en `obj/RmlUi/` y **no se modifica** en `extern/RmlUi`.
 
 ## Guía de cambios
 
@@ -286,7 +289,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 | Añadir un texto | `tr("...")` y `media/languages/es.json` |
 | Añadir un idioma | `LANGUAGES` en `Language.cpp` y `media/languages/<código>.json` |
 | Añadir un ajuste | `loadSetting`/`saveSetting` y los widgets de `StartMenu` |
-| Añadir un estado o menú | Copiar `WinState` y `WinMenu`; añadirlo a `Enumeration::State`, a `Game.h` y a `Game.cpp` (`applyState`) |
+| Añadir un estado o menú | Copiar `WinState` y `EndMenu`, y crear su `.rml` en `media/ui/`; añadirlo a `Enumeration::State`, a `Game.h` y a `Game.cpp` (`applyState`) |
 | Ajustar la IA | `BehaviourTree::init`; quitar `IA.cpp:166` para usar otras personalidades |
 | Añadir una acción de IA | Par `C*`/`A*` en `AIEngine/` y cada función de `IA.cpp` |
 | Añadir un shader | `Window::Init`, `Window.h` y `media/shaders/`. Los uniforms nuevos requieren tocar OBDEngine |

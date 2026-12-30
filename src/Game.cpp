@@ -1,4 +1,5 @@
 #include "Game.h"
+#include <UIEngine/UI.h>
 
 Game* Game::pinstance = 0;
 
@@ -42,6 +43,7 @@ void Game::Init() {
 }
 
 void Game::Input() {
+    UI::Instance() -> runActions();
     if (changePending) applyState();
     state -> Input();
 }

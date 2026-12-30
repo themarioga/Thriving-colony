@@ -2,7 +2,7 @@
 #define WINSTATE_H
 
 #include "State.h"
-#include "WinMenu.h"
+#include "EndMenu.h"
 
 /**
  * @class WinState.
@@ -29,7 +29,7 @@ class WinState : public State {
         /**
          * @brief Update the hud variable.
          * 
-         * @see update() method of WinMenu class.
+         * @see update() method of EndMenu class.
          */
         void Input();
 
@@ -50,7 +50,7 @@ class WinState : public State {
 
     private:
         //Pointer to the hud that will be used.
-        WinMenu *hud;
+        EndMenu *hud;
 };
 
 #endif

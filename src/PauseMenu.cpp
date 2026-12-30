@@ -1,50 +1,16 @@
 #include "PauseMenu.h"
-#include "Language.h"
 #include "Game.h"
 
-PauseMenu::PauseMenu() {
-    bgMenu = new Panel(tr("Game paused"));
-    //bgMenu -> setPosition(Vector2<i32>(400, 200));
-    //bgMenu -> setSize(Vector2<i32>(400, 300));
-    //bgMenu -> setVerticalLayout();
-
-    bgMenu -> setSize(Vector2<i32>(400, 300));
-    bgMenu -> setVerticalLayout();
-    bgMenu -> refreshLayout();
-    bgMenu -> center();
-
-    buttonResume = new Button(bgMenu, tr("Resume game"));
-    buttonResume -> setPosition(Vector2<i32>(600, 200));
-
-    buttonMenu = new Button(bgMenu, tr("Main menu"));
-    buttonMenu -> setPosition(Vector2<i32>(600, 300));
-    
-    buttonQuit = new Button(bgMenu, tr("Quit"));
-    buttonQuit -> setPosition(Vector2<i32>(600, 400));
-    Window::Instance() -> setGUI();
-}
-
-PauseMenu::~PauseMenu() {
-    delete buttonQuit;
-    delete buttonResume;
-    delete buttonMenu;
-    delete bgMenu;
-}
-
-void PauseMenu::setHUDEvents() {
-    buttonQuit -> setCallback([]{
-        Window::Instance() -> close();
-    });
-
-    buttonResume -> setCallback([]{
+PauseMenu::PauseMenu() : UIScreen("media/ui/pause.rml") {
+    onClick("resume", [] {
         Game::Instance() -> getGameState() -> cleanGamePaused();
     });
 
-    buttonMenu -> setCallback([]{
+    onClick("menu", [] {
         Game::Instance() -> changeState(Enumeration::State::MenuState);
     });
-}
 
-void PauseMenu::update() {
-
+    onClick("quit", [] {
+        Window::Instance() -> close();
+    });
 }
