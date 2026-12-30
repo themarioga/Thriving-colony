@@ -6,7 +6,6 @@ Terrain::Terrain(const char* heightMap) {
 	t = Window::Instance()->getEngine()->createTerrain(heightMap, 1, 100, 1);
 	t->rotate(glm::vec3(0, 1, 0), 180);
 	t->translate(glm::vec3(256, 0, 0));
-	t->refreshModelMatrix(glm::mat4(1.0f));
 	terrainTex = nullptr;
 	detailTex = nullptr;
 }
@@ -28,7 +27,6 @@ void Terrain::setSize(Vector3<f32> s) {
 	t->setScale(glm::vec3(s.x, s.y, s.z));
 	// The engine does not scale the position
 	t->setPosition(glm::vec3(256 * s.x, 0, 0));
-	t->refreshModelMatrix(glm::mat4(1.0f));
 }
 
 Vector3<f32> Terrain::getPointCollision(Vector2<i32> cursor) {

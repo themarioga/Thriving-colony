@@ -23,7 +23,6 @@ SceneNode::~SceneNode() {
 void SceneNode::setPosition(Vector3<f32> pos) {
 	if (pos.z > 0) pos.z *= -1;
     node->setPosition(glm::vec3(pos.x, pos.y, pos.z));
-	node->refreshModelMatrix(glm::mat4(1.0f));
 }
 
 void SceneNode::setRotation(Vector3<f32> r) {
@@ -32,7 +31,6 @@ void SceneNode::setRotation(Vector3<f32> r) {
 
 void SceneNode::setScale(Vector3<f32> s) {
     node->setScale(glm::vec3(s.x, s.y, s.z));
-	node->refreshModelMatrix(glm::mat4(1.0f));
 }
 
 void SceneNode::setActive(bool a) {
