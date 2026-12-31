@@ -11,6 +11,7 @@ RTS en C++17 para Linux: el jugador construye una ciudad, recluta escuadrones y 
 ## Specs pendientes
 
 - **IA enemiga** ([docs/specs/ia/spec.md](docs/specs/ia/spec.md)): abierto. Antes de implementar cualquier parte, pregunta al usuario las tres decisiones de su sección 7 (personalidad, tiempo de obra y ritmo) y espera su respuesta. No des por buenas las propuestas.
+- **Rediseño de la interfaz** ([docs/specs/interfaz/spec.md](docs/specs/interfaz/spec.md)): listo para implementar, con las decisiones ya tomadas. Sigue las fases de [su plan](docs/specs/interfaz/plan.md).
 
 ## Más información
 

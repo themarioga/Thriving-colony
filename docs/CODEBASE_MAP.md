@@ -66,7 +66,7 @@ media/
   shaders/            Copias de los shaders de OBDEngine
   models/, animations/  OBJ por raza (Drorania, Kaonov)
   soundBank/, videos/, icons/
-docs/specs/           Sin implementar: ia (arreglar la IA). Implementados: rmlui (la interfaz) y torres (que ataquen)
+docs/specs/           Sin implementar: ia (arreglar la IA) e interfaz (rediseño). Implementados: rmlui (la interfaz) y torres (que ataquen)
 extras/terrainGenerator/  Pese al nombre, solo abre una escena vacía del motor
 obj/, bin/            Resultado de compilar (ignorado por git)
 ```
@@ -282,6 +282,8 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 **Torres**: [specs/torres/](specs/torres/). Implementado: atacan a las tropas enemigas. La IA todavía no las construye.
 
 **RmlUi**: [specs/rmlui/](specs/rmlui/). Implementado: la interfaz usa solo RmlUi. Se puede rediseñar solo con RML y RCSS.
+
+**Rediseño de la interfaz**: [specs/interfaz/](specs/interfaz/), listo para implementar, con capturas de la maqueta aprobada y las decisiones tomadas.
 
 ## Guía de cambios
 
