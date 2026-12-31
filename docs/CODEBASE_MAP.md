@@ -61,12 +61,13 @@ lib/                  Bibliotecas precompiladas: FMOD y GLFW
 media/
   gameConfig/         JSON de unidades, edificios y audio
   maps/               maplist.json y una carpeta por mapa
-  ui/                 Pantallas (RML y RCSS) y fuentes
+  ui/                 Pantallas (RML y RCSS), fuentes e imágenes (las genera `extras/iconGenerator`)
   languages/          Traducciones (es.json)
   shaders/            Copias de los shaders de OBDEngine
   models/, animations/  OBJ por raza (Drorania, Kaonov)
   soundBank/, videos/, icons/
 docs/specs/           Sin implementar: ia (arreglar la IA) e interfaz (rediseño). En implemented/: rmlui (la interfaz) y torres (que ataquen)
+extras/iconGenerator/  Dibuja los iconos desde los modelos, y los marcos y símbolos de la interfaz: `make -C extras/iconGenerator run`
 extras/terrainGenerator/  Pese al nombre, solo abre una escena vacía del motor
 obj/, bin/            Resultado de compilar (ignorado por git)
 ```
@@ -96,7 +97,7 @@ obj/, bin/            Resultado de compilar (ignorado por git)
 | `Sensor` | Busca enemigos cercanos para una `Unit` |
 | `CameraController` | Desplazamiento, rotación, zoom y límites |
 | `Hud` | Lo que usa el resto del juego de la interfaz de la partida: avisos en cola, temporizadores y llamadas a `HudScreen` |
-| `HudScreen`, `LoadingScreen` | Con RmlUi: recursos, avisos, edificios y panel de la ciudad (`hud.rml`), y barra de carga (`loading.rml`). Copian los valores en un modelo de datos. Los textos y los botones de cada unidad y edificio están en `HudScreen.cpp` |
+| `HudScreen`, `LoadingScreen` | Con RmlUi: recursos, avisos, barra de construcción y panel de la ciudad (`hud.rml`), y barra de carga (`loading.rml`). Cada 0,5 s y tras cada compra miran qué se puede pagar, con las mismas funciones que el juego. Copian los valores en un modelo de datos. Los textos y los botones de cada unidad y edificio están en `HudScreen.cpp` |
 
 ### AIEngine
 
@@ -266,7 +267,11 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 - Un clic o la rueda sobre la interfaz no llegan al mapa (`Mouse.cpp`).
 - Una pantalla de RmlUi con datos llama a `UIScreen::open` en su constructor, con sus variables ya creadas, y las cambia con `setData`; si no, el documento no se entera.
 - RmlUi no dibuja un `box-shadow` difuminado sin desplazamiento ni extensión: recorta la sombra antes de difuminarla.
-- Las ayudas emergentes son el atributo `tooltip` de cualquier elemento, en inglés; `Tooltip` las traduce y las coloca.
+- Las ayudas emergentes son el atributo `tooltip` de cualquier elemento, en inglés; `Tooltip` las traduce y las coloca. Con `tooltip-title` son un panel con título y costes, y salen junto al antecesor con `tooltip-area`, si lo hay.
+- RmlUi solo carga TGA sin comprimir, y no lo reduce bien a menos de la mitad de su tamaño.
+- Los filtros de RmlUi (`filter`) son caros: 14 iconos en gris doblaban el tiempo del fotograma. Por eso cada icono tiene su versión `-off`.
+- Los marcos son `ninepatch`: sus lados se estiran, así que no pueden llevar dibujo a lo largo.
+- Con el panel de la ciudad abierto, el mapa sigue recibiendo la entrada (`GameState::Input`).
 - Los clics de RmlUi (`UIScreen::onClick` y `bindAction`) se ejecutan al empezar el siguiente `Game::Input`, así que pueden borrar su propia pantalla.
 - El id del contexto de RmlUi (`ui-context`) es también el del padre de todos los documentos: un estilo con ese id se aplicaría a todo.
 - RmlUi recibe antes los eventos: el mapa no ve el clic si el cursor está sobre un panel.
@@ -283,15 +288,15 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **RmlUi**: [specs/implemented/rmlui/](specs/implemented/rmlui/). Implementado: la interfaz usa solo RmlUi. Se puede rediseñar solo con RML y RCSS.
 
-**Rediseño de la interfaz**: [specs/interfaz/](specs/interfaz/), en marcha en la rama `interfaz`, con capturas de la maqueta aprobada y las decisiones tomadas.
+**Rediseño de la interfaz**: [specs/interfaz/](specs/interfaz/), implementado en la rama `interfaz`, a falta de que lo pruebe el usuario, con capturas de la maqueta aprobada y las decisiones tomadas.
 
 ## Guía de cambios
 
 | Para | Tocar |
 |---|---|
 | Reequilibrar una unidad o edificio | Los JSON de `media/gameConfig` (ambas razas). Los tooltips leen de ahí los costes |
-| Añadir una unidad | Ambos `*Units.json`, `AudioConfig.json`, `UNITS` en `HudScreen.cpp`, `IA.cpp` (5 árboles), `CRecruit`, `ARecruit`, `BehaviourTree`, `IAChoices` e `initializeChoices` (mismo orden), animaciones |
-| Añadir un edificio | Ambos `*Buildings.json`, `buildables` de cada `map.json`, `createButtons` en `HudScreen.cpp`, `buildBuilding` en `BuildingManager.cpp` si entrena tropas, `IA.cpp`, `CBuild`, `ABuild` |
+| Añadir una unidad | Ambos `*Units.json`, `AudioConfig.json`, `UNITS` en `HudScreen.cpp`, sus iconos (`make -C extras/iconGenerator run`, las dos razas), `IA.cpp` (5 árboles), `CRecruit`, `ARecruit`, `BehaviourTree`, `IAChoices` e `initializeChoices` (mismo orden), animaciones |
+| Añadir un edificio | Ambos `*Buildings.json`, `buildables` de cada `map.json`, `createButtons` en `HudScreen.cpp`, sus iconos (`make -C extras/iconGenerator run`, las dos razas), `buildBuilding` en `BuildingManager.cpp` si entrena tropas, `IA.cpp`, `CBuild`, `ABuild` |
 | Hacer que un edificio ataque | `attackDamage`, `attackRange` y `attackSpeed` (segundos entre disparos) en ambos `*Buildings.json`. El código está en `Building::update`, y lo que se ve, en `Projectile`. El disparo sale a la altura de una torre (`SHOT_HEIGHT`) |
 | Añadir un mapa | `media/maps/<nombre>/` y `maplist.json` |
 | Añadir un texto | `tr("...")` y `media/languages/es.json` |
@@ -301,6 +306,6 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 | Ajustar la IA | `BehaviourTree::init`; quitar `IA.cpp:166` para usar otras personalidades |
 | Añadir una acción de IA | Par `C*`/`A*` en `AIEngine/` y cada función de `IA.cpp` |
 | Añadir un shader | `Window::Init`, `Window.h` y `media/shaders/`. Los uniforms nuevos requieren tocar OBDEngine |
-| Cambiar el aspecto de la interfaz | `media/ui/`: `common.rcss` para todas las pantallas y el `.rml` de cada una |
+| Cambiar el aspecto de la interfaz | `media/ui/`: `common.rcss` para todas las pantallas y el `.rml` de cada una. Los marcos y los símbolos, en `extras/iconGenerator` |
 | Añadir un sonido | Banco de FMOD, `AudioConfig.json` y `play*Event("Nombre")` |
 | Añadir una tecla | No hay tabla: consultar `keyPressed` en el `Input` que toque |

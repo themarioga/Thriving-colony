@@ -1,6 +1,6 @@
 # Rediseño de la interfaz: especificación
 
-Estado: **en marcha**, 31-12-2026. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
+Estado: **implementado, a falta de la prueba del usuario**, 31-12-2026. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
 
 ## 1. Por qué
 
