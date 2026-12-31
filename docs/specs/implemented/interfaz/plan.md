@@ -1,6 +1,6 @@
 # Rediseño de la interfaz: plan
 
-Estado: en marcha. Terminado, a falta de la prueba del usuario y de unir la rama. Qué se hace y por qué está en [spec.md](spec.md).
+Estado: terminado y unido a `master` el 31-12-2026. Qué se hace y por qué está en [spec.md](spec.md).
 
 ## Reglas
 
@@ -101,9 +101,9 @@ Va primero porque decide si los marcos y los iconos funcionan. Todavía no cambi
 - [x] Repetir todos los criterios de la sección 7 y las pruebas que ya existen.
 - [x] Quitar de los RML, los RCSS y el C++ lo que ya no se use.
 - [x] Actualizar `docs/CODEBASE_MAP.md`: imágenes, generador de iconos y, en la guía de cambios, que una unidad o un edificio nuevo necesita su icono en las dos razas.
-- [ ] Quitar este spec de los pendientes de `CLAUDE.md`.
-- [ ] Que el usuario lo pruebe en una partida, también en GNOME a pantalla completa.
-- [ ] Unir la rama a `master`, con su permiso.
+- [x] Quitar este spec de los pendientes de `CLAUDE.md`.
+- [x] Que el usuario lo pruebe en una partida. Dio el visto bueno el 31-12-2026, sin decir si probó la pantalla completa en GNOME.
+- [x] Unir la rama a `master`, con su permiso.
 
 **Resultado (31-12-2026):**
 
@@ -111,7 +111,7 @@ Va primero porque decide si los marcos y los iconos funcionan. Todavía no cambi
 - La interfaz, los combates, la economía, las torres y una partida contra la IA pasan con AddressSanitizer. Las demás pruebas de juego, sin él.
 - A Full HD, con todo en gris, un fotograma tarda 0,51 ms, y 0,53 con el panel de la ciudad abierto. El límite era 1,02.
 - Abrir el panel mientras se gira la cámara ya no corta el giro: acaba al soltar el botón.
-- El spec sigue en los pendientes de `CLAUDE.md` hasta que el usuario lo pruebe.
+- Tras la prueba del usuario, «Jugar» es más grande y dorado, los costes de los edificios son más pequeños y vuelven a verse las barras de vida, que habían desaparecido al quitar nanogui.
 
 ## Orden y dependencias
 

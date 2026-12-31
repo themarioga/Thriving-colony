@@ -66,7 +66,7 @@ media/
   shaders/            Copias de los shaders de OBDEngine
   models/, animations/  OBJ por raza (Drorania, Kaonov)
   soundBank/, videos/, icons/
-docs/specs/           Sin implementar: ia (arreglar la IA) e interfaz (rediseño). En implemented/: rmlui (la interfaz) y torres (que ataquen)
+docs/specs/           Sin implementar: ia (arreglar la IA). En implemented/: rmlui (la interfaz), interfaz (su rediseño) y torres (que ataquen)
 extras/iconGenerator/  Dibuja los iconos desde los modelos, y los marcos y símbolos de la interfaz: `make -C extras/iconGenerator run`
 extras/terrainGenerator/  Pese al nombre, solo abre una escena vacía del motor
 obj/, bin/            Resultado de compilar (ignorado por git)
@@ -289,7 +289,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **RmlUi**: [specs/implemented/rmlui/](specs/implemented/rmlui/). Implementado: la interfaz usa solo RmlUi. Se puede rediseñar solo con RML y RCSS.
 
-**Rediseño de la interfaz**: [specs/interfaz/](specs/interfaz/), implementado en la rama `interfaz`, a falta de que lo pruebe el usuario, con capturas de la maqueta aprobada y las decisiones tomadas.
+**Rediseño de la interfaz**: [specs/implemented/interfaz/](specs/implemented/interfaz/). Implementado, con capturas de la maqueta aprobada y las decisiones tomadas.
 
 ## Guía de cambios
 
