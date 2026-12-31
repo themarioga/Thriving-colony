@@ -16,6 +16,7 @@
 #include "Human.h"
 #include "IA.h"
 #include "Map.h"
+#include "AIEngine/ABuild.h"
 #include "AIEngine/CBuild.h"
 #include "AIEngine/CRecruit.h"
 #include "GraphicEngine/Window.h"
@@ -232,7 +233,14 @@ static void checkDecisions() {
     setResources(500, 0, 100);
     root->Update();
     check(amount("Barrack") == 1 && priority() == "-", "lo construye en cuanto puede, y olvida la prioridad");
-    wait(1);
+    tree->barnMilestone = 0;
+    root->Update();
+    check(!tree->getRequireCrystal() && priority() != "Barn", "sin ningún soldado, todavía no ahorra para el establo");
+    tree->barnMilestone = 1000;
+    root->setPriority(nullptr);
+    check(buildings->getAmount("Barrack") == 0, "tarda en construirse");
+    wait(36);
+    check(buildings->getAmount("Barrack") == 1, "y a los 35 s está terminado");
 
     setResources(0, 0, 100);
     root->Update();
@@ -277,7 +285,7 @@ static void checkDecisions() {
     setResources(2000, 0, 100);
     root->Update();
     check(amount("Quarry") == 1, "construye la cantera");
-    wait(1);
+    wait(36);
     tree->armyThreshold = 0;
     setResources(1000, 0, 100);
     root->Update();
@@ -289,7 +297,7 @@ static void checkDecisions() {
 
     root->setPriority(nullptr);
     // The mounted ones cost 4 citizens
-    wait(1);
+    wait(51);
     tree->armyThreshold = 1;
     tree->meleeThreshold = 1000;
     tree->mountedCreatureMilestone = 0;
@@ -297,7 +305,7 @@ static void checkDecisions() {
     setResources(0, 0, 2);
     ia->limitReached = true;
     root->Update();
-    check(tree->getRequireCitizens() && priority() != "AdvancedM", "si faltan ciudadanos y no caben más, pide casas");
+    check(priority() == "House", "si faltan ciudadanos y no caben más, pide casas");
     root->setPriority(nullptr);
     setResources(100, 0, 2);
     const i32 before = amount("House");
@@ -319,7 +327,9 @@ static void checkDecisions() {
     units->deleteUnit(units->getInMapTroops()->begin()->first);
     check(units->getTroopAmount("StandardM") == 0 && tree->getWantedGroup() == Group::Melee, "si muere la primera, deja de contarla y la repone");
     check(!tree->canTrain("Launcher"), "sin taller no puede entrenar asedio");
-    buildings->createBuilding(ia->determinatePositionBuilding(Box2D(Vector2<f32>(0, 0), Vector2<f32>(2 * cSize, 2 * cSize))), "Workshop", 0);
+    Vector2<f32> free;
+    check(ia->determinatePositionBuilding(Box2D(Vector2<f32>(0, 0), Vector2<f32>(3 * cSize, 4 * cSize)), free), "encuentra sitio para un taller");
+    buildings->createBuilding(free, "Workshop", 0);
     wait(1);
     check(tree->canTrain("Launcher") && !tree->isMissing("Workshop"), "con uno sí, y no quiere más talleres");
 
@@ -334,7 +344,49 @@ static void checkDecisions() {
     setResources(500, 0, 100);
     root->Update();
     check(amount("Barrack") == 1, "y lo reconstruye");
-    wait(1);
+    const i32 level = ia->getCityLevel();
+    for (const auto &building : *buildings->getBuildings()) {
+        if (building.second->getType() != "Barrack") continue;
+        buildings->deleteBuilding(building.first);
+        break;
+    }
+    check(tree->isMissing("Barrack") && ia->getCityLevel() == level - 10, "si lo destruyen en obras, deja de contar con él");
+    root->setPriority(nullptr);
+    setResources(500, 0, 100);
+    root->Update();
+    wait(36);
+
+    // Construction
+    tree->armyThreshold = 0;
+    tree->metalThreshold = 1.5f * Map::Instance()->getMetalProductivity() / ia->getCityLevel();
+    const i32 siderurgies = amount("Siderurgy");
+    setResources(5000, 0, 100);
+    root->setPriority(nullptr);
+    root->Update();
+    root->Update();
+    check(siderurgies == 1 && amount("Siderurgy") == 2, "no encarga dos siderurgias mientras la primera está en obras");
+    tree->metalThreshold = 0;
+
+    ABuild build;
+    const f32 range = ia->buildableRange;
+    const i32 increment = Map::Instance()->getInfluenceRangeIncrement();
+    const std::size_t total = buildings->getBuildings()->size();
+    Vector2<f32> next;
+    ia->determinatePositionBuilding(Box2D(Vector2<f32>(0, 0), Vector2<f32>(cSize, cSize)), next);
+    ia->buildableRange = ia->getDistanceToHall(next) - increment / 2;
+    const f32 small = ia->buildableRange;
+    setResources(1050, 0, 100);
+    check(build.Update("House") == Enumeration::BehaviourState::Failure && ia->metalAmount == 1050 && ia->buildableRange == small,
+          "no amplía el terreno si no puede pagar también la casa");
+    setResources(1100, 0, 100);
+    check(build.Update("House") == Enumeration::BehaviourState::Success && ia->metalAmount == 0 && ia->buildableRange == small + increment
+          && buildings->getBuildings()->size() == total + 1, "con lo justo, amplía y construye");
+    ia->influenceRangeIncrements = Map::Instance()->getInfluenceRangeIncrementLimit();
+    ia->buildableRange = 0;
+    setResources(20000, 0, 100);
+    check(build.Update("House") == Enumeration::BehaviourState::Failure && ia->metalAmount == 20000, "en el límite del terreno, ni paga ni construye");
+    ia->buildableRange = range;
+    ia->influenceRangeIncrements = 0;
 
     checkDefense();
 }
@@ -373,7 +425,9 @@ int main(int argc, char **argv) {
     IA *ia = IA::Instance();
     const i32 frames = seconds * FPS;
     i32 firstTroop = -1, played = 0;
-    bool tooManyWorkshops = false;
+    bool tooManyWorkshops = false, early = false, unpaid = false, outside = false;
+    std::map<i32, i32> started;
+    for (const auto &building : *ia->getBuildingManager()->getBuildings()) started[building.first] = -1;
     for (i32 i = 0; i <= frames && !game->changePending; i++) {
         if (rich) {
             ia->metalAmount = ia->crystalAmount = 20000;
@@ -381,8 +435,24 @@ int main(int argc, char **argv) {
             ia->maxPeople = 400;
         }
         if (i % (REPORT_SECONDS * FPS) == 0) report(i / FPS);
+        const i32 metal = ia->metalAmount + ia->getMetalProduction(), expansions = ia->influenceRangeIncrements;
+        const std::size_t troops = ia->getUnitManager()->getInQueueTroops()->size();
         frame();
         played = i / FPS;
+        i32 spent = (ia->influenceRangeIncrements - expansions) * Player::EXPANSION_COST;
+        for (const auto &[id, building] : *ia->getBuildingManager()->getBuildings()) {
+            if (!started.count(id)) {
+                started[id] = i;
+                spent += building->getMetalCost();
+                if (ia->getDistanceToHall(building->getPosition()) > ia->buildableRange) outside = true;
+            }
+            if (building->getFinished() && started[id] >= 0) {
+                if (i - started[id] < building->getBuildingTime() * FPS - 1) early = true;
+                started[id] = -1;
+            }
+        }
+        if (ia->getUnitManager()->getInQueueTroops()->size() > troops) spent += 120;
+        if (spent > metal) unpaid = true;
         if (firstTroop < 0 && ia->getUnitManager()->getTotalTroopAmount() > 0) firstTroop = i / FPS;
         BuildingManager *buildings = ia->getBuildingManager();
         if (buildings->getAmount("Workshop") + buildings->getUnfinishedAmount("Workshop") > 1) tooManyWorkshops = true;
@@ -398,7 +468,8 @@ int main(int argc, char **argv) {
         groups[tree->getGroup(type)] += units->getTroopAmount(type);
     }
     check(!tooManyWorkshops, "no ha tenido más de un taller");
-    if (rich && seconds >= 60) check(units->getTotalTroopAmount() >= 10, "tiene al menos 10 tropas");
+    check(!early && !unpaid && !outside, "respeta los tiempos de obra, los costes y el límite del terreno");
+    if (rich && seconds >= 95) check(units->getTotalTroopAmount() >= 10, "tiene al menos 10 tropas");
     if (!rich && seconds >= 180) check(firstTroop >= 0 && firstTroop <= 180, "ha tenido una tropa antes de 3 minutos");
     // If it wins before, it can have no workshop yet
     if (!rich && played >= 480) {

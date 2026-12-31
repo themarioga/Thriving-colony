@@ -42,6 +42,12 @@ class BehaviourTree {
          */
         bool isMissing(const std::string &building);
 
+        /**
+         * @brief Get how many buildings of this type there are, with the ones that are being built.
+         *
+         */
+        i32 countBuildings(const std::string &type);
+
         i32 getHospitalMilestone();
         i32 getMarketMilestone();
         i32 getQuarryMilestone();

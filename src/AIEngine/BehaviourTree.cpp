@@ -1,5 +1,6 @@
 #include "BehaviourTree.h"
 #include <IA.h>
+#include <Map.h>
 #include <algorithm>
 
 BehaviourTree::BehaviourTree() {
@@ -32,7 +33,8 @@ bool BehaviourTree::needResourcesInvestment() {
 */
 f32 BehaviourTree::calculateMetalProductionRate() {
     f32 cityLvl = IA::Instance() -> getCityLevel();
-    f32 metalPr = IA::Instance() -> getMetalProduction();
+    // With the ones that are being built, not to order the same twice
+    f32 metalPr = countBuildings("Siderurgy") * Map::Instance() -> getMetalProductivity();
     return (metalPr / cityLvl);
 }
 
@@ -41,7 +43,7 @@ f32 BehaviourTree::calculateMetalProductionRate() {
 */
 f32 BehaviourTree::calculateCrystalProductionRate() {
     f32 cityLvl = IA::Instance() -> getCityLevel();
-    f32 crystalPr = IA::Instance() -> getCrystalProduction();
+    f32 crystalPr = countBuildings("Quarry") * Map::Instance() -> getCrystalProductivity();
     return (crystalPr / cityLvl);
 }
 
@@ -108,9 +110,13 @@ BehaviourTree::UnitGroup BehaviourTree::getWantedGroup() {
     return wanted;
 }
 
-bool BehaviourTree::isMissing(const std::string &building) {
+i32 BehaviourTree::countBuildings(const std::string &type) {
     BuildingManager *buildings = IA::Instance() -> getBuildingManager();
-    return buildings -> getAmount(building) + buildings -> getUnfinishedAmount(building) == 0;
+    return buildings -> getAmount(type) + buildings -> getUnfinishedAmount(type);
+}
+
+bool BehaviourTree::isMissing(const std::string &building) {
+    return countBuildings(building) == 0;
 }
 
 bool BehaviourTree::readyToAttack() {

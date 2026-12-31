@@ -233,10 +233,10 @@ SceneNode* BuildingManager::getBuildingLayer() {
 void BuildingManager::deleteBuilding(i32 id) {
     std::map<i32, Building*>::iterator it = inMapBuildings->find(id);
     if (it != inMapBuildings->end()) {
-		// Until it is finished, it is not counted and the city does not have its advantages
+		it -> second -> revertCityStats();
+		// Until it is finished, it is not counted
 		if (it -> second -> getFinished()) {
 			const std::string type = it -> second -> getType();
-			it -> second -> revertCityStats();
 			buildingAmounts[type]--;
 			if (team == Enumeration::Team::Human && buildingAmounts[type] == 0) {
 				Hud::Instance() -> disableTab(type);

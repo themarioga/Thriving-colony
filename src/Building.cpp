@@ -119,6 +119,16 @@ void Building::adjustCityStats() {
 }
 
 void Building::revertCityStats() {
+    if (!finished) {
+        // The city does not have its advantages yet, but the AI was counting on them
+        if (getTeam() == Enumeration::Team::IA) {
+            IA::Instance() -> modifyHappinessInComing(- getHappinessVariation());
+            IA::Instance() -> modifyMaxPeopleInComing(- getCitizensVariation());
+            IA::Instance() -> modifyCityLevelInComing(- cityLevel);
+        }
+        return;
+    }
+
     Player *player = Human::Instance();
     if (getTeam() == Enumeration::Team::IA) player = IA::Instance();
 

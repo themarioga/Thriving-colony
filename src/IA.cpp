@@ -119,14 +119,14 @@ BehaviourTree* IA::getTree() {
     return tree;
 }
 
-/*
-* Return a position of the map where there is nothing built
-* Goes over the vector of buildings looking up, right, down and left of every building built
-* until find the first empty position
-*/
-Vector2<f32> IA::determinatePositionBuilding(const Box2D& buildingHitbox) const {
-    Vector2<f32> dummy = WorldGeometry::Instance()->getValidCell(hallPosition.toVector2(), hallPosition.toVector2(), buildingHitbox, true) -> getHitbox().TopLeft();
-    return dummy;
+bool IA::determinatePositionBuilding(const Box2D& buildingHitbox, Vector2<f32>& position) const {
+    WorldGeometry *world = WorldGeometry::Instance();
+    const Vector2<f32> hall = hallPosition.toVector2();
+    Cell *cell = world -> getValidCell(hall, hall, buildingHitbox, true);
+    if (cell == nullptr) return false;
+    // The one that getValidCell has checked, that is not always the center of the cell
+    position = world -> correctBuildingPosition(cell -> getPosition(), buildingHitbox);
+    return true;
 }
 
 bool IA::getUnderAttack() {

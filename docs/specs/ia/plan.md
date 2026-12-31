@@ -62,14 +62,20 @@ Para la fase 6: VeryHappy ataca con dos soldados, porque su umbral es 10; el de 
 
 ## Fase 4. Construcción
 
-- [ ] Distancia real y metal suficiente para ampliar y construir (C2, C3).
-- [ ] Quitar la excepción de la IA en `Player::increaseBuildableRange` (C4). Solo después de lo anterior.
-- [ ] Posición comprobada igual a la devuelta, y caso sin hueco (C5, C6).
-- [ ] Contar lo que está en obras, también la producción, y descontarlo si se destruye.
-- [ ] La IA tarda en construir lo que dice el JSON (C1), y Drorania pasa a los tiempos de Kaonov (decisión 2). El cuartel pasa de 1 a 35 s en las dos razas.
-- [ ] Rehacer la condición de las casas (P5).
+- [x] Distancia real y metal suficiente para ampliar y construir (C2, C3).
+- [x] Quitar la excepción de la IA en `Player::increaseBuildableRange` (C4). Solo después de lo anterior.
+- [x] Posición comprobada igual a la devuelta, y caso sin hueco (C5, C6).
+- [x] Contar lo que está en obras, también la producción, y descontarlo si se destruye.
+- [x] La IA tarda en construir lo que dice el JSON (C1), y Drorania pasa a los tiempos de Kaonov (decisión 2). El cuartel pasa de 1 a 35 s en las dos razas.
+- [x] Rehacer la condición de las casas (P5).
 
-**Comprobar:** criterios 2 y 7, y que no encarga dos veces lo mismo mientras está en obras.
+- [x] El establo y el taller esperan al primer soldado: con obras reales, Happy se pasaba 100 s ahorrando para la cantera sin tener ninguno.
+
+**Comprobar:** criterios 2 y 7, y que no encarga dos veces lo mismo mientras está en obras. Se cumple, y lo comprueba `make test` (31-12-2026).
+
+El criterio 1 pasa a medirse a los 95 s: los 60 de antes más los 35 que tarda ahora el cuartel.
+
+Para la fase 6: cuando no tiene nada mejor que hacer, construye casas sin parar (`LastChoiceHouse`), y llega a 40 o 60 en 10 minutos. Suben el nivel de la ciudad, y con él lo que pide de siderurgias y canteras.
 
 ## Fase 5. Personalidades
 
@@ -113,3 +119,5 @@ Las mismas partidas después de la fase 1: ninguna se queda parada. Neutral y Ve
 Después de la fase 2, a los 10 minutos: Happy tiene 12 tropas, Neutral 17, Unhappy 15 y VeryUnhappy 20, de los tres grupos y con un solo taller. VeryHappy gana a los 4 minutos, con 5. El jugador sigue sin hacer nada.
 
 Después de la fase 3, las tropas llegan a su destino y atacan en grupo: a un jugador que no hace nada, Neutral, Unhappy y VeryUnhappy le ganan entre los 8 y los 10 minutos, y VeryHappy a los 4. Happy todavía no le gana a los 10.
+
+Después de la fase 4, con obras reales y recursos normales, la primera tropa llega antes de los 48 s en Neutral, Unhappy y VeryUnhappy, a los 90 en Happy y a los 120 en VeryHappy. A un jugador que no hace nada le ganan VeryHappy a los 4 minutos, VeryUnhappy a los 8, Neutral a los 9 y Unhappy a los 10; Happy todavía no a los 10. Con recursos ilimitados tienen entre 20 y 27 tropas a los 90 s. Estas medidas no se comparan con la tabla, que es con obras instantáneas.

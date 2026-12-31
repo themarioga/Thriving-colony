@@ -14,6 +14,8 @@ bool CBuild::isNeeded() {
     IA *ia = IA::Instance();
     BehaviourTree *tree = ia -> getTree();
 
+    // Their crystal takes long to get. The first soldier can not wait for it
+    if ((name == "Barn" || name == "Workshop") && ia -> getUnitManager() -> getTotalTroopAmount() == 0) return false;
     if (name == "Barn") return tree -> isMissing("Barn") && ia -> getCityLevel() >= tree -> barnMilestone;
     if (name == "Barrack") return tree -> isMissing("Barrack");
     if (name == "DefenseBarrack") return ia -> getUnderAttack() && tree -> isMissing("Barrack");
@@ -31,10 +33,9 @@ bool CBuild::isNeeded() {
     if (name == "LastChoiceHouse") return true;
     if (name == "House") {
         if (tree -> getRequireCitizens()) return true;
-        bool needHouse = ia -> getLimitReached();
-        if (ia -> getMaxPeople() != 200) needHouse = false; //El maximo?
-        if (ia -> getMaxPeople() / ia -> getCityLevel() >= 0.2) needHouse = false;
-        return needHouse || tree -> calculateCitizensRate() < tree -> getCitizensThreshold();
+        // The city is full, and there are no more houses on the way
+        if (ia -> getLimitReached() && ia -> getBuildingManager() -> getUnfinishedAmount("House") == 0) return true;
+        return tree -> calculateCitizensRate() < tree -> getCitizensThreshold();
     }
     return false;
 }

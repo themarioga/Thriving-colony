@@ -1,5 +1,8 @@
 #include "ABuild.h"
 #include "../IA.h"
+#include "../Map.h"
+#include <algorithm>
+#include <cmath>
 
 ABuild::ABuild(): Action() {
 
@@ -14,24 +17,23 @@ Enumeration::BehaviourState ABuild::Update() {
 }
 
 Enumeration::BehaviourState ABuild::Update(std::string type) {
-    Vector2<f32> v(0,0);
-    BuildingData data = IA::Instance()->getBuildingManager()->getBuildingData(type);
-    Box2D dummy(Vector2<f32>(0,0), Vector2<f32>(data.cellsX * cSize, data.cellsY * cSize));
-    v = IA::Instance() -> determinatePositionBuilding(dummy);
-    // Increase build range
-    //Vector2<f32> pos = IA::Instance() -> hallPosition;
-    f32 xComp = v.x - IA::Instance() -> hallPosition.x;
-    f32 yComp = v.y - IA::Instance() -> hallPosition.y;
-    // Si la distancia es menor que el rango - 100 (por si acaso), intenta aumentarlo, si no, sigue
-    if (xComp*xComp - yComp*yComp > (IA::Instance()-> buildableRange)) {
-        if (!IA::Instance() -> increaseBuildableRange()) 
-            return Enumeration::BehaviourState::Failure;
+    IA *ia = IA::Instance();
+    const BuildingData &data = ia -> getBuildingManager() -> getBuildingData(type);
+    Vector2<f32> position;
+    if (!ia -> determinatePositionBuilding(Box2D(Vector2<f32>(0, 0), Vector2<f32>(data.cellsX * cSize, data.cellsY * cSize)), position)) {
+        return Enumeration::BehaviourState::Failure;
     }
-    // Si puede pagarlo sigue
-    IA::Instance() -> getBuildingManager() -> createBuilding(v, type, false);
-    // Solo llega aqui si ha podido contruir el edificio, confirma los cambios
-    if (type == "House") IA::Instance() -> getTree() -> setRequireCitizens(false);
-    if (type == "Quarry") IA::Instance() -> getTree() -> setRequireCrystal(false);
+
+    // The same limit that the player has. The terrain is only expanded if the building can also be paid
+    const f32 distance = ia -> getDistanceToHall(position);
+    const i32 expansions = std::max(0.0f, std::ceil((distance - ia -> buildableRange) / Map::Instance() -> getInfluenceRangeIncrement()));
+    if (expansions > ia -> getExpansionsLeft()) return Enumeration::BehaviourState::Failure;
+    if (!ia -> isSolvent(data.metalCost + expansions * Player::EXPANSION_COST, data.crystalCost, 0)) return Enumeration::BehaviourState::Failure;
+    for (i32 i = 0; i < expansions; i++) ia -> increaseBuildableRange();
+
+    ia -> getBuildingManager() -> createBuilding(position, type);
+    if (type == "House") ia -> getTree() -> setRequireCitizens(false);
+    if (type == "Quarry") ia -> getTree() -> setRequireCrystal(false);
 
     return Enumeration::BehaviourState::Success;
 }

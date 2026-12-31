@@ -246,7 +246,7 @@ Skybox, luces, terreno, `WorldGeometry` → economía y eventos → `Human` y su
 
 ### IA enemiga
 
-Tiene errores conocidos sin arreglar: juega siempre como `VeryHappy` y construye al instante. Se están arreglando en la rama `ia`. La lista completa, con líneas y diseño del arreglo, está en [specs/ia/spec.md](specs/ia/spec.md).
+Tiene errores conocidos sin arreglar: juega siempre como `VeryHappy` y construye demasiadas casas. Se están arreglando en la rama `ia`. La lista completa, con líneas y diseño del arreglo, está en [specs/ia/spec.md](specs/ia/spec.md).
 
 `Player::increaseBuildableRange` tiene una excepción para la IA que hay que quitar en ese trabajo.
 

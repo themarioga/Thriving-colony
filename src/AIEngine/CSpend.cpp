@@ -32,7 +32,7 @@ Enumeration::BehaviourState CSpend::Update() {
 bool CSpend::askForMissing() {
     IA *ia = IA::Instance();
     BuildingManager *buildings = ia -> getBuildingManager();
-    if (crystal > ia -> crystalAmount && buildings -> getAmount("Quarry") + buildings -> getUnfinishedAmount("Quarry") == 0) {
+    if (crystal > ia -> crystalAmount && ia -> getTree() -> isMissing("Quarry")) {
         ia -> getTree() -> setRequireCrystal(true);
         return true;
     }

@@ -168,7 +168,7 @@ BEHAVIOURS ?= VeryHappy Happy Neutral Unhappy VeryUnhappy
 RESOURCES ?= normal rich
 # Of the match, for each kind of resources
 SECONDS_normal ?= 600
-SECONDS_rich ?= 60
+SECONDS_rich ?= 95
 TESTENV = XDG_CONFIG_HOME=$(abspath $(TESTPATH))/config \
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1
 

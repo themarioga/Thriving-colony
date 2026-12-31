@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "Map.h"
+#include <algorithm>
 
 Player::Player(Enumeration::Team _team) {
     team = _team;
@@ -86,19 +87,18 @@ void Player::spendResources(i32 metalCost, i32 crystalCost) {
 	if (crystalAmount < 0) crystalAmount = 0;
 }
 
+i32 Player::getExpansionsLeft() {
+    return std::max(0, Map::Instance()->getInfluenceRangeIncrementLimit() - influenceRangeIncrements);
+}
+
 bool Player::canIncreaseBuildableRange() {
-    bool limit = influenceRangeIncrements >= Map::Instance()->getInfluenceRangeIncrementLimit();
-    // ToDo: the AI still pays at the limit, because ABuild would not build anything if this failed
-    // (docs/specs/ia)
-    if (limit && team == Enumeration::Team::Human) return false;
-    return isSolvent(EXPANSION_COST, 0, 0);
+    return getExpansionsLeft() > 0 && isSolvent(EXPANSION_COST, 0, 0);
 }
 
 bool Player::increaseBuildableRange() {
     if (!canIncreaseBuildableRange()) return false;
 
-    bool limit = influenceRangeIncrements >= Map::Instance()->getInfluenceRangeIncrementLimit();
-    if (!limit) buildableRange += Map::Instance()->getInfluenceRangeIncrement();
+    buildableRange += Map::Instance()->getInfluenceRangeIncrement();
     influenceRangeIncrements++;
     spendResources(EXPANSION_COST, 0);
     return true;

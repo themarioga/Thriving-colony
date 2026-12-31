@@ -42,11 +42,13 @@ class IA : public Player {
         void CleanUp();
 
         /**
-         * @brief Deteerminate the position where will be built the next building.
+         * @brief Find the free place for a building that is nearest to the command center.
          * 
-         * @return Vector2 that will be the position where the next uilding wiil be built.
+         * @param buildingHitbox size of the building.
+         * @param position where its center has to be.
+         * @return False if there is not any place in the map.
          */
-        Vector2<f32> determinatePositionBuilding(const Box2D& buildingHitbox) const;
+        bool determinatePositionBuilding(const Box2D& buildingHitbox, Vector2<f32>& position) const;
 
         /**
          * @brief Initialize all choices that can do the AI player.
