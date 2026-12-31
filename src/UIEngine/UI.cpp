@@ -85,8 +85,8 @@ void UI::Init(i32 width, i32 height) {
         exit(1);
     }
 
-    for (const char *font : {"media/ui/fonts/Roboto-Regular.ttf", "media/ui/fonts/Roboto-Bold.ttf"}) {
-        Rml::LoadFontFace(font);
+    for (const char *font : {"Roboto-Regular", "Roboto-Bold", "ChakraPetch-Medium", "ChakraPetch-SemiBold", "ChakraPetch-Bold"}) {
+        Rml::LoadFontFace("media/ui/fonts/" + std::string(font) + ".ttf");
     }
 
 #ifdef UIDEBUG

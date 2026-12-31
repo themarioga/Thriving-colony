@@ -1,6 +1,6 @@
 # Rediseño de la interfaz: especificación
 
-Estado: **listo para implementar**, 31-12-2026. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
+Estado: **en marcha**, 31-12-2026. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
 
 ## 1. Por qué
 
@@ -106,7 +106,7 @@ Título, descripción y costes con icono, en un panel de 292 de ancho. Se conser
 
 ### 6.1 Comprobado en el código
 
-- RmlUi 6.3 tiene `ninepatch`, imágenes repetidas, `image-color`, `filter: grayscale()` y pesos de letra numéricos.
+- RmlUi 6.3 tiene `ninepatch`, imágenes repetidas, `image-color`, `filter: grayscale()` y pesos de letra numéricos. En un `@spritesheet`, las medidas llevan `px`.
 - Su cargador solo admite **TGA de 24 o 32 bits sin comprimir**, y no genera versiones reducidas de las imágenes.
 - No tiene `clip-path`, y el proyecto no compila su módulo de SVG.
 - Los tres mapas permiten todos los edificios.
@@ -121,11 +121,13 @@ media/ui/images/
   metal.tga  crystal.tga  ...            iconos de interfaz, en blanco
   crystals.tga                           adorno de la pausa
   Drorania/  Kaonov/
-    House.tga ... Workshop.tga  MainBuilding.tga  StandardM.tga ...  emblem.tga
+    House.tga  House-off.tga ...  MainBuilding.tga  StandardM.tga ...  emblem.tga
 ```
 
 - Los nombres son los tipos del juego: la ruta sale de la raza y el tipo, sin tablas en el C++.
-- Edificios y unidades se dibujan desde los modelos con una herramienta en `extras/iconGenerator`, a 128×128. Son 19 por raza, unos 2,4 MB en total.
+- Edificios y unidades se dibujan desde los modelos con una herramienta en `extras/iconGenerator`, a 128×128. Son 19 por raza, cada uno también en gris (`-off`) para lo que no se puede pagar. Con los marcos, 5,9 MB en total.
+- El gris no se hace con un filtro: 14 a la vez cuestan 0,52 ms por fotograma, más que el límite del criterio 10. Con imágenes no se nota.
+- Los dibujos oscuros se aclaran, porque los edificios de Kaonov son casi negros, como las casillas.
 - Los dos jinetes comparten dibujo y se distinguen con una marca de espada o de arco.
 - Los iconos de interfaz son blancos y se tiñen con `image-color`.
 - Los marcos usan `ninepatch`, que **estira** los lados. El grano de la piedra va aparte, repetido y solo en `content-box`, para que no se deforme ni asome por las esquinas.
@@ -182,7 +184,7 @@ Textos nuevos: «Build» / «Construir», «Hide menu» / «Ocultar menú», «C
 | Riesgo | Cómo se controla |
 |---|---|
 | Los marcos se ven estirados o borrosos | Se prueban primero, en la fase 1, a las dos resoluciones. Si falla, una imagen propia para cada panel grande |
-| El gris por filtro cuesta demasiado | Se mide en la fase 1. Si falla, una segunda imagen en gris por icono |
+| El gris por filtro cuesta demasiado | Medido en la fase 1: costaba demasiado, y se usa una segunda imagen en gris por icono |
 | Los iconos pierden detalle al reducirlos | Se comparan en la fase 1. Si falla, una segunda imagen más pequeña |
 | La interfaz dice que se puede pagar y el juego no | Una sola regla: `checkCanPay` |
 | Las barras tapan clics del mapa | Prueba automática del clic dentro y fuera de cada panel, con la barra abierta y oculta |

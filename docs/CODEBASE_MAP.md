@@ -283,7 +283,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 **RmlUi**: [specs/implemented/rmlui/](specs/implemented/rmlui/). Implementado: la interfaz usa solo RmlUi. Se puede rediseñar solo con RML y RCSS.
 
-**Rediseño de la interfaz**: [specs/interfaz/](specs/interfaz/), listo para implementar, con capturas de la maqueta aprobada y las decisiones tomadas.
+**Rediseño de la interfaz**: [specs/interfaz/](specs/interfaz/), en marcha en la rama `interfaz`, con capturas de la maqueta aprobada y las decisiones tomadas.
 
 ## Guía de cambios
 

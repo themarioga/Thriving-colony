@@ -1,6 +1,6 @@
 # Rediseño de la interfaz: plan
 
-Estado: listo para empezar. Qué se hace y por qué está en [spec.md](spec.md).
+Estado: en marcha. Terminadas las fases 0 y 1. Qué se hace y por qué está en [spec.md](spec.md).
 
 ## Reglas
 
@@ -12,22 +12,33 @@ Estado: listo para empezar. Qué se hace y por qué está en [spec.md](spec.md).
 ## Fase 0. Decisiones y punto de partida
 
 - [x] Preguntar al usuario las dos decisiones de la sección 9 y apuntar su respuesta allí (31-12-2026).
-- [ ] Crear la rama `interfaz`.
-- [ ] Guardar capturas de todas las pantallas actuales y medir lo que cuesta dibujar la interfaz a Full HD.
+- [x] Crear la rama `interfaz`.
+- [x] Guardar capturas de todas las pantallas actuales y medir lo que cuesta dibujar la interfaz a Full HD.
+
+**Resultado (31-12-2026):** capturas en los dos idiomas y las dos resoluciones, en `test/capturas-antes-interfaz/`. A Full HD, en el equipo de desarrollo, un fotograma tarda 0,52 ms, así que el límite del criterio 10 es 1,02 ms.
 
 ## Fase 1. Imágenes y prueba en RmlUi
 
 Va primero porque decide si los marcos y los iconos funcionan. Todavía no cambia ninguna pantalla.
 
-- [ ] Pasar el generador de iconos a `extras/iconGenerator`, con rutas por parámetro y salida en TGA. El borrador está en `test/herramientas/interfaz/`.
-- [ ] Generar los 19 dibujos de cada raza, con la marca de espada o arco en los jinetes.
-- [ ] Generar los marcos sin grano, el grano aparte, los iconos blancos de interfaz y los cristales.
-- [ ] Añadir Chakra Petch 500, 600 y 700 a `media/ui/fonts/`, con su licencia, y cargarla.
-- [ ] Documento de prueba con un panel de 1252×146, uno de 366×496, los dos botones y 14 casillas en gris.
+- [x] Pasar el generador de iconos a `extras/iconGenerator`, con rutas por parámetro y salida en TGA. El borrador está en `test/herramientas/interfaz/`.
+- [x] Generar los 19 dibujos de cada raza, con la marca de espada o arco en los jinetes.
+- [x] Generar los marcos sin grano, el grano aparte, los iconos blancos de interfaz y los cristales.
+- [x] Añadir Chakra Petch 500, 600 y 700 a `media/ui/fonts/`, con su licencia, y cargarla.
+- [x] Documento de prueba con un panel de 1252×146, uno de 366×496, los dos botones y 14 casillas en gris.
 
 **Comprobar:** marcos nítidos y sin estirar en las dos resoluciones, iconos limpios, tildes y ñ, y el coste del criterio 10.
 
 **Si falla:** se usa la alternativa de la sección 8 y se apunta en la especificación antes de seguir.
+
+**Resultado (31-12-2026): se sigue adelante.**
+
+- Los marcos se ven nítidos y sin estirar a 1280x720 y 1920x1080, y las tildes y la ñ salen bien. RmlUi no da ningún aviso.
+- El documento de prueba, encima del HUD actual, añade 0,03 ms por fotograma.
+- El gris por filtro costaba 0,52 ms con 14 casillas. Se ha pasado a la alternativa prevista: una segunda imagen por icono.
+- Los iconos de Kaonov se aclaran al generarlos. Las monturas se giran para que se les vea la cara y la marca no las tape.
+- El generador se ejecuta con `make -C extras/iconGenerator run`, con el juego ya compilado.
+- Las pruebas anteriores de la interfaz siguen pasando, sin AddressSanitizer: en el juego solo se han cargado tres fuentes más.
 
 ## Fase 2. Estilo común, menú y pausa
 
