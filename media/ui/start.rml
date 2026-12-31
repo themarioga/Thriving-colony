@@ -3,6 +3,19 @@
     <title>Main menu</title>
     <link type="text/rcss" href="common.rcss"/>
     <style>
+        @spritesheet button-play {
+            src: images/button-play.tga;
+            resolution: 2x;
+            button-play: 0px 0px 64px 64px;
+            button-play-inner: 24px 24px 16px 16px;
+        }
+        @spritesheet button-play-on {
+            src: images/button-play-on.tga;
+            resolution: 2x;
+            button-play-on: 0px 0px 64px 64px;
+            button-play-on-inner: 24px 24px 16px 16px;
+        }
+
         /* The background video has a frame, whose hole is not in the center of the screen */
         #frame {
             position: absolute;
@@ -24,12 +37,24 @@
             width: 100%;
         }
         #main button {
-            height: 62dp;
-            margin-top: 22dp;
-            line-height: 62dp;
-            font-size: 24dp;
+            height: 58dp;
+            margin-top: 18dp;
+            line-height: 58dp;
+            font-size: 22dp;
         }
-        #main button:first-child { margin-top: 0; }
+        /* The main one is bigger, and gold: the others turn blue under the mouse */
+        #main #open-play {
+            height: 82dp;
+            margin-top: 0;
+            line-height: 82dp;
+            font-size: 32dp;
+            color: #fff6de;
+            decorator: ninepatch(button-play, button-play-inner);
+        }
+        #main #open-play:hover {
+            font-effect: glow(0dp 4dp 0dp 0dp #ffc94da0);
+            decorator: ninepatch(button-play-on, button-play-on-inner);
+        }
 
         p {
             margin-top: 8dp;
@@ -70,7 +95,7 @@
 <body>
     <div id="frame">
         <div id="main">
-            <button id="open-play" class="on">Play</button>
+            <button id="open-play">Play</button>
             <button id="open-options">Options</button>
             <button id="quit">Quit</button>
         </div>

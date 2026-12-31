@@ -150,6 +150,8 @@ void createCommonImages(const std::string &folder) {
     createFrame(folder + "/panel.tga", {128, 44, 12, {24, 26, 26}, {24, 26, 26}, {140, 143, 143}, {}, 0});
     createFrame(folder + "/button.tga", {64, 24, 6, {58, 63, 64}, {30, 34, 35}, {128, 132, 132}, {}, 0});
     createFrame(folder + "/button-on.tga", {64, 24, 6, {24, 116, 124}, {16, 84, 90}, {150, 205, 208}, {70, 235, 240}, 0.75f});
+    createFrame(folder + "/button-play.tga", {64, 24, 6, {158, 112, 26}, {112, 74, 14}, {226, 204, 150}, {255, 205, 90}, 0.6f});
+    createFrame(folder + "/button-play-on.tga", {64, 24, 6, {196, 142, 38}, {146, 100, 22}, {250, 232, 184}, {255, 220, 120}, 0.9f});
     createFrame(folder + "/slot.tga", {64, 22, 5, {40, 46, 47}, {16, 18, 18}, {112, 116, 116}, {}, 0});
     createFrame(folder + "/slot-on.tga", {64, 22, 5, {20, 74, 80}, {14, 60, 66}, {130, 215, 220}, {60, 225, 232}, 0.75f});
     createGrain(folder + "/grain.tga");

@@ -271,6 +271,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 - RmlUi solo carga TGA sin comprimir, y no lo reduce bien a menos de la mitad de su tamaño.
 - Los filtros de RmlUi (`filter`) son caros: 14 iconos en gris doblaban el tiempo del fotograma. Por eso cada icono tiene su versión `-off`.
 - Los marcos son `ninepatch`: sus lados se estiran, así que no pueden llevar dibujo a lo largo.
+- **Los billboards necesitan un tamaño positivo**: el motor descarta las caras de espaldas, y con un ancho o un alto negativo no se ven. No da ningún error.
 - Con el panel de la ciudad abierto, el mapa sigue recibiendo la entrada (`GameState::Input`).
 - Los clics de RmlUi (`UIScreen::onClick` y `bindAction`) se ejecutan al empezar el siguiente `Game::Input`, así que pueden borrar su propia pantalla.
 - El id del contexto de RmlUi (`ui-context`) es también el del padre de todos los documentos: un estilo con ese id se aplicaría a todo.

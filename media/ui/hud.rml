@@ -118,6 +118,15 @@
             margin: 6dp auto 8dp auto;
             image-color: #5feaf0;
         }
+        /* Two costs have to fit in the box */
+        .buy .costs { font-size: 10.5dp; }
+        .buy .costs span { margin: 0 1.5dp; }
+        .buy .costs img {
+            width: 10dp;
+            height: 10dp;
+            margin-right: 1.5dp;
+            vertical-align: -1dp;
+        }
         .buy .name {
             display: block;
             margin-top: 2dp;

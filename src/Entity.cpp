@@ -62,7 +62,8 @@ Entity::Entity(SceneNode* _layer,
 		getPosition().y
 	);
 
-	Vector2<f32> size(hitBox.Right() - hitBox.Left() * 0.8f, hitBox.Top() - hitBox.Bottom() * 0.1f);
+	// Both have to be positive: a flipped billboard faces away from the camera, and it is not drawn
+	Vector2<f32> size(hitBox.Right() - hitBox.Left(), (hitBox.Bottom() - hitBox.Top()) * 0.1f);
     bar = new Billboard(_layer, pos, size, Color(0,0,0,1), Color(0,1,0,1));
 	bar->setFrontWidth(1);
 }
