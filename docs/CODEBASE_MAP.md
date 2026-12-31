@@ -246,9 +246,7 @@ Skybox, luces, terreno, `WorldGeometry` → economía y eventos → `Human` y su
 
 ### IA enemiga
 
-Tiene errores conocidos sin arreglar: construye demasiadas casas, y `VeryHappy` ataca con solo dos soldados. Se están arreglando en la rama `ia`. La lista completa, con líneas y diseño del arreglo, está en [specs/ia/spec.md](specs/ia/spec.md).
-
-`Player::increaseBuildableRange` tiene una excepción para la IA que hay que quitar en ese trabajo.
+Rehecha en la rama `ia`, pendiente de que la pruebe el usuario. El diseño y las medidas están en [specs/ia/](specs/ia/).
 
 ### Pendiente fuera de la IA
 
@@ -283,7 +281,7 @@ Tiene errores conocidos sin arreglar: construye demasiadas casas, y `VeryHappy` 
 
 ## Trabajo previsto
 
-**IA enemiga**: [specs/ia/](specs/ia/), en marcha en la rama `ia`. Las decisiones están tomadas. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo ([tests/ia.cpp](../tests/ia.cpp)).
+**IA enemiga**: [specs/ia/](specs/ia/), en marcha en la rama `ia`. Las decisiones están tomadas. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo. También juega tres partidas seguidas y comprueba decisiones sueltas ([tests/ia.cpp](../tests/ia.cpp)).
 
 **Torres**: [specs/implemented/torres/](specs/implemented/torres/). Implementado: atacan a las tropas enemigas. La IA todavía no las construye.
 

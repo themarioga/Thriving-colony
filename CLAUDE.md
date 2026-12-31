@@ -10,7 +10,7 @@ RTS en C++17 para Linux: el jugador construye una ciudad, recluta escuadrones y 
 
 ## Specs pendientes
 
-- **IA enemiga** ([docs/specs/ia/spec.md](docs/specs/ia/spec.md)): en marcha en la rama `ia`, con las decisiones ya tomadas (sección 7). Sigue las fases de [su plan](docs/specs/ia/plan.md).
+- **IA enemiga** ([docs/specs/ia/spec.md](docs/specs/ia/spec.md)): hecha en la rama `ia`; falta que la pruebe el usuario y unirla a `master`. Lo hecho y las medidas están en [su plan](docs/specs/ia/plan.md).
 
 ## Más información
 

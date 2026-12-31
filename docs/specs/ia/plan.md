@@ -92,10 +92,19 @@ Para la fase 6: cuando no tiene nada mejor que hacer, construye casas sin parar 
 
 ## Fase 6. Ajuste y cierre
 
-- [ ] Jugar partidas completas con las dos razas y ajustar los umbrales.
-- [ ] Medir los fps con 20 tropas o más por bando.
-- [ ] Criterios 4 y 8.
-- [ ] Actualizar `docs/CODEBASE_MAP.md`.
+- [x] Jugar partidas completas con las dos razas y ajustar los umbrales.
+- [x] Medir los fps con 20 tropas o más por bando.
+- [x] Criterios 4 y 8.
+- [x] Actualizar `docs/CODEBASE_MAP.md`.
+- [ ] Que lo pruebe el usuario, y unirla a `master` con su permiso.
+
+**Comprobado** con `make test` (31-12-2026):
+
+- **Casas de relleno:** solo si caben menos de 20 ciudadanos más. En 10 minutos construye entre 21 y 25 casas, en lugar de 40 o 60.
+- **VeryHappy:** ataca con la misma fuerza que las demás (100, antes 10), y pide 150 de nivel para el establo y el taller (antes 200 y 300).
+- **Criterio 4:** nunca pasa más de 24 s sin decidir nada.
+- **Criterio 8:** `ia series` juega tres partidas seguidas pasando por el menú, sin errores de memoria. No mira si queda memoria sin liberar.
+- **Fps:** a 1920x1080 con una RTX 4060 Ti, con la ventana oculta, un fotograma cuesta 1,1 ms con 20 tropas por bando y 2,2 con 40.
 
 ## Medidas
 
@@ -125,3 +134,5 @@ Después de la fase 2, a los 10 minutos: Happy tiene 12 tropas, Neutral 17, Unha
 Después de la fase 3, las tropas llegan a su destino y atacan en grupo: a un jugador que no hace nada, Neutral, Unhappy y VeryUnhappy le ganan entre los 8 y los 10 minutos, y VeryHappy a los 4. Happy todavía no le gana a los 10.
 
 Después de la fase 4, con obras reales y recursos normales, la primera tropa llega antes de los 48 s en Neutral, Unhappy y VeryUnhappy, a los 90 en Happy y a los 120 en VeryHappy. A un jugador que no hace nada le ganan VeryHappy a los 4 minutos, VeryUnhappy a los 8, Neutral a los 9 y Unhappy a los 10; Happy todavía no a los 10. Con recursos ilimitados tienen entre 20 y 27 tropas a los 90 s. Estas medidas no se comparan con la tabla, que es con obras instantáneas.
+
+Después de la fase 6, con recursos normales y un jugador que no hace nada: el primer ataque llega entre los 7 y los 10 minutos, con 12 o 14 tropas. VeryUnhappy gana a los 8, y Unhappy y Neutral a los 9; Happy y VeryHappy no ganan en 10. En Tutorial 2, con Drorania, VeryHappy todavía no ha atacado a los 10. Con recursos ilimitados tienen 25 o 26 tropas a los 90 s.

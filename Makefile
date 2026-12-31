@@ -187,12 +187,16 @@ test: checkrmlui $(TESTPATH)/ia
 	@mkdir -p $(TESTPATH)/config/thriving-colony
 	@echo en > $(TESTPATH)/config/thriving-colony/language
 	@echo "1280x720 window" > $(TESTPATH)/config/thriving-colony/resolution
-	@( $(TESTENV) timeout 600 $(TESTPATH)/ia checks > $(TESTPATH)/checks.log 2>&1; echo "salida $$?" >> $(TESTPATH)/checks.log ) & \
+	@for c in checks series; do \
+		( $(TESTENV) timeout 600 $(TESTPATH)/ia $$c > $(TESTPATH)/$$c.log 2>&1; echo "salida $$?" >> $(TESTPATH)/$$c.log ) & \
+	done; \
 	for b in $(BEHAVIOURS); do for r in $(RESOURCES); do \
 		( $(TESTENV) timeout 600 $(TESTPATH)/ia $$b $$r $$([ $$r = rich ] && echo $(SECONDS_rich) || echo $(SECONDS_normal)) > $(TESTPATH)/$$b-$$r.log 2>&1; echo "salida $$?" >> $(TESTPATH)/$$b-$$r.log ) & \
 	done; done; wait; bad=0; \
-	echo "== comprobaciones ($(TESTPATH)/checks.log)"; grep "^  \(bien\|MAL\)" $(TESTPATH)/checks.log; \
-	grep -q "^salida 0" $(TESTPATH)/checks.log && ! grep -q "runtime error\|AddressSanitizer" $(TESTPATH)/checks.log || { echo "FALLO"; tail -3 $(TESTPATH)/checks.log; bad=1; }; \
+	for c in checks series; do log=$(TESTPATH)/$$c.log; \
+		echo "== $$c ($$log)"; grep "^partida\|^  \(bien\|MAL\)" $$log; \
+		grep -q "^salida 0" $$log && ! grep -q "runtime error\|AddressSanitizer" $$log || { echo "FALLO"; tail -3 $$log; bad=1; }; \
+	done; \
 	for b in $(BEHAVIOURS); do for r in $(RESOURCES); do log=$(TESTPATH)/$$b-$$r.log; \
 		echo "== $$b, $$r ($$log)"; grep "^t=60 " $$log; grep "^t=" $$log | tail -1 | grep -v "^t=60 "; grep "^  \(bien\|MAL\)" $$log; \
 		grep -q "^salida 0" $$log && ! grep -q "runtime error\|AddressSanitizer" $$log || { echo "FALLO"; grep -m 5 "error\|salida" $$log; bad=1; }; \

@@ -204,7 +204,7 @@ void BehaviourTree::init(i32 behaviour) {
         case Enumeration::IABehaviour::VeryHappy:
             // Happiness thresholds
             happinessThreshold = 50;
-            attackThreshold = 10;
+            attackThreshold = 100;
             // Service milestones
             marketMilestone = 150;
             hospitalMilestone = 450;
@@ -216,8 +216,8 @@ void BehaviourTree::init(i32 behaviour) {
             // Military buildings milestones
             wallMilestone = 150;
             towerMilestone = 200;
-            barnMilestone = 200;
-            workshopMilestone = 300;
+            barnMilestone = 150;
+            workshopMilestone = 150;
             // Resource generation thresholds
             metalThreshold = 0.2;
             crystalThreshold = 0.2;

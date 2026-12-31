@@ -2,11 +2,13 @@
  *
  * Usage: ia [personality] [normal|rich] [seconds] [map] [breed of the AI]
  *        ia checks: checks single decisions, instead of playing a match
+ *        ia series: plays three matches in a row, going through the menu
  *
  * The time is simulated, so a minute of the match takes a few seconds. The window is never shown.
  * It is compiled with -fno-access-control, to see and to change the inside of the game.
  */
 #include <dlfcn.h>
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -270,7 +272,10 @@ static void checkDecisions() {
     check(units->getInQueueTroops()->size() == 1, "entrena una tropa cuando puede");
     const i32 houses = amount("House");
     root->Update();
-    check(units->getInQueueTroops()->size() == 1 && amount("House") == houses + 1, "con la cola llena, hace otra cosa");
+    check(units->getInQueueTroops()->size() == 1 && amount("House") == houses, "con la cola llena y sitio de sobra, no construye casas porque sí");
+    ia->maxPeople = 100;
+    root->Update();
+    check(units->getInQueueTroops()->size() == 1 && amount("House") == houses + 1, "si queda poco sitio, construye una");
     wait(5);
     check(units->getInHallTroops()->size() == 1, "la tropa está lista");
 
@@ -405,6 +410,31 @@ static void checkDecisions() {
     checkDefense();
 }
 
+// Each match starts and ends as in the game, so the sanitizers see what one leaves to the next one
+static void playSeries() {
+    Game *game = Game::Instance();
+    const std::vector<std::string> maps = {"test_map", "level2_map", "test_map"};
+    for (const std::string &map : maps) {
+        Map::Instance()->setMap("media/maps/" + map + "/map.json");
+        Map::Instance()->setBreeds(map == "test_map" ? "Drorania" : "Kaonov", map == "test_map" ? "Kaonov" : "Drorania");
+        game->changeState(Enumeration::State::GameState);
+        frame();
+        IA *ia = IA::Instance();
+        std::cout << "partida en " << map << " con " << ia->getBehaviourName() << std::endl;
+        for (i32 i = 0; i < 180 * FPS && !game->changePending; i++) {
+            ia->metalAmount = ia->crystalAmount = 20000;
+            frame();
+            if (i % (10 * FPS) == 0) game->Render();
+        }
+        check(ia->getUnitManager()->getTotalTroopAmount() > 0, "la IA ha jugado");
+        // Without waiting for the end, if nobody has won.
+        if (game->changePending) frame();
+        game->changeState(Enumeration::State::MenuState);
+        frame();
+        game->Render();
+    }
+}
+
 int main(int argc, char **argv) {
     const bool checks = argc > 1 && std::string(argv[1]) == "checks";
     const std::string behaviour = checks ? "Neutral" : argc > 1 ? argv[1] : "VeryHappy";
@@ -416,6 +446,12 @@ int main(int argc, char **argv) {
     Game *game = Game::Instance();
     game->Init();
     glfwSwapInterval(0);
+    if (argc > 1 && std::string(argv[1]) == "series") {
+        playSeries();
+        std::cout << (failures ? "FALLAN " + std::to_string(failures) : "TODO BIEN") << std::endl;
+        game->CleanUp();
+        return failures ? 1 : 0;
+    }
     Map::Instance()->setMap("media/maps/" + map + "/map.json");
     Map::Instance()->setBreeds(breed == "Kaonov" ? "Drorania" : "Kaonov", breed);
     game->changeState(Enumeration::State::GameState);
@@ -443,6 +479,12 @@ int main(int argc, char **argv) {
     const i32 frames = seconds * FPS;
     i32 firstTroop = -1, played = 0;
     bool tooManyWorkshops = false, early = false, unpaid = false, outside = false;
+    // Saving for something counts as a decision
+    i32 idle = 0, longestIdle = 0;
+    ia->updateTimer->setCallback([&, ia] {
+        idle = ia->rootNode->Update() == Enumeration::BehaviourState::Success ? 0 : idle + 1;
+        longestIdle = std::max(longestIdle, idle);
+    });
     std::map<i32, i32> started;
     for (const auto &building : *ia->getBuildingManager()->getBuildings()) started[building.first] = -1;
     for (i32 i = 0; i <= frames && !game->changePending; i++) {
@@ -486,6 +528,8 @@ int main(int argc, char **argv) {
     }
     check(!tooManyWorkshops, "no ha tenido más de un taller");
     check(!early && !unpaid && !outside, "respeta los tiempos de obra, los costes y el límite del terreno");
+    std::cout << "sin decidir nada, como mucho " << longestIdle << " s" << std::endl;
+    if (!rich) check(longestIdle < 60, "no pasa 60 s sin decidir nada");
     if (rich && seconds >= 95) check(units->getTotalTroopAmount() >= 10, "tiene al menos 10 tropas");
     if (!rich && seconds >= 180) check(firstTroop >= 0 && firstTroop <= 180, "ha tenido una tropa antes de 3 minutos");
     // If it wins before, it can have no workshop yet

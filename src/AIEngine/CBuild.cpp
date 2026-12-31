@@ -1,6 +1,9 @@
 #include "CBuild.h"
 #include "../IA.h"
 
+// Citizens that still fit in the city when it has nothing better to do than building houses
+static const i32 SPARE_ROOM = 20;
+
 CBuild::CBuild(Action* relatedAction, std::string buildingType, i32 metalCost, i32 crystalCost, std::string name)
     : CSpend(relatedAction, buildingType, metalCost, crystalCost, name) {
 
@@ -30,7 +33,11 @@ bool CBuild::isNeeded() {
     if (name == "Quarry") return tree -> getRequireCrystal() || (tree -> getShortOnCrystal() && ia -> getCityLevel() >= tree -> getQuarryMilestone());
     if (name == "Siderurgy") return tree -> getShortOnMetal();
 
-    if (name == "LastChoiceHouse") return true;
+    if (name == "LastChoiceHouse") {
+        // To have room before it is missing, but not more. The houses that are being built also count
+        const i32 room = ia -> getMaxPeople() - ia -> getCitizens() - ia -> getUnitManager() -> getUnitFighters();
+        return room < SPARE_ROOM;
+    }
     if (name == "House") {
         if (tree -> getRequireCitizens()) return true;
         // The city is full, and there are no more houses on the way
