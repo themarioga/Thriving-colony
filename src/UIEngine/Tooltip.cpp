@@ -9,7 +9,6 @@
 // Seconds
 #define DELAY 0.5
 #define FADE 0.4
-#define OPACITY 0.8f
 // Between the element and the box, in dp. It is the height of the arrow
 #define GAP 6
 
@@ -40,12 +39,20 @@ void Tooltip::update() {
         shownFor = element;
         shownText = text;
         document -> GetElementById("text") -> SetInnerRML(Rml::StringUtilities::EncodeRml(text));
+        const std::string title = tr(element -> GetAttribute<Rml::String>("tooltip-title", ""));
+        document -> GetElementById("title") -> SetInnerRML(Rml::StringUtilities::EncodeRml(title));
+        document -> GetElementById("tooltip") -> SetClass("titled", !title.empty());
+        for (const std::string resource : {"metal", "crystal"}) {
+            const i32 cost = element -> GetAttribute<i32>("tooltip-" + resource, 0);
+            document -> GetElementById(resource) -> SetInnerRML(std::to_string(cost));
+            document -> GetElementById(resource + "-cost") -> SetClass("hidden", cost <= 0);
+        }
         document -> Show(Rml::ModalFlag::None, Rml::FocusFlag::None);
         document -> PullToFront();
         place(element);
     }
     document -> GetElementById("tooltip") -> SetProperty(Rml::PropertyId::Opacity,
-        Rml::Property(OPACITY * (f32)std::min(time / FADE, 1.0), Rml::Unit::NUMBER));
+        Rml::Property((f32)std::min(time / FADE, 1.0), Rml::Unit::NUMBER));
 }
 
 void Tooltip::place(Rml::Element *element) {
@@ -59,9 +66,13 @@ void Tooltip::place(Rml::Element *element) {
     const f32 center = position.x + element -> GetOffsetWidth() / 2;
 
     const f32 x = std::max(std::min(center - box -> GetOffsetWidth() / 2, window.x - box -> GetOffsetWidth()), 0.0f);
-    f32 y = position.y + element -> GetOffsetHeight() + gap;
+    Rml::Element *area = element;
+    while (area != nullptr && !area -> HasAttribute("tooltip-area")) area = area -> GetParentNode();
+    if (area == nullptr) area = element;
+    const f32 top = area -> GetAbsoluteOffset(Rml::BoxArea::Border).y;
+    f32 y = top + area -> GetOffsetHeight() + gap;
     const bool above = y + box -> GetOffsetHeight() > window.y;
-    if (above) y = std::max(position.y - gap - box -> GetOffsetHeight(), 0.0f);
+    if (above) y = std::max(top - gap - box -> GetOffsetHeight(), 0.0f);
 
     box -> SetClass("above", above);
     box -> SetProperty(Rml::PropertyId::Left, Rml::Property(std::round(x), Rml::Unit::PX));

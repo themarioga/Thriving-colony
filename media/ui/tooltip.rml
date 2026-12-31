@@ -8,33 +8,67 @@
             display: inline-block;
             position: relative;
             box-sizing: border-box;
-            max-width: 156dp;
-            padding: 3dp;
-            border-radius: 3dp;
-            background: #000000;
-            color: #ffffff;
-            font-size: 11.4dp;
-            line-height: 16.5dp;
+            max-width: 200dp;
+            padding: 5dp 8dp;
+            border: 1dp #5c6666;
+            background: #141818;
+            font-size: 12dp;
+            line-height: 16dp;
             text-align: center;
         }
         #text { white-space: pre-line; }
+        #title, #costs { display: none; }
         #arrow {
             position: absolute;
-            top: -6dp;
+            top: -7dp;
             width: 0;
             height: 0;
             border-width: 0 6dp 6dp 6dp;
-            border-color: transparent transparent #000000 transparent;
+            border-color: transparent transparent #5c6666 transparent;
         }
         .above #arrow {
             top: auto;
-            bottom: -6dp;
+            bottom: -7dp;
             border-width: 6dp 6dp 0 6dp;
-            border-color: #000000 transparent transparent transparent;
+            border-color: #5c6666 transparent transparent transparent;
         }
+
+        /* Panel with a title and the costs */
+        #tooltip.titled {
+            width: 292dp;
+            max-width: 292dp;
+            padding: 14dp 20dp;
+            border-width: 0;
+            background: transparent;
+            decorator: image(images/grain.tga repeat) content-box, ninepatch(panel, panel-inner);
+            font-size: 14dp;
+            line-height: 19dp;
+            text-align: left;
+        }
+        .titled #title, .titled #costs { display: block; }
+        .titled #title { margin-bottom: 6dp; }
+        .titled #arrow { display: none; }
+        #costs p { margin-top: 6dp; }
+        #costs p.hidden { display: none; }
+        #costs img {
+            width: 16dp;
+            height: 16dp;
+            margin: 0 6dp;
+            vertical-align: -3dp;
+        }
+        #costs img.crystal { image-color: #5feaf0; }
+        #costs strong { font-weight: bold; }
     </style>
 </head>
 <body>
-    <div id="tooltip"><div id="text"></div><div id="arrow"></div></div>
+    <div id="tooltip">
+        <h2 id="title"></h2>
+        <div id="text"></div>
+        <div id="costs">
+            <p id="metal-cost"><span>Metal cost</span>:<img src="images/metal.tga"/><strong id="metal"></strong></p>
+            <p id="crystal-cost"><span>Crystal cost</span>:<img class="crystal" src="images/crystal.tga"/><strong id="crystal"></strong></p>
+        </div>
+        <div id="arrow"></div>
+    </div>
 </body>
 </rml>

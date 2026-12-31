@@ -86,13 +86,18 @@ void Player::spendResources(i32 metalCost, i32 crystalCost) {
 	if (crystalAmount < 0) crystalAmount = 0;
 }
 
-bool Player::increaseBuildableRange() {
+bool Player::canIncreaseBuildableRange() {
     bool limit = influenceRangeIncrements >= Map::Instance()->getInfluenceRangeIncrementLimit();
     // ToDo: the AI still pays at the limit, because ABuild would not build anything if this failed
     // (docs/specs/ia)
     if (limit && team == Enumeration::Team::Human) return false;
-    if (!isSolvent(EXPANSION_COST, 0, 0)) return false;
+    return isSolvent(EXPANSION_COST, 0, 0);
+}
 
+bool Player::increaseBuildableRange() {
+    if (!canIncreaseBuildableRange()) return false;
+
+    bool limit = influenceRangeIncrements >= Map::Instance()->getInfluenceRangeIncrementLimit();
     if (!limit) buildableRange += Map::Instance()->getInfluenceRangeIncrement();
     influenceRangeIncrements++;
     spendResources(EXPANSION_COST, 0);

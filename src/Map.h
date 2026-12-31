@@ -65,6 +65,11 @@ class Map {
 		 */
 		void setBreeds(std::string, std::string);
 
+		/**
+		 * @brief Get the race of the human player.
+		 */
+		const std::string &getHumanBreed() const;
+
         /**
         * @brief Get the terrain.
         * 

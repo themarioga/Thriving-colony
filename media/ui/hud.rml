@@ -11,73 +11,195 @@
             text-align: center;
             color: #5feaf0;
         }
-        button {
+        #city button {
             height: 26dp;
             line-height: 26dp;
             font-size: 13dp;
         }
-        #resources {
-            left: 0;
-            top: 0;
-            width: 120dp;
-            height: 165dp;
-            text-align: center;
-            color: #ffffff;
-        }
-        /* It starts a bit over the end of the title */
-        #resources .values {
+        /* Bar over the top edge of the window. It grows if the numbers do not fit */
+        #top {
             position: absolute;
             left: 0;
-            top: 27dp;
+            top: 0;
             width: 100%;
+            display: flex;
+            justify-content: center;
         }
-        #resources p {
-            height: 22dp;
-            line-height: 22dp;
-        }
-        #resources .people { color: #ffffaa; }
-
-        /* It starts 40dp before the center of the screen, and its width is the one of the text */
-        #toast {
-            left: 50%;
-            top: 50dp;
-            height: 18dp;
-            margin-left: -40dp;
-            line-height: 18dp;
+        #resources {
+            position: relative;
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 760dp;
+            height: 58dp;
+            margin-top: -22dp;
+            padding: 22dp 24dp 0 24dp;
             white-space: nowrap;
-            pointer-events: none;
         }
-
-        /* Its place is relative to the center of the screen */
-        #buildings {
-            left: 125dp;
-            top: 50%;
-            margin-top: 85dp;
-        }
-        .groups {
+        #resources div {
             display: flex;
             align-items: center;
+            margin-left: 12dp;
         }
-        .group {
+        #resources div:first-child { margin-left: 0; }
+        #resources img {
+            width: 22dp;
+            height: 22dp;
+            image-color: #5feaf0;
+        }
+        #resources img.metal { image-color: #ffffff; }
+        #resources span {
+            margin: 0 7dp;
+            font-size: 13dp;
+            color: #c3cfcf;
+        }
+        #resources strong {
+            font-size: 17dp;
+            font-weight: bold;
+        }
+
+        /* The clicks go through the messages */
+        #messages {
+            position: absolute;
+            left: 0;
+            top: 44dp;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        #toast {
             flex: 0 0 auto;
-            min-width: 100dp;
-            margin-left: 6dp;
-            text-align: center;
-            white-space: nowrap;
-        }
-        .group:first-child { margin-left: 0; }
-        .group .row {
-            box-sizing: border-box;
             height: 36dp;
-            padding-top: 7dp;
+            padding: 0 24dp;
+            line-height: 36dp;
+            white-space: nowrap;
+            decorator: ninepatch(button, button-inner);
         }
-        .group button {
-            vertical-align: top;
-            width: 100dp;
-            height: 29dp;
-            margin: 0;
+
+        /* Bar over the bottom edge, and the tab that hides it */
+        #build {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: 1252dp;
+            height: 148dp;
+            margin-left: -626dp;
+        }
+        #buildings {
+            left: 0;
+            top: 24dp;
+            width: 100%;
+            height: 146dp;
+            padding: 6dp 16dp 26dp 16dp;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .group { flex: 0 0 auto; }
+        .group h2 {
+            margin-bottom: 4dp;
+            font-size: 13dp;
+            font-weight: 600;
+            line-height: 15dp;
+            text-align: center;
+            font-effect: none;
+        }
+        .group .row {
+            display: flex;
+            justify-content: center;
+        }
+        .row > div { margin-left: 2dp; }
+        .row > div:first-child { margin-left: 0; }
+
+        .buy {
+            display: block;
+            width: 84dp;
+            height: 92dp;
+            padding: 4dp 0 0 0;
+            line-height: 14dp;
+        }
+        .buy .icon {
+            display: block;
+            width: 50dp;
+            height: 50dp;
+            margin: 0 auto;
+        }
+        .buy.expand .icon {
+            width: 38dp;
+            height: 38dp;
+            margin: 6dp auto 8dp auto;
+            image-color: #5feaf0;
+        }
+        .buy .name {
+            display: block;
+            margin-top: 2dp;
+            font-size: 12.5dp;
+        }
+        .costs {
+            display: block;
+            margin-top: 3dp;
+            font-family: Roboto;
+            font-size: 12dp;
+            font-weight: bold;
+            color: #e4ecec;
+            font-effect: none;
+        }
+        .costs span { margin: 0 2dp; }
+        .costs img {
+            width: 12dp;
+            height: 12dp;
+            margin-right: 2dp;
+            vertical-align: -2dp;
+        }
+        .costs img.crystal { image-color: #5feaf0; }
+        .costs .missing { color: #ff9d8a; }
+        /* What can not be paid. Its picture is already grey */
+        .buy.no .name { color: #9aa5a5; }
+        .buy.expand.no .icon { image-color: #6b7474; }
+
+        #open-city {
+            display: block;
+            flex: 0 0 auto;
+            width: 112dp;
+            height: 111dp;
+            padding: 6dp 0;
+            font-size: 14dp;
+            font-weight: 600;
+            line-height: 20dp;
+        }
+        #open-city img {
+            display: block;
+            width: 76dp;
+            height: 76dp;
+            margin: 0 auto;
+        }
+
+        /* Only the top of its frame is seen */
+        #tab {
+            position: absolute;
+            left: 541dp;
+            top: 0;
+            width: 170dp;
+            height: 30dp;
+            overflow: hidden;
+        }
+        #tab.closed { top: 118dp; }
+        #tab button {
+            display: block;
+            width: 170dp;
+            height: 52dp;
             padding: 0;
-            line-height: 27dp;
+            font-size: 14dp;
+            line-height: 32dp;
+            decorator: ninepatch(panel, panel-inner);
+        }
+        #tab img {
+            width: 16dp;
+            height: 16dp;
+            margin-right: 8dp;
+            vertical-align: -3dp;
+            image-color: #5feaf0;
         }
 
         #city {
@@ -95,7 +217,7 @@
             text-align: center;
             white-space: nowrap;
         }
-        #tabs button {
+        #city #tabs button {
             height: 19dp;
             margin: 0;
             padding: 0 9dp;
@@ -142,26 +264,41 @@
 </head>
 <body>
     <div data-model="hud">
-        <div id="resources" class="panel">
-            <div class="title">Player Resources</div>
-            <div class="values">
-                <p><span>Metal</span>: {{ metal }}</p>
-                <p><span>Crystal</span>: {{ crystal }}</p>
-                <p class="people"><span>Denizens</span>: {{ people }}</p>
-                <p class="people"><span>Citizens</span>: {{ citizens }}</p>
-                <p class="people"><span>Warriors</span>: {{ warriors }}</p>
-                <p><span>Happiness</span>: {{ happiness }}</p>
+        <div id="top">
+            <div id="resources" class="panel">
+                <div><img class="metal" src="images/metal.tga"/><span>Metal</span><strong>{{ metal }}</strong></div>
+                <div><img src="images/crystal.tga"/><span>Crystal</span><strong>{{ crystal }}</strong></div>
+                <div><img src="images/people.tga"/><span>Denizens</span><strong>{{ people }}</strong></div>
+                <div><img src="images/citizens.tga"/><span>Citizens</span><strong>{{ citizens }}</strong></div>
+                <div><img src="images/warriors.tga"/><span>Warriors</span><strong>{{ warriors }}</strong></div>
+                <div><img src="images/happiness.tga"/><span>Happiness</span><strong>{{ happiness }}</strong></div>
             </div>
         </div>
-        <div id="buildings" class="panel" data-if="any_group">
-            <div class="title">Buildings</div>
-            <div class="groups">
-                <div data-for="group : groups" data-if="group.visible" data-attr-class="group.style">
-                    <p>{{ group.title }}</p>
-                    <div class="row" data-for="button : group.buttons" data-if="button.visible">
-                        <button data-attr-tooltip="button.tooltip" data-event-click="press(button.type)">{{ button.text }}</button>
+        <div id="build" data-if="any_group" tooltip-area="">
+            <div id="buildings" class="panel grain" data-if="bar_open">
+                <div class="group" data-for="group : groups" data-if="group.visible">
+                    <h2>{{ group.title }}</h2>
+                    <div class="row">
+                        <div data-for="button : group.buttons" data-if="button.visible">
+                            <button class="slot buy" data-class-no="!button.affordable" data-class-expand="button.type == 'expandableTerrain'" data-attr-tooltip="button.tooltip" data-attr-tooltip-title="button.text" data-attr-tooltip-metal="button.metal" data-attr-tooltip-crystal="button.crystal" data-event-click="press(button.type)">
+                                <img class="icon" data-attr-src="button.affordable ? button.icon : button.icon_off"/>
+                                <span class="name">{{ button.text }}</span>
+                                <span class="costs"><span data-class-missing="button.metal_missing"><img src="images/metal.tga"/>{{ button.metal }}</span><span data-if="button.crystal > 0" data-class-missing="button.crystal_missing"><img class="crystal" src="images/crystal.tga"/>{{ button.crystal }}</span></span>
+                            </button>
+                        </div>
                     </div>
                 </div>
+                <button id="open-city" class="slot" data-if="panel_visible" tooltip="Open your panel to manage your city." data-event-click="press('panel')">
+                    <img data-attr-src="hall_icon"/>
+                    <span data-if="!city_open">Open Panel</span>
+                    <span data-if="city_open">Close Panel</span>
+                </button>
+            </div>
+            <div id="tab" data-class-closed="!bar_open">
+                <button data-event-click="bar_open = !bar_open">
+                    <span data-if="bar_open"><img src="images/down.tga"/>Hide menu</span>
+                    <span data-if="!bar_open"><img src="images/up.tga"/>Build</span>
+                </button>
             </div>
         </div>
         <div id="city" class="panel" data-if="city_open">
@@ -178,7 +315,7 @@
                 <button tooltip="Close popup" data-event-click="city('close')">Close</button>
                 <p class="content" data-if="!trainer.active">This building is not active yet</p>
                 <div class="content" data-if="trainer.active">
-                    <button data-for="unit : trainer.units" data-attr-tooltip="unit.tooltip" data-event-click="train(unit.type)">{{ unit.text }}</button>
+                    <button data-for="unit : trainer.units" data-attr-tooltip="unit.tooltip" data-attr-tooltip-title="unit.text" data-attr-tooltip-metal="unit.metal" data-attr-tooltip-crystal="unit.crystal" data-event-click="train(unit.type)">{{ unit.text }}</button>
                     <div class="queue">
                         <div data-for="troop : trainer.queue">
                             <p>{{ troop.name }}</p>
@@ -188,7 +325,7 @@
                 </div>
             </div>
         </div>
-        <div id="toast" class="panel" data-if="toast != ''">{{ toast }}</div>
+        <div id="messages"><div id="toast" data-if="toast != ''">{{ toast }}</div></div>
     </div>
 </body>
 </rml>

@@ -34,16 +34,10 @@ static const UnitTexts *findUnit(const std::string &type) {
     return nullptr;
 }
 
-// The costs and the effects come from the same data as the rules, so that they always agree
-static std::string costText(i32 metal, i32 crystal) {
-    std::string text = "\n" + tr("Metal cost") + ": " + std::to_string(metal);
-    if (crystal > 0) text += "\n" + tr("Crystal cost") + ": " + std::to_string(crystal);
-    return text;
-}
-
-static std::string buildingTooltip(std::string type, std::string description) {
+// The effects come from the same data as the rules, so that they always agree
+static std::string buildingTooltip(const std::string &type, const std::string &description) {
     const BuildingData &data = Human::Instance() -> getBuildingManager() -> getBuildingData(type);
-    std::string text = description + costText(data.metalCost, data.crystalCost);
+    std::string text = description;
     if (data.citizensVariation > 0) text += "\n" + tr("Denizens") + " +" + std::to_string(data.citizensVariation);
     if (data.happinessVariation > 0) text += "\n" + tr("Happiness") + " +" + std::to_string(data.happinessVariation);
     if (type == "Siderurgy") text += "\n" + tr("Metal/second") + " +" + std::to_string(Map::Instance() -> getMetalProductivity());
@@ -51,14 +45,17 @@ static std::string buildingTooltip(std::string type, std::string description) {
     return text;
 }
 
-static std::string unitTooltip(std::string type, std::string description) {
-    const UnitData &data = Human::Instance() -> getUnitManager() -> getUnitData(type);
-    return description + costText(data.metalCost, data.crystalCost);
+// The pictures have the names of the types (extras/iconGenerator)
+static std::string iconPath(const std::string &name) {
+    return "images/" + Map::Instance() -> getHumanBreed() + "/" + name + ".tga";
 }
 
 HudScreen::HudScreen() {
     metal = crystal = people = citizens = warriors = happiness = 0;
     anyGroup = false;
+    panelVisible = false;
+    hallIcon = iconPath("MainBuilding");
+    barOpen = true;
     cityOpen = false;
     tab = 0;
     createButtons();
@@ -76,12 +73,18 @@ HudScreen::HudScreen() {
             button.RegisterMember("type", &Button::type);
             button.RegisterMember("text", &Button::text);
             button.RegisterMember("tooltip", &Button::tooltip);
+            button.RegisterMember("metal", &Button::metal);
+            button.RegisterMember("crystal", &Button::crystal);
+            button.RegisterMember("icon", &Button::icon);
+            button.RegisterMember("icon_off", &Button::iconOff);
             button.RegisterMember("visible", &Button::visible);
+            button.RegisterMember("affordable", &Button::affordable);
+            button.RegisterMember("metal_missing", &Button::metalMissing);
+            button.RegisterMember("crystal_missing", &Button::crystalMissing);
         }
         model.RegisterArray<std::vector<Button>>();
 
         if (auto group = model.RegisterStruct<Group>()) {
-            group.RegisterMember("style", &Group::style);
             group.RegisterMember("title", &Group::title);
             group.RegisterMember("buttons", &Group::buttons);
             group.RegisterMember("visible", &Group::visible);
@@ -89,6 +92,9 @@ HudScreen::HudScreen() {
         model.RegisterArray<std::vector<Group>>();
         model.Bind("groups", &groups);
         model.Bind("any_group", &anyGroup);
+        model.Bind("panel_visible", &panelVisible);
+        model.Bind("hall_icon", &hallIcon);
+        model.Bind("bar_open", &barOpen);
 
         if (auto troop = model.RegisterStruct<QueuedTroop>()) {
             troop.RegisterMember("name", &QueuedTroop::name);
@@ -108,41 +114,48 @@ HudScreen::HudScreen() {
 
         bindAction(model, "press", [this](const std::string &type) { pressButton(type); });
         bindAction(model, "city", [this](const std::string &action) { pressCity(action); });
-        bindAction(model, "train", [](const std::string &type) { Human::Instance() -> getUnitManager() -> createTroop(type); });
+        bindAction(model, "train", [this](const std::string &type) {
+            Human::Instance() -> getUnitManager() -> createTroop(type);
+            updateResources();
+        });
     });
     updateResources();
     showHall();
 }
 
 void HudScreen::createButtons() {
-    auto building = [](const char *type, const char *text, const char *description) {
-        return Button{type, tr(text), buildingTooltip(type, tr(description)), false};
+    auto button = [](const std::string &type, const std::string &text, const std::string &tooltip, i32 metal, i32 crystal) {
+        return Button{type, text, tooltip, metal, crystal, iconPath(type), iconPath(type + "-off"), false, true, false, false};
+    };
+    auto building = [&button](const char *type, const char *text, const char *description) {
+        const BuildingData &data = Human::Instance() -> getBuildingManager() -> getBuildingData(type);
+        return button(type, tr(text), buildingTooltip(type, tr(description)), data.metalCost, data.crystalCost);
     };
 
+    Button expand = button("expandableTerrain", tr("Expand"), tr("Purchase a terrain expansion that will allow you to build a bigger city."), Player::EXPANSION_COST, 0);
+    expand.icon = expand.iconOff = "images/expand.tga";
+
     groups = {
-        {"group general", tr("General functions"), {
-            {"expandableTerrain", tr("Expand terrain"), tr("Purchase a terrain expansion that will allow you to build a bigger city.") + costText(Player::EXPANSION_COST, 0), false},
-            {"panel", tr("Open Panel"), tr("Open your panel to manage your city."), true},
-        }, false},
-        {"group resource", tr("Resource buildings"), {
+        {"resource", tr("Resource buildings"), {
             building("House", "Home", "Build a home that will increase your total citizens."),
             building("Siderurgy", "Siderurgy", "Build a siderurgy that will produce metal over time."),
-            building("Quarry", "Crystal quarry", "Build a quarry that will produce crystal over time."),
+            building("Quarry", "Quarry", "Build a quarry that will produce crystal over time."),
         }, false},
-        {"group service", tr("Service buildings"), {
+        {"service", tr("Service buildings"), {
             building("School", "Research lab", "Build a school that will improve your citizens happiness."),
-            building("Market", "Resource center", "Build a market that will improve your citizens happiness."),
-            building("Hospital", "Healing center", "Build a hospital that will improve your citizens happiness."),
+            building("Market", "Market", "Build a market that will improve your citizens happiness."),
+            building("Hospital", "Hospital", "Build a hospital that will improve your citizens happiness."),
         }, false},
-        {"group military", tr("Military buildings"), {
-            building("Barrack", "Infantry center", "Build a barrack that will allow you to train basic military units."),
+        {"military", tr("Military buildings"), {
+            building("Barrack", "Infantry", "Build a barrack that will allow you to train basic military units."),
             building("Barn", "Creature lab", "Build a barn that will allow you to train mounted military units."),
             building("Workshop", "War factory", "Build a workshop that will allow you to create siege weapons."),
         }, false},
-        {"group defense", tr("Defensive buildings"), {
+        {"defense", tr("Defensive buildings"), {
             building("Tower", "Watchtower", "Build a tower that will protect your city from outsiders by attacking them."),
             building("Wall", "Wall", "Build a wall that will protect your city from outsiders."),
         }, false},
+        {"general", tr("General functions"), {expand}, false},
     };
 
     // In the order of their tabs
@@ -150,7 +163,8 @@ void HudScreen::createButtons() {
         Trainer trainer = {type, false, {}, {}};
         for (const UnitTexts &u : UNITS) {
             if (trainer.type != u.trainer) continue;
-            trainer.units.push_back({u.type, tr(u.button), unitTooltip(u.type, tr(u.description)), true});
+            const UnitData &data = Human::Instance() -> getUnitManager() -> getUnitData(u.type);
+            trainer.units.push_back(button(u.type, tr(u.button), tr(u.description), data.metalCost, data.crystalCost));
         }
         trainers.push_back(trainer);
     }
@@ -164,6 +178,38 @@ void HudScreen::updateResources() {
     setData("citizens", citizens, human -> getCitizens());
     setData("warriors", warriors, human -> getUnitManager() -> getUnitFighters());
     setData("happiness", happiness, human -> getHappiness());
+    updateButtons();
+}
+
+bool HudScreen::updateButton(Button &button, bool affordable) {
+    const bool metalMissing = !Human::Instance() -> isSolvent(button.metal, 0, 0);
+    const bool crystalMissing = !Human::Instance() -> isSolvent(0, button.crystal, 0);
+    if (button.affordable == affordable && button.metalMissing == metalMissing && button.crystalMissing == crystalMissing) return false;
+
+    button.affordable = affordable;
+    button.metalMissing = metalMissing;
+    button.crystalMissing = crystalMissing;
+    return true;
+}
+
+void HudScreen::updateButtons() {
+    Human *human = Human::Instance();
+    bool changed = false;
+    for (Group &group : groups) {
+        for (Button &button : group.buttons) {
+            const bool affordable = button.type == "expandableTerrain" ? human -> canIncreaseBuildableRange() : human -> getBuildingManager() -> checkCanPay(button.type);
+            changed = updateButton(button, affordable) || changed;
+        }
+    }
+    if (changed) dataChanged("groups");
+
+    changed = false;
+    for (Trainer &trainer : trainers) {
+        for (Button &button : trainer.units) {
+            changed = updateButton(button, human -> getUnitManager() -> checkCanPay(button.type)) || changed;
+        }
+    }
+    if (changed) dataChanged("trainers");
 }
 
 void HudScreen::setToast(const std::string &text) {
@@ -171,25 +217,19 @@ void HudScreen::setToast(const std::string &text) {
 }
 
 void HudScreen::setButtonVisible(const std::string &type, bool visible) {
+    // The panel of the city is useful if there is something to do in it
+    bool any = false, panel = false;
     for (Group &group : groups) {
         for (Button &button : group.buttons) {
             if (button.type == type) button.visible = visible;
         }
-    }
-
-    // The button of the panel does not count: it is useful if there is something else to do in it
-    bool military = false, any = false;
-    for (std::size_t i = groups.size(); i-- > 0;) {
-        Group &group = groups[i];
-        const bool general = group.style == "group general";
-        group.visible = std::any_of(group.buttons.begin(), group.buttons.end(), [](const Button &b) { return b.visible && b.type != "panel"; });
-        if (group.style == "group military") military = group.visible;
-        // It is the first one, so the military one is already known
-        if (general) group.visible = group.visible || military;
+        group.visible = std::any_of(group.buttons.begin(), group.buttons.end(), [](const Button &b) { return b.visible; });
         any = any || group.visible;
+        if (group.type == "military" || group.type == "general") panel = panel || group.visible;
     }
     dataChanged("groups");
     setData("any_group", anyGroup, any);
+    setData("panel_visible", panelVisible, panel);
 }
 
 void HudScreen::pressButton(const std::string &type) {
@@ -198,6 +238,7 @@ void HudScreen::pressButton(const std::string &type) {
     } else if (type == "expandableTerrain") {
         if (Human::Instance() -> increaseBuildableRange()) {
             Hud::Instance() -> addToastToQueue(tr("The terrain has been expanded"));
+            updateResources();
         }
     } else {
         Human::Instance() -> getBuildingManager() -> setBuildingMode(type);
@@ -220,15 +261,7 @@ void HudScreen::pressCity(const std::string &action) {
 }
 
 void HudScreen::setCityOpen(bool open) {
-    if (open == cityOpen) return;
     setData("city_open", cityOpen, open);
-
-    for (Group &group : groups) {
-        for (Button &button : group.buttons) {
-            if (button.type == "panel") button.text = tr(open ? "Close Panel" : "Open Panel");
-        }
-    }
-    dataChanged("groups");
 }
 
 bool HudScreen::isCityOpen() const {

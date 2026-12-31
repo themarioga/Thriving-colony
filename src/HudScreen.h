@@ -16,7 +16,7 @@ class HudScreen : public UIScreen {
         HudScreen();
 
         /**
-         * @brief Copy the resources of the player.
+         * @brief Copy the resources of the player, and see what can be paid with them.
          */
         void updateResources();
 
@@ -59,15 +59,25 @@ class HudScreen : public UIScreen {
         void removeTroopFromQueue(i32);
 
     private:
+        // Something that can be bought
         struct Button {
             std::string type;
             std::string text;
             std::string tooltip;
+            i32 metal;
+            i32 crystal;
+            // Pictures when it can be paid and when it can not
+            std::string icon;
+            std::string iconOff;
             bool visible;
+            bool affordable;
+            // What there is not enough of
+            bool metalMissing;
+            bool crystalMissing;
         };
 
         struct Group {
-            std::string style;
+            std::string type;
             std::string title;
             std::vector<Button> buttons;
             bool visible;
@@ -94,6 +104,9 @@ class HudScreen : public UIScreen {
         };
 
         void createButtons();
+        // Set what can be paid. It returns whether something has changed
+        bool updateButton(Button &, bool);
+        void updateButtons();
         // What the buttons do
         void pressButton(const std::string &);
         void pressCity(const std::string &);
@@ -105,6 +118,11 @@ class HudScreen : public UIScreen {
 
         std::vector<Group> groups;
         bool anyGroup;
+        // The button that opens the panel of the city
+        bool panelVisible;
+        std::string hallIcon;
+        // The bar of the buildings can be hidden
+        bool barOpen;
 
         bool cityOpen;
         // 0 is the town hall, and then the trainers

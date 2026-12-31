@@ -429,6 +429,10 @@ void Map::setBreeds(std::string b1, std::string b2){
 	iaBreed = b2;
 }
 
+const std::string &Map::getHumanBreed() const {
+	return humanBreed;
+}
+
 Vector2<f32> Map::getHumanStartPosition() {
     return humanStartPos;
 }

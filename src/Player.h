@@ -63,6 +63,11 @@ class Player {
         void spendResources(i32 metalCost, i32 crystalCost);
 
         /**
+         * @brief Get if the terrain can be expanded: the player can pay it and the limit has not been reached.
+         */
+        bool canIncreaseBuildableRange();
+
+        /**
          * @brief increase the range where the player can build.
          */
         bool increaseBuildableRange();

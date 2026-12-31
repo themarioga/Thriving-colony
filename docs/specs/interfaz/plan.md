@@ -1,6 +1,6 @@
 # Rediseño de la interfaz: plan
 
-Estado: en marcha. Terminadas las fases 0, 1 y 2. Qué se hace y por qué está en [spec.md](spec.md).
+Estado: en marcha. Terminadas las fases 0 a 3. Qué se hace y por qué está en [spec.md](spec.md).
 
 ## Reglas
 
@@ -59,14 +59,24 @@ Va primero porque decide si los marcos y los iconos funcionan. Todavía no cambi
 
 ## Fase 3. Partida
 
-- [ ] Barra de recursos y avisos.
-- [ ] Iconos, costes y «se puede pagar» en los botones de `HudScreen`.
-- [ ] Barra de construcción, con la visibilidad por mapa de ahora.
-- [ ] Pestaña para ocultarla y mostrarla.
-- [ ] Ayudas con título y costes.
-- [ ] Acortar los cinco textos en inglés y añadir los nuevos a `es.json`.
+- [x] Barra de recursos y avisos.
+- [x] Iconos, costes y «se puede pagar» en los botones de `HudScreen`.
+- [x] Barra de construcción, con la visibilidad por mapa de ahora.
+- [x] Pestaña para ocultarla y mostrarla.
+- [x] Ayudas con título y costes.
+- [x] Acortar los cinco textos en inglés y añadir los nuevos a `es.json`.
 
 **Comprobar:** criterios 1 a 3 en la partida, y 5, 6 y 9. Un mapa de prueba con edificios desactivados, para ver que desaparecen sus grupos.
+
+**Resultado (31-12-2026):**
+
+- Con once combinaciones de metal y cristal, lo que sale apagado coincide siempre con lo que el juego no deja comprar.
+- La barra se oculta y se muestra con un edificio a medio colocar y con el panel abierto, sin perder ninguno. Oculta, el mapa recibe los clics.
+- Con metal y cristal de seis cifras y felicidad de -100 cabe todo, en español e inglés.
+- Los edificios desactivados se han probado ocultando sus botones durante la partida, no con un mapa propio.
+- A Full HD, con todo en gris, un fotograma tarda 0,50 ms. Antes del rediseño tardaba 0,52.
+- Las pruebas de la interfaz pasan con AddressSanitizer.
+- La ayuda de las casillas sale encima de toda la barra, como en la maqueta, y no tapa la pestaña.
 
 ## Fase 4. Panel de la ciudad
 
