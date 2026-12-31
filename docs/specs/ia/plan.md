@@ -11,14 +11,14 @@ Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué
 
 ## Fase 0. Poder medir
 
-- [ ] **Lo primero, y bloquea todo lo demás:** preguntar al usuario los tres puntos de la sección 7 de la especificación, esperar su respuesta y apuntarla allí.
-- [ ] Crear la rama `ia`.
-- [ ] Programa de prueba en `tests/`, enlazado con el juego sin `main.cpp`: arranca un mapa, avanza fotogramas y escribe cada pocos segundos los recursos, edificios, tropas, prioridad y decisión de la IA.
-- [ ] Poder fijar la personalidad y los recursos iniciales desde la prueba.
-- [ ] Objetivo `make test`, con AddressSanitizer, en una pantalla virtual y sin sonido.
-- [ ] Guardar la medida inicial con recursos normales e ilimitados.
+- [x] **Lo primero, y bloquea todo lo demás:** preguntar al usuario los tres puntos de la sección 7 de la especificación, esperar su respuesta y apuntarla allí.
+- [x] Crear la rama `ia`.
+- [x] Programa de prueba en `tests/`, enlazado con el juego sin `main.cpp`: arranca un mapa, avanza fotogramas y escribe cada pocos segundos los recursos, edificios, tropas, prioridad y decisión de la IA.
+- [x] Poder fijar la personalidad y los recursos iniciales desde la prueba.
+- [x] Objetivo `make test`, con AddressSanitizer, sin mostrar la ventana y sin sonido. El tiempo es simulado: un minuto de partida dura cerca de un segundo.
+- [x] Guardar la medida inicial con recursos normales e ilimitados.
 
-**Terminada cuando:** la medida repite el bloqueo en dos tropas.
+**Terminada cuando:** la medida repite el bloqueo en dos tropas. Lo repite (31-12-2026); con recursos ilimitados sale un taller más que en la medida del spec.
 
 ## Fase 1. Que no se quede parada
 
@@ -26,6 +26,7 @@ Va primero porque arreglar la defensa sin esto bloquearía a la IA (D4).
 
 - [ ] Separar «hace falta» de «se puede pagar» en `CBuild` y `CRecruit` (P1).
 - [ ] Borrar la prioridad cuando ya no hace falta, y solo darla por cumplida si la acción sale bien (P1, C7, E6).
+- [ ] No esperar al cristal sin tener cantera (P7).
 - [ ] Separar el nombre de la decisión del tipo real (D4).
 - [ ] Evaluar defensa y ataque antes que la prioridad (P2).
 
@@ -54,7 +55,7 @@ Va primero porque arreglar la defensa sin esto bloquearía a la IA (D4).
 - [ ] Quitar la excepción de la IA en `Player::increaseBuildableRange` (C4). Solo después de lo anterior.
 - [ ] Posición comprobada igual a la devuelta, y caso sin hueco (C5, C6).
 - [ ] Contar lo que está en obras, también la producción, y descontarlo si se destruye.
-- [ ] Tiempo de obra según la decisión 2 (C1).
+- [ ] La IA tarda en construir lo que dice el JSON (C1), y Drorania pasa a los tiempos de Kaonov (decisión 2). Preguntar antes si el cuartel se queda en 1 s.
 - [ ] Rehacer la condición de las casas (P5).
 
 **Comprobar:** criterios 2 y 7, y que no encarga dos veces lo mismo mientras está en obras.
@@ -63,8 +64,8 @@ Va primero porque arreglar la defensa sin esto bloquearía a la IA (D4).
 
 - [ ] Una sola función que monta el árbol a partir del orden de la ciudad (P4).
 - [ ] Probar las cinco por separado.
-- [ ] Activar la elección según la decisión 1 (P3).
-- [ ] Dejar un reloj o dos, según la decisión 3 (P6).
+- [ ] Elegir al azar entre las personalidades de `IA.behaviours`, en el JSON del mapa (P3, decisión 1). Preguntar antes cuáles lleva cada mapa.
+- [ ] Dejar un solo reloj, de 1 s (P6, decisión 3).
 
 **Comprobar:** criterios 1 a 7 con cada personalidad.
 
@@ -77,7 +78,15 @@ Va primero porque arreglar la defensa sin esto bloquearía a la IA (D4).
 
 ## Medidas
 
-| Fase | Recursos | Tropas a los 60 s | Edificios nuevos a los 60 s |
-|---|---|---|---|
-| Antes | Normales | 0 | 5 |
-| Antes | Ilimitados | 2 | 53 |
+Con `make test`: 60 s en `test_map`, la IA con Kaonov. En cada casilla, tropas vivas y edificios nuevos.
+
+| Fase | Recursos | VeryHappy | Happy | Neutral | Unhappy | VeryUnhappy |
+|---|---|---|---|---|---|---|
+| Antes | Normales | 0 y 5 | 1 y 5 | 2 y 8 | 2 y 8 | 4 y 10 |
+| Antes | Ilimitados | 2 y 54 | 2 y 56 | 2 y 57 | 2 y 56 | 5 y 50 |
+
+Partidas de 10 minutos con recursos normales, antes de los cambios:
+
+- VeryHappy: gana a los 306 s a un jugador que no hace nada, con solo dos tropas.
+- VeryUnhappy: se queda en 5 tropas, parada esperando cristal (P7).
+- Neutral, en `level2_map` y con Drorania: se queda en 2 tropas, también por P7.

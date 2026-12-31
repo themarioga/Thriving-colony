@@ -1,8 +1,6 @@
 # Arreglar la IA enemiga: especificación
 
-Estado: **abierto**, 30-12-2026. El orden de trabajo está en [plan.md](plan.md).
-
-> **Antes de implementar nada, hay que hacerle al usuario las tres preguntas de la [sección 7](#7-decisiones-pendientes) y esperar su respuesta.** Las propuestas no son decisiones: no se dan por aceptadas si no contesta.
+Estado: **en marcha en la rama `ia`**, 31-12-2026. Las decisiones tomadas están en la [sección 7](#7-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
 
 ## 1. Por qué
 
@@ -34,7 +32,7 @@ Es una sola ejecución por caso: sirve de punto de partida, no de media.
 - Niveles de dificultad.
 - Que la IA construya torres y murallas: hay umbrales, pero ningún nodo del árbol las usa.
 - Que las torres ataquen y que `damageModifier` se aplique. Afecta a los dos bandos y hay que decidirlo aparte.
-- Equilibrar costes y estadísticas de los JSON.
+- Equilibrar costes y estadísticas de los JSON, salvo los tiempos de obra (decisión 2).
 
 ## 3. Errores
 
@@ -71,6 +69,7 @@ Es una sola ejecución por caso: sirve de punto de partida, no de media.
 | P3 | `IA.cpp:166` | La personalidad aleatoria se sustituye siempre por `VeryHappy` | Leído |
 | P4 | `IA.cpp:451` y `:515` | `Unhappy` y `VeryUnhappy` añaden casas y servicios (y recursos en la segunda) después de copiar la lista: no entran en el árbol y se pierde su memoria | Leído |
 | P5 | `CBuild.cpp`, «House» | Condiciones que se anulan entre sí: exige exactamente 200 habitantes y divide enteros | Leído |
+| P7 | `CBuild.cpp`, `ActiveSelector.cpp` | **Espera sin fin al cristal.** Barn cuesta cristal; si queda como prioridad sin tener ninguna cantera, solo se evalúa eso y la cantera no se construye nunca. Con recursos normales, Neutral (en Tutorial 2) y VeryUnhappy siguen así a los 10 minutos, con más de 10 000 de metal sin gastar | Medido |
 | P6 | `IA.cpp:64-75` | El reloj rápido y el lento duran lo mismo, 1 s | Leído |
 
 ### 3.4 Construcción
@@ -107,6 +106,7 @@ Dentro de cada grupo se mantiene el orden actual: primero la tropa más avanzada
 - En cada evaluación, la prioridad vuelve a comprobar **si sigue haciendo falta**; si no, se borra. Para eso, cada condición separa «hace falta» de «se puede pagar».
 - Defensa y ataque se evalúan antes que la prioridad, así que ahorrar no los bloquea.
 - La prioridad se borra solo si la acción ha salido bien. Las acciones devuelven su resultado de verdad.
+- Si a la prioridad le falta cristal y no hay ninguna cantera, ni terminada ni en obras, la cantera pasa delante (P7).
 - Si una prioridad falla por algo que no es dinero, por ejemplo falta de hueco, se borra para que se pruebe otra cosa.
 
 ### 4.4 Defensa y ataque
@@ -162,10 +162,12 @@ Los valores de 1 y 2 son una propuesta y se ajustan con las primeras medidas.
 | Las personalidades sin probar esconden más errores | Se fuerza cada una en las pruebas antes de activar el azar |
 | Muchas tropas bajan los fps | Medir con 20 o más; una ruta larga cuesta unos 2 ms en la compilación de prueba |
 
-## 7. Decisiones pendientes
+## 7. Decisiones tomadas
 
-Sin responder. Al tener las respuestas, se apuntan aquí con su fecha.
+El usuario las tomó el 31-12-2026.
 
-1. **Personalidad.** ¿Al azar o fija por mapa? Propuesta: al azar en cada partida, como estaba pensado. Alternativa: fijarla en el JSON de cada mapa.
-2. **Tiempo de obra.** ¿El mismo que el jugador o instantáneo, como ventaja? Propuesta: el mismo que el jugador. Alternativa: dejarlas instantáneas como ventaja. En Drorania todas las obras duran 1 s, que parece un valor de pruebas; en Kaonov, casi todas entre 10 y 60 s.
-3. **Ritmo.** ¿Un solo reloj de decisiones o dos? Propuesta: un solo reloj de 1 s y quitar el lento. Alternativa: darle otra duración.
+1. **Personalidad.** Al azar en cada partida, entre las que lleve el mapa en su JSON (`IA.behaviours`). Si un mapa no lleva la lista, entre las cinco.
+2. **Tiempo de obra.** La IA tarda lo mismo que el jugador, y las dos razas tardan lo mismo. Se igualan a los tiempos de Kaonov, porque en Drorania todas las obras duraban 1 s.
+3. **Ritmo.** Un solo reloj, de 1 s. El lento se quita.
+
+Quedan dos detalles por confirmar con él: qué personalidades lleva cada mapa (fase 5) y si el cuartel debe seguir en 1 s, que es lo que tarda en las dos razas (fase 4).

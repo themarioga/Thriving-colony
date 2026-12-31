@@ -65,7 +65,7 @@ RMLUI_FILES += $(RMLUIPATH)/Backends/RmlUi_Renderer_GL3.cpp $(RMLUIPATH)/Backend
 RMLUI_OBJ := $(patsubst $(RMLUIPATH)/%.cpp, $(RMLUIBUILD)/%.o, $(RMLUI_FILES))
 
 #MAKE OPTIONS
-.PHONY: all game run debug clean cleanfolder engine checkrmlui FORCE
+.PHONY: all game run debug clean cleanfolder engine checkrmlui test FORCE
 
 # In two steps, so that the game sees which headers of the engine have changed
 all: checkrmlui engine
@@ -156,3 +156,41 @@ debug: all
 	$(info Ejecutando...)
 	$(info =================================)
 	@$(DBG) $(EXECUTABLE)
+
+# Matches of the AI alone, with the time simulated: see tests/ia.cpp. The whole game is compiled
+# again for them, with the sanitizers. They need a screen, but they do not show any window
+#   make test
+#   make test BEHAVIOURS="Happy Neutral" RESOURCES=rich SECONDS_TEST=600
+TESTPATH = $(BUILDPATH)/tests
+TESTFLAGS = $(CPPFLAGS) -g1 -O1 -w -fsanitize=address,undefined -fno-sanitize=vptr,function -fno-omit-frame-pointer
+TEST_OBJ := $(patsubst $(SOURCEPATHS)/%.cpp, $(TESTPATH)/%.o, $(filter-out %/main.cpp, $(SRC_FILES)))
+BEHAVIOURS ?= VeryHappy Happy Neutral Unhappy VeryUnhappy
+RESOURCES ?= normal rich
+SECONDS_TEST ?= 60
+TESTENV = XDG_CONFIG_HOME=$(abspath $(TESTPATH))/config \
+	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1
+
+$(TESTPATH)/%.o: $(SOURCEPATHS)/%.cpp Makefile
+	@mkdir -p $(@D)
+	@$(CXX) $(TESTFLAGS) -MMD -MP -c $< -o $@
+
+$(TESTPATH)/ia.test.o: tests/ia.cpp Makefile
+	@mkdir -p $(@D)
+	@$(CXX) $(TESTFLAGS) -fno-access-control -MMD -MP -c $< -o $@
+
+$(TESTPATH)/ia: $(TEST_OBJ) $(TESTPATH)/ia.test.o $(RMLUILIB)
+	@$(CXX) $(TESTFLAGS) $^ -o $@ $(LDFLAGS) $(LIBS)
+
+test: checkrmlui $(TESTPATH)/ia
+	@mkdir -p $(TESTPATH)/config/thriving-colony
+	@echo en > $(TESTPATH)/config/thriving-colony/language
+	@echo "1280x720 window" > $(TESTPATH)/config/thriving-colony/resolution
+	@for b in $(BEHAVIOURS); do for r in $(RESOURCES); do \
+		( $(TESTENV) timeout 600 $(TESTPATH)/ia $$b $$r $(SECONDS_TEST) > $(TESTPATH)/$$b-$$r.log 2>&1; echo "salida $$?" >> $(TESTPATH)/$$b-$$r.log ) & \
+	done; done; wait; bad=0; \
+	for b in $(BEHAVIOURS); do for r in $(RESOURCES); do log=$(TESTPATH)/$$b-$$r.log; \
+		echo "== $$b, $$r ($$log)"; grep "^t=" $$log | tail -1; \
+		grep -q "^salida 0" $$log && ! grep -q "runtime error\|AddressSanitizer" $$log || { echo "FALLO"; grep -m 5 "error\|salida" $$log; bad=1; }; \
+	done; done; exit $$bad
+
+-include $(TEST_OBJ:.o=.d) $(TESTPATH)/ia.test.d

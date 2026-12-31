@@ -283,7 +283,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 
 ## Trabajo previsto
 
-**IA enemiga**: [specs/ia/](specs/ia/), spec abierto. Antes de implementarlo hay que preguntar al usuario las tres decisiones de su sección 7.
+**IA enemiga**: [specs/ia/](specs/ia/), en marcha en la rama `ia`. Las decisiones están tomadas. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo ([tests/ia.cpp](../tests/ia.cpp)).
 
 **Torres**: [specs/implemented/torres/](specs/implemented/torres/). Implementado: atacan a las tropas enemigas. La IA todavía no las construye.
 
