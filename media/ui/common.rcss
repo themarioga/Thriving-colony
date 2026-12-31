@@ -1,150 +1,229 @@
-/* Look shared by all the screens. The sizes are for a window of 1280x720, and dp scales them. */
+/* Look shared by all the screens: stone, metal and cyan crystal. The sizes are for a window of
+   1280x720, and dp scales them. The images are made by extras/iconGenerator, with two pixels per dp */
+
+/* Frames. The corners keep their size, and the rest is stretched */
+@spritesheet panel {
+    src: images/panel.tga;
+    resolution: 2x;
+    panel: 0px 0px 128px 128px;
+    panel-inner: 48px 48px 32px 32px;
+}
+@spritesheet button {
+    src: images/button.tga;
+    resolution: 2x;
+    button: 0px 0px 64px 64px;
+    button-inner: 24px 24px 16px 16px;
+}
+@spritesheet button-on {
+    src: images/button-on.tga;
+    resolution: 2x;
+    button-on: 0px 0px 64px 64px;
+    button-on-inner: 24px 24px 16px 16px;
+}
+@spritesheet slot {
+    src: images/slot.tga;
+    resolution: 2x;
+    slot: 0px 0px 64px 64px;
+    slot-inner: 24px 24px 16px 16px;
+}
+@spritesheet slot-on {
+    src: images/slot-on.tga;
+    resolution: 2x;
+    slot-on: 0px 0px 64px 64px;
+    slot-on-inner: 24px 24px 16px 16px;
+}
 
 body {
     width: 100%;
     height: 100%;
     font-family: Roboto;
-    font-size: 12.13dp;
-    line-height: 16dp;
-    color: #ffffffa0;
+    font-size: 14dp;
+    line-height: 18dp;
+    color: #e4ecec;
     /* The clicks out of the panels go to the map */
     pointer-events: none;
 }
 
-div, p {
+div, p, h1, h2 {
     display: block;
 }
 
-/* Buttons */
-button {
-    display: inline-block;
-    box-sizing: border-box;
-    height: 25dp;
-    margin-bottom: 1dp;
-    padding: 0 9dp;
-    border: 1dp #1d1d1d;
-    border-radius: 2dp;
-    line-height: 23dp;
+h1, h2 {
+    font-family: "Chakra Petch";
     font-weight: bold;
-    text-align: center;
-    white-space: nowrap;
-    font-effect: shadow(0dp -1dp #000000a0);
-    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #4a4a4a 1dp, #3a3a3a 100%);
-    box-shadow: #5c5c5c 0dp 1dp 0dp 0dp;
-    pointer-events: auto;
+    color: #5feaf0;
+    font-effect: glow(0dp 5dp 0dp 0dp #21dfe670);
 }
 
-button:hover {
-    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #404040 1dp, #303030 100%);
+h1 {
+    font-size: 22dp;
+    line-height: 26dp;
 }
 
-button:active {
-    decorator: linear-gradient(to bottom, #292929 0dp, #1d1d1d 100%);
-}
-
-/* Panels with a title. Their shadow is made of several ones, because RmlUi does not draw a blurred one
-   without offset */
-.panel {
-    position: absolute;
-    box-sizing: border-box;
-    background: #2d2d2de6;
-    border-radius: 2dp;
-    box-shadow: #0000000d 0dp 0dp 0dp 2dp, #0000000d 0dp 0dp 0dp 4dp, #0000000d 0dp 0dp 0dp 6dp, #0000000d 0dp 0dp 0dp 8dp, #0000000d 0dp 0dp 0dp 10dp;
-    pointer-events: auto;
-}
-
-.panel .title {
-    box-sizing: border-box;
-    height: 30dp;
-    border-top: 1dp #5c5c5c;
-    border-bottom: 1dp #1d1d1d;
-    border-radius: 2dp 2dp 0dp 0dp;
-    line-height: 27dp;
-    font-size: 14dp;
-    font-weight: bold;
-    text-align: center;
-    color: #dcdcdca0;
-    font-effect: glow(0dp 1dp 0dp 0dp #00000080);
-    decorator: vertical-gradient(#4a4a4a #3a3a3a);
+h2 {
+    font-size: 16dp;
+    line-height: 20dp;
 }
 
 .hidden {
     display: none;
 }
 
-/* Lists. The options are shown on the right */
+/* Buttons. The ones with the class on are lit: the chosen one, or the main one of a screen */
+button {
+    display: inline-block;
+    box-sizing: border-box;
+    height: 44dp;
+    padding: 0 14dp;
+    line-height: 44dp;
+    font-family: "Chakra Petch";
+    font-size: 16dp;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    font-effect: shadow(0dp 1dp #000000c0);
+    decorator: ninepatch(button, button-inner);
+    pointer-events: auto;
+}
+
+button:hover, button.on {
+    color: #eaffff;
+    font-effect: glow(0dp 4dp 0dp 0dp #21dfe6a0);
+    decorator: ninepatch(button-on, button-on-inner);
+}
+
+button:active {
+    image-color: #b0b0b0;
+}
+
+/* Boxes with a picture, or with something to choose */
+.slot {
+    font-weight: 500;
+    decorator: ninepatch(slot, slot-inner);
+}
+
+.slot:hover, .slot.on {
+    decorator: ninepatch(slot-on, slot-on-inner);
+}
+
+.panel {
+    position: absolute;
+    box-sizing: border-box;
+    decorator: ninepatch(panel, panel-inner);
+    pointer-events: auto;
+}
+
+/* The grain of the stone is only over the content, because in the corners there is no stone */
+.grain {
+    decorator: image(images/grain.tga repeat) content-box, ninepatch(panel, panel-inner);
+}
+
+/* Panel in the center of the screen with a title and some buttons, one over the other */
+.dialog {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dialog .box {
+    position: relative;
+    width: 400dp;
+}
+
+.dialog .crystals {
+    position: absolute;
+    left: 125dp;
+    top: -52dp;
+    width: 150dp;
+    height: 66dp;
+}
+
+.dialog .panel {
+    position: relative;
+    width: 100%;
+    padding: 28dp 36dp 32dp 36dp;
+}
+
+.dialog h1 {
+    font-size: 28dp;
+    line-height: 34dp;
+    text-align: center;
+}
+
+.dialog button {
+    display: block;
+    width: 100%;
+    height: 56dp;
+    margin-top: 16dp;
+    line-height: 56dp;
+    font-size: 20dp;
+}
+
+/* Background of the screens that have nothing behind */
+.empty {
+    decorator: radial-gradient(#33403f, #0b1010 75%);
+}
+
+/* Lists. The options are shown under them, or over them if there is no room */
 select {
     display: block;
     box-sizing: border-box;
-    width: 260dp;
-    height: 39dp;
-    margin-bottom: 1dp;
-    border: 1dp #1d1d1d;
-    border-radius: 2dp;
+    width: 100%;
+    height: 40dp;
+    font-family: "Chakra Petch";
     font-size: 15dp;
-    font-weight: bold;
-    font-effect: shadow(0dp -1dp #000000a0);
-    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #4a4a4a 1dp, #3a3a3a 100%);
-    box-shadow: #5c5c5c 0dp 1dp 0dp 0dp;
+    font-weight: 500;
+    decorator: ninepatch(slot, slot-inner);
     pointer-events: auto;
 }
 
 select:hover {
-    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #404040 1dp, #303030 100%);
-}
-
-/* While its options are shown */
-select selectvalue:checked {
-    decorator: linear-gradient(to bottom, #292929 0dp, #1d1d1d 100%);
+    decorator: ninepatch(slot-on, slot-on-inner);
 }
 
 select selectvalue {
-    width: 100%;
-    height: 37dp;
-    line-height: 37dp;
-    text-align: center;
+    width: auto;
+    height: 40dp;
+    margin-right: 40dp;
+    padding-left: 14dp;
+    line-height: 40dp;
     white-space: nowrap;
 }
 
 select selectarrow {
-    width: 24dp;
-    height: 37dp;
-    /* Over selectvalue */
-    z-index: 1;
-    decorator: text("›" inherit-color center center);
+    width: 16dp;
+    height: 16dp;
+    padding: 12dp;
+    decorator: image(images/down.tga contain) content-box;
+    image-color: #5feaf0;
 }
 
 select selectbox {
-    margin-left: 275dp;
-    margin-top: -50dp;
-    width: 173dp;
-    padding: 10dp 10dp 4dp 10dp;
-    background: #323232;
-    border-radius: 2dp;
-    box-shadow: #0000000d 0dp 0dp 0dp 2dp, #0000000d 0dp 0dp 0dp 4dp, #0000000d 0dp 0dp 0dp 6dp, #0000000d 0dp 0dp 0dp 8dp, #0000000d 0dp 0dp 0dp 10dp;
+    width: 100%;
+    max-height: 200dp;
+    box-sizing: border-box;
+    padding: 4dp;
+    border: 1dp #707474;
+    background: #141818;
 }
 
 select selectbox option {
     display: block;
     box-sizing: border-box;
-    height: 29dp;
-    margin-bottom: 7dp;
-    padding: 0 9dp;
-    border: 1dp #1d1d1d;
-    border-radius: 2dp;
-    line-height: 27dp;
-    text-align: center;
+    height: 32dp;
+    padding: 0 10dp;
+    line-height: 32dp;
     white-space: nowrap;
-    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #4a4a4a 1dp, #3a3a3a 100%);
-    box-shadow: #5c5c5c 0dp 1dp 0dp 0dp;
 }
 
-select selectbox option:hover {
-    decorator: linear-gradient(to bottom, #5c5c5c 0dp, #5c5c5c 1dp, #404040 1dp, #303030 100%);
-}
-
-select selectbox option:checked {
-    decorator: linear-gradient(to bottom, #292929 0dp, #1d1d1d 100%);
+select selectbox option:hover, select selectbox option:checked {
+    background: #156068;
+    color: #eaffff;
 }
 
 /* Progress bars */
@@ -152,15 +231,13 @@ progress {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    height: 12dp;
-    padding: 1dp;
-    border-radius: 3dp;
-    background: #00000050;
+    height: 10dp;
+    border: 1dp #5c6666;
+    background: #060808;
 }
 
 progress fill {
-    border-radius: 3dp;
-    background: #f0f0f064;
+    background: #27cfd7;
 }
 
 /* Bars to scroll */
@@ -169,14 +246,16 @@ scrollbarvertical {
 }
 
 scrollbarvertical slidertrack {
-    border-radius: 3dp;
-    background: #00000050;
+    background: #060808;
 }
 
 scrollbarvertical sliderbar {
     width: 8dp;
-    border-radius: 3dp;
-    background: #f0f0f064;
+    background: #5c6666;
+}
+
+scrollbarvertical sliderbar:hover {
+    background: #27cfd7;
 }
 
 scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc {

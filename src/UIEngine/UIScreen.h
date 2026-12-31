@@ -98,6 +98,15 @@ class UIScreen {
         void setVisible(const std::string &, bool);
 
         /**
+         * @brief Add a class to an element, or remove it.
+         *
+         * @param std::string id of the element.
+         * @param std::string class.
+         * @param bool true to add it.
+         */
+        void setClass(const std::string &, const std::string &, bool);
+
+        /**
          * @brief Set the options of a list.
          *
          * @param std::string id of the list.

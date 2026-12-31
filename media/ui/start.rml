@@ -14,52 +14,65 @@
             align-items: center;
             justify-content: center;
         }
-        #main, #options, #play {
-            width: 260dp;
-            text-align: center;
-        }
+        #main, #options, #play { width: 358dp; }
         /* The ones above are more specific than the class */
-        #main.hidden, #options.hidden, #play.hidden {
-            display: none;
-        }
-        #frame button {
+        #main.hidden, #options.hidden, #play.hidden { display: none; }
+
+        h1 { text-align: center; }
+        #main button, #options button {
             display: block;
-            width: 260dp;
-            height: 41dp;
-            line-height: 39dp;
-            font-size: 15dp;
+            width: 100%;
         }
         #main button {
-            height: 55dp;
-            line-height: 53dp;
-            font-size: 21dp;
-            margin-bottom: 25dp;
+            height: 62dp;
+            margin-top: 22dp;
+            line-height: 62dp;
+            font-size: 24dp;
         }
-        #main button.last { margin-bottom: 1dp; }
+        #main button:first-child { margin-top: 0; }
 
-        h1 {
-            display: block;
-            height: 28dp;
-            line-height: 28dp;
-            font-size: 21dp;
-        }
         p {
-            height: 18dp;
-            line-height: 18dp;
-            font-size: 14dp;
+            margin-top: 8dp;
+            margin-bottom: 3dp;
+            line-height: 17dp;
+            color: #c3cfcf;
         }
-        #options h1, #options p { margin-bottom: 5dp; }
-        #options select { margin-bottom: 6dp; }
-        #play h1, #play p { margin-bottom: 7dp; }
-        #play select, #start { margin-bottom: 8dp; }
+        #options button { margin-top: 12dp; }
+
+        .pair {
+            display: flex;
+            margin-top: 12dp;
+        }
+        .pair button { flex: 1 1 0; }
+        .pair button:last-child { margin-left: 10dp; }
+
+        .pair .race {
+            position: relative;
+            height: 128dp;
+            padding: 8dp 8dp 6dp 8dp;
+            line-height: 20dp;
+        }
+        .race .hall {
+            display: block;
+            width: 86dp;
+            height: 86dp;
+            margin: 0 auto;
+        }
+        .race .emblem {
+            position: absolute;
+            right: 12dp;
+            top: 12dp;
+            width: 28dp;
+            height: 28dp;
+        }
     </style>
 </head>
 <body>
     <div id="frame">
         <div id="main">
-            <button id="open-play">Play</button>
+            <button id="open-play" class="on">Play</button>
             <button id="open-options">Options</button>
-            <button id="quit" class="last">Quit</button>
+            <button id="quit">Quit</button>
         </div>
         <div id="options" class="hidden">
             <h1>Options</h1>
@@ -72,13 +85,17 @@
             <button id="accept">Accept changes</button>
         </div>
         <div id="play" class="hidden">
-            <h1>Game options</h1>
-            <p>Select a race</p>
-            <select id="race"></select>
+            <h1>Select a race</h1>
+            <div class="pair">
+                <button id="Drorania" class="slot race"><img class="hall" src="images/Drorania/MainBuilding.tga"/><img class="emblem" src="images/Drorania/emblem.tga"/>Drorania</button>
+                <button id="Kaonov" class="slot race"><img class="hall" src="images/Kaonov/MainBuilding.tga"/><img class="emblem" src="images/Kaonov/emblem.tga"/>Kaonov</button>
+            </div>
             <p>Select a map</p>
             <select id="map"></select>
-            <button id="start">Start match</button>
-            <button id="back">Main menu</button>
+            <div class="pair">
+                <button id="back">Main menu</button>
+                <button id="start" class="on">Start match</button>
+            </div>
         </div>
     </div>
 </body>

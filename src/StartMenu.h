@@ -31,6 +31,8 @@ class StartMenu : public UIScreen {
         // Save the options and use them
         void acceptOptions();
         void chooseRace(i32);
+        // Light the button of the chosen race. Their ids are the names of the races
+        void showRace();
         void chooseMap(i32);
 
         std::vector<std::string> races;

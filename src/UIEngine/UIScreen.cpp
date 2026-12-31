@@ -95,8 +95,12 @@ void UIScreen::onChange(const std::string &id, std::function<void()> action) {
 }
 
 void UIScreen::setVisible(const std::string &id, bool visible) {
+    setClass(id, "hidden", !visible);
+}
+
+void UIScreen::setClass(const std::string &id, const std::string &name, bool active) {
     Rml::Element *element = getElement(id);
-    if (element != nullptr) element -> SetClass("hidden", !visible);
+    if (element != nullptr) element -> SetClass(name, active);
 }
 
 void UIScreen::setOptions(const std::string &id, const std::vector<std::string> &options, i32 selected) {

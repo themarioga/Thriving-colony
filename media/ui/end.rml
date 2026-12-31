@@ -2,15 +2,17 @@
 <head>
     <title>End of the match</title>
     <link type="text/rcss" href="common.rcss"/>
-    <style>
-        #result { position: absolute; left: 0; top: 0; }
-        #menu { position: absolute; left: 600dp; top: 300dp; }
-        #quit { position: absolute; left: 600dp; top: 400dp; }
-    </style>
 </head>
 <body>
-    <div id="result"></div>
-    <button id="menu">Main menu</button>
-    <button id="quit">Quit</button>
+    <div class="dialog empty">
+        <div class="box">
+            <img class="crystals" src="images/crystals.tga"/>
+            <div class="panel grain">
+                <h1 id="result"></h1>
+                <button id="menu" class="on">Main menu</button>
+                <button id="quit">Quit</button>
+            </div>
+        </div>
+    </div>
 </body>
 </rml>

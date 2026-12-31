@@ -3,27 +3,24 @@
     <title>Pause</title>
     <link type="text/rcss" href="common.rcss"/>
     <style>
-        #pause {
-            left: 50%;
-            top: 50%;
-            width: 400dp;
-            height: 300dp;
-            margin-left: -200dp;
-            margin-top: -150dp;
-            text-align: center;
-        }
-        #pause .row {
-            height: 26dp;
-            margin-bottom: 6dp;
+        /* It covers the match, and its buttons can not be clicked */
+        #veil {
+            background: #060c0db8;
+            pointer-events: auto;
         }
     </style>
 </head>
 <body>
-    <div id="pause" class="panel">
-        <div class="title">Game paused</div>
-        <div class="row"><button id="resume">Resume game</button></div>
-        <div class="row"><button id="menu">Main menu</button></div>
-        <div class="row"><button id="quit">Quit</button></div>
+    <div id="veil" class="dialog">
+        <div class="box">
+            <img class="crystals" src="images/crystals.tga"/>
+            <div id="pause" class="panel grain">
+                <h1>Game paused</h1>
+                <button id="resume" class="on">Resume game</button>
+                <button id="menu">Main menu</button>
+                <button id="quit">Quit</button>
+            </div>
+        </div>
     </div>
 </body>
 </rml>

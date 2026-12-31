@@ -1,6 +1,6 @@
 # Rediseño de la interfaz: plan
 
-Estado: en marcha. Terminadas las fases 0 y 1. Qué se hace y por qué está en [spec.md](spec.md).
+Estado: en marcha. Terminadas las fases 0, 1 y 2. Qué se hace y por qué está en [spec.md](spec.md).
 
 ## Reglas
 
@@ -42,13 +42,20 @@ Va primero porque decide si los marcos y los iconos funcionan. Todavía no cambi
 
 ## Fase 2. Estilo común, menú y pausa
 
-- [ ] `common.rcss`: colores, letras, panel, botón, casilla, listas, barras de progreso y de desplazamiento.
-- [ ] `start.rml` y tarjetas de raza en `StartMenu`.
-- [ ] `pause.rml`, con el velo que recibe los clics.
-- [ ] `end.rml` y `loading.rml`, con el estilo de la pausa.
-- [ ] Repasar `hud.rml` lo justo para que la partida siga usable con el estilo nuevo.
+- [x] `common.rcss`: colores, letras, panel, botón, casilla, listas, barras de progreso y de desplazamiento.
+- [x] `start.rml` y tarjetas de raza en `StartMenu`.
+- [x] `pause.rml`, con el velo que recibe los clics.
+- [x] `end.rml` y `loading.rml`, con el estilo de la pausa.
+- [x] Repasar `hud.rml` lo justo para que la partida siga usable con el estilo nuevo.
 
 **Comprobar:** criterios 1 a 3 en estas pantallas, y el 8. Empezar partida con las dos razas y los tres mapas, cambiar de idioma y volver al menú conservando raza y mapa.
+
+**Resultado (31-12-2026):**
+
+- Comprobado en español e inglés, a 1280x720 y 1920x1080, y también en ventanas de 1280x960, 1280x800 y 1720x720. RmlUi no da avisos.
+- Partida con las dos razas y los tres mapas, y cambio de idioma y resolución, sin fallos con AddressSanitizer.
+- En pausa, los clics no llegan al mapa ni a los botones del HUD.
+- El HUD y el panel de ciudad solo han cambiado de estilo. Sus botones pequeños se rehacen en las fases 3 y 4.
 
 ## Fase 3. Partida
 

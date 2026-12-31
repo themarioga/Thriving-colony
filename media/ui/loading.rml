@@ -3,20 +3,18 @@
     <title>Loading</title>
     <link type="text/rcss" href="common.rcss"/>
     <style>
-        #loading {
-            left: 50%;
-            top: 50%;
-            width: 70dp;
-            height: 18dp;
-            margin-left: -35dp;
-            margin-top: -9dp;
-            padding-top: 3dp;
-        }
+        #loading { padding: 24dp 28dp; }
+        #progress { height: 14dp; }
     </style>
 </head>
 <body>
-    <div id="loading" class="panel" data-model="loading">
-        <progress id="progress" max="1" data-attr-value="progress"></progress>
+    <div class="dialog empty">
+        <div class="box">
+            <img class="crystals" src="images/crystals.tga"/>
+            <div id="loading" class="panel grain" data-model="loading">
+                <progress id="progress" max="1" data-attr-value="progress"></progress>
+            </div>
+        </div>
     </div>
 </body>
 </rml>

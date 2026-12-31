@@ -51,9 +51,11 @@ void StartMenu::setContent() {
     onClick("accept", [this] { playClick(); acceptOptions(); });
 
     //Play
-    setOptions("race", races, race);
+    for (i32 i = 0; i < (i32)races.size(); i++) {
+        onClick(races[i], [this, i] { playClick(); chooseRace(i); showRace(); });
+    }
+    showRace();
     setOptions("map", maps, map);
-    onChange("race", [this] { playClick(); chooseRace(getSelected("race")); });
     onChange("map", [this] { playClick(); chooseMap(getSelected("map")); });
     onClick("start", [] { playClick(); Game::Instance() -> changeState(Enumeration::State::GameState); });
     onClick("back", [this] { playClick(); showMenu("main"); });
@@ -77,6 +79,10 @@ void StartMenu::chooseRace(i32 r) {
     if (r < 0 || r >= (i32)races.size()) return;
     race = r;
     Game::Instance() -> getGameState() -> getMap() -> setBreeds(races[r], races[r] == "Drorania" ? "Kaonov" : "Drorania");
+}
+
+void StartMenu::showRace() {
+    for (i32 i = 0; i < (i32)races.size(); i++) setClass(races[i], "on", i == race);
 }
 
 void StartMenu::chooseMap(i32 m) {
