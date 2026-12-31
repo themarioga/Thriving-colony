@@ -1,6 +1,6 @@
 # Rediseño de la interfaz: plan
 
-Estado: en marcha. Terminadas las fases 0 a 3. Qué se hace y por qué está en [spec.md](spec.md).
+Estado: en marcha. Terminadas las fases 0 a 4. Qué se hace y por qué está en [spec.md](spec.md).
 
 ## Reglas
 
@@ -80,12 +80,21 @@ Va primero porque decide si los marcos y los iconos funcionan. Todavía no cambi
 
 ## Fase 4. Panel de la ciudad
 
-- [ ] Panel a la derecha, con sus cuatro pestañas.
-- [ ] Tropas guardadas en casillas, con la elegida y desplazamiento, en lugar de la lista.
-- [ ] Filas de unidades con coste, en gris si no se puede pagar o la cola está llena.
-- [ ] Mapa activo con el panel abierto, en `GameState::Input`.
+- [x] Panel a la derecha, con sus cuatro pestañas.
+- [x] Tropas guardadas en casillas, con la elegida y desplazamiento, en lugar de la lista.
+- [x] Filas de unidades con coste, en gris si no se puede pagar o la cola está llena.
+- [x] Mapa activo con el panel abierto, en `GameState::Input`.
 
 **Comprobar:** criterios 1 a 3 en el panel, y 7 y 12. Entrenar las siete unidades, desplegar una, desplegar todas y retirarlas, con las dos razas. Con el panel abierto: pulsar otro edificio cambia de pestaña, Escape lo cierra y un segundo Escape pausa.
+
+**Resultado (31-12-2026):**
+
+- Con las dos razas: entrenar las siete unidades, llegar a 20 tropas, elegir la última con la rueda y desplegarla. Desplegar todas y retirarlas, solo con Drorania.
+- Con el panel abierto se mueve la cámara, hay zoom y se dan órdenes. Los clics y la rueda sobre el panel no llegan al mapa.
+- Pulsar los cuatro edificios cambia a su pestaña, y pulsar el suelo no cierra el panel. Escape lo cierra, y un segundo Escape pausa.
+- Las pruebas de la interfaz pasan con AddressSanitizer.
+- Los botones de desplegar siguen cerrando el panel, como antes.
+- Añadido: si faltan ciudadanos para una unidad, su fila los muestra en rojo, y la ayuda dice cuántos cuesta. Sin eso, la fila se apagaba sin motivo a la vista.
 
 ## Fase 5. Cierre
 

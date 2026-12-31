@@ -116,11 +116,6 @@ class UIScreen {
         void setOptions(const std::string &, const std::vector<std::string> &, i32);
 
         /**
-         * @brief Select an option of a list by its position.
-         */
-        void setSelected(const std::string &, i32);
-
-        /**
          * @brief Get the position of the selected option of a list, or -1.
          */
         i32 getSelected(const std::string &) const;

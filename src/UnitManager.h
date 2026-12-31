@@ -119,6 +119,11 @@ class UnitManager{
          */
         bool isTroopSelected();
 		
+        /**
+         * @brief Get if the buildings that train a unit can not train another one until they finish. Each one trains one at a time.
+         */
+        bool isQueueFull(std::string);
+
         /** 
          * @brief Responsible for managing calls to isSolvent() for the human player, registering the type of the desired unit and sending the aforementhioned method the prices.
 		 * 

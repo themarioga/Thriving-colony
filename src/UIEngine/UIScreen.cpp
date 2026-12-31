@@ -114,11 +114,6 @@ void UIScreen::setOptions(const std::string &id, const std::vector<std::string> 
     list -> SetSelection(selected);
 }
 
-void UIScreen::setSelected(const std::string &id, i32 selected) {
-    Rml::ElementFormControlSelect *list = getList(id);
-    if (list != nullptr) list -> SetSelection(selected);
-}
-
 i32 UIScreen::getSelected(const std::string &id) const {
     Rml::ElementFormControlSelect *list = getList(id);
     return list != nullptr ? list -> GetSelection() : -1;

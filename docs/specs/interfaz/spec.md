@@ -88,7 +88,7 @@ Medidas en `dp`, para 1280×720.
 
 - A la derecha: 366×496, a 14 del borde y 72 de arriba. Cuatro pestañas con icono y botón de cerrar.
 - **Principal:** las tropas guardadas en casillas, tres por fila, con desplazamiento si no caben. Una siempre está elegida; al desplegarla o perderla se elige otra. Debajo, los tres botones de ahora.
-- **Cuartel, establo y taller:** una fila por unidad, con icono, nombre y coste, y la cola con su progreso. Si no se puede pagar, o la cola está llena, la fila sale en gris.
+- **Cuartel, establo y taller:** una fila por unidad, con icono, nombre y coste, y la cola con su progreso. Si no se puede pagar, o la cola está llena, la fila sale en gris. Si faltan ciudadanos, salen en rojo junto al coste.
 - Sin el edificio, se conserva «Este edificio no está activo aún».
 - **El mapa sigue activo** con el panel abierto: cámara, selección y órdenes. Pulsar otro edificio propio con pestaña cambia a la suya. Pulsar en otro sitio no cierra el panel.
 - Escape cierra el panel; si ya está cerrado, pausa la partida.

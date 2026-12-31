@@ -28,21 +28,19 @@ void GameState::Input() {
 
     if (gamePaused) return;
 
-    if (Hud::Instance() -> getPopUpOpen()) {
-        IO::Instance() -> getMouse() -> changeCustomIcon(0);
-        map -> getCamera() -> stopRotating();
-        if (escape) Hud::Instance() -> hidePopup();
-    } else {
-        map -> Input();
+    map -> Input();
 
-        if (escape) {
-            IO::Instance() -> getMouse() -> changeCustomIcon(0);
-            // While the game is paused, the camera does not know if the button is released
-            map -> getCamera() -> stopRotating();
-            pauseMenu = new PauseMenu();
-            gamePaused = true;
-            IO::Instance() -> setTimersPaused(true);
-        }
+    if (!escape) return;
+
+    if (Hud::Instance() -> getPopUpOpen()) {
+        Hud::Instance() -> hidePopup();
+    } else {
+        IO::Instance() -> getMouse() -> changeCustomIcon(0);
+        // While the game is paused, the camera does not know if the button is released
+        map -> getCamera() -> stopRotating();
+        pauseMenu = new PauseMenu();
+        gamePaused = true;
+        IO::Instance() -> setTimersPaused(true);
     }
 }
 

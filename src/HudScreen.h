@@ -66,6 +66,7 @@ class HudScreen : public UIScreen {
             std::string tooltip;
             i32 metal;
             i32 crystal;
+            i32 citizens;
             // Pictures when it can be paid and when it can not
             std::string icon;
             std::string iconOff;
@@ -74,6 +75,7 @@ class HudScreen : public UIScreen {
             // What there is not enough of
             bool metalMissing;
             bool crystalMissing;
+            bool citizensMissing;
         };
 
         struct Group {
@@ -86,6 +88,7 @@ class HudScreen : public UIScreen {
         struct QueuedTroop {
             i32 id;
             std::string name;
+            std::string icon;
             // From 0 to 100
             i32 progress;
         };
@@ -93,6 +96,8 @@ class HudScreen : public UIScreen {
         // Building that trains troops
         struct Trainer {
             std::string type;
+            std::string name;
+            std::string icon;
             bool active;
             std::vector<Button> units;
             std::vector<QueuedTroop> queue;
@@ -101,6 +106,7 @@ class HudScreen : public UIScreen {
         struct HallTroop {
             i32 id;
             std::string name;
+            std::string icon;
         };
 
         void createButtons();
@@ -110,8 +116,6 @@ class HudScreen : public UIScreen {
         // What the buttons do
         void pressButton(const std::string &);
         void pressCity(const std::string &);
-        // Fill the list of troops of the town hall
-        void showHall();
 
         i32 metal, crystal, people, citizens, warriors, happiness;
         std::string toast;
@@ -129,6 +133,8 @@ class HudScreen : public UIScreen {
         i32 tab;
         std::vector<Trainer> trainers;
         std::vector<HallTroop> hall;
+        // Id of the troop of the town hall that would be deployed. There is always one if there are troops
+        i32 chosenTroop;
 };
 
 #endif

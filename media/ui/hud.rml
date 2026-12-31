@@ -3,19 +3,6 @@
     <title>HUD</title>
     <link type="text/rcss" href="common.rcss"/>
     <style>
-        .title {
-            height: 30dp;
-            font-family: "Chakra Petch";
-            font-weight: bold;
-            line-height: 30dp;
-            text-align: center;
-            color: #5feaf0;
-        }
-        #city button {
-            height: 26dp;
-            line-height: 26dp;
-            font-size: 13dp;
-        }
         /* Bar over the top edge of the window. It grows if the numbers do not fit */
         #top {
             position: absolute;
@@ -154,8 +141,9 @@
         }
         .costs img.crystal { image-color: #5feaf0; }
         .costs .missing { color: #ff9d8a; }
+        .costs .missing img { image-color: #ff9d8a; }
         /* What can not be paid. Its picture is already grey */
-        .buy.no .name { color: #9aa5a5; }
+        .no .name { color: #9aa5a5; }
         .buy.expand.no .icon { image-color: #6b7474; }
 
         #open-city {
@@ -202,63 +190,154 @@
             image-color: #5feaf0;
         }
 
+        /* On the right, so that the map can be seen and used */
         #city {
-            left: 50%;
-            top: 50%;
-            width: 350dp;
-            min-height: 300dp;
-            margin-left: -175dp;
-            margin-top: -150dp;
-            padding-bottom: 15dp;
+            right: 14dp;
+            top: 72dp;
+            width: 366dp;
+            height: 496dp;
+            padding: 16dp 20dp;
         }
+        #city h1 {
+            height: 44dp;
+            font-size: 20dp;
+            line-height: 44dp;
+        }
+        #city h2 {
+            flex: 0 0 auto;
+            margin: 4dp 0 6dp 0;
+        }
+        #close-city {
+            position: absolute;
+            right: 20dp;
+            top: 16dp;
+            width: 44dp;
+            height: 44dp;
+            padding: 0;
+            line-height: 42dp;
+        }
+        #close-city img {
+            width: 16dp;
+            height: 16dp;
+            vertical-align: -2dp;
+        }
+
         #tabs {
-            height: 19dp;
-            margin-top: 9dp;
-            text-align: center;
-            white-space: nowrap;
+            display: flex;
+            justify-content: space-between;
+            margin: 10dp 0;
         }
-        #city #tabs button {
-            height: 19dp;
-            margin: 0;
-            padding: 0 9dp;
+        #tabs button {
+            width: 78dp;
+            height: 72dp;
+            padding: 5dp 0 0 0;
+            font-size: 13dp;
+            font-weight: 600;
             line-height: 18dp;
         }
-        .page {
-            margin: 0 15dp;
-            padding: 19dp 19dp 21dp 19dp;
+        #tabs img {
+            display: block;
+            width: 42dp;
+            height: 42dp;
+            margin: 0 auto;
         }
-        .page button {
+
+        .page {
+            display: flex;
+            flex-direction: column;
+            height: 328dp;
+        }
+        .page p { line-height: 22dp; }
+
+        /* Troops in the town hall, three in each row */
+        #hall {
+            display: flex;
+            flex: 0 1 auto;
+            flex-wrap: wrap;
+            max-height: 148dp;
+            margin: 0 -2dp;
+            overflow: hidden auto;
+        }
+        #hall > div {
+            box-sizing: border-box;
+            width: 33.3%;
+            height: 92dp;
+            padding: 0 2dp 4dp 2dp;
+        }
+        #hall button {
             display: block;
             width: 100%;
-            margin-bottom: 7dp;
+            height: 88dp;
+            padding: 5dp 2dp 0 2dp;
+            font-size: 12.5dp;
+            line-height: 14dp;
+            white-space: normal;
         }
-        .content { margin: 21dp 15dp 14dp 15dp; }
+        #hall img {
+            display: block;
+            width: 46dp;
+            height: 46dp;
+            margin: 0 auto 4dp auto;
+        }
+        .order {
+            display: block;
+            flex: 0 0 auto;
+            width: 100%;
+            margin-top: 6dp;
+        }
 
-        #hall {
-            width: 280dp;
-            height: 25dp;
-            margin-bottom: 7dp;
-            font-size: 12.13dp;
+        .unit {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            width: 100%;
+            height: 62dp;
+            margin-bottom: 6dp;
+            padding: 4dp 14dp 4dp 10dp;
+            line-height: 17dp;
         }
-        #hall selectvalue, #hall selectarrow {
-            height: 23dp;
-            line-height: 23dp;
+        .unit .icon {
+            flex: 0 0 auto;
+            width: 50dp;
+            height: 50dp;
         }
-        /* Out of the panel */
-        #hall selectbox {
-            max-height: 300dp;
-            margin-left: 330dp;
-            margin-top: -40dp;
+        .unit .name {
+            flex: 1 1 0;
+            margin: 0 10dp;
+            font-size: 14dp;
+            text-align: left;
+            white-space: normal;
+        }
+        .unit .costs {
+            flex: 0 0 auto;
+            margin: 0;
+            font-size: 13dp;
         }
 
         .queue {
-            height: 50dp;
+            flex: 1 1 0;
+            min-height: 0;
             overflow: hidden auto;
-            text-align: center;
         }
-        .queue progress {
-            width: 70dp;
-            margin: 6dp auto;
+        .queue > div {
+            display: flex;
+            align-items: center;
+            height: 36dp;
+        }
+        .queue img {
+            flex: 0 0 auto;
+            width: 30dp;
+            height: 30dp;
+            margin-right: 10dp;
+        }
+        .queue .troop {
+            flex: 1 1 0;
+            margin-right: 4dp;
+        }
+        .queue p {
+            margin-bottom: 4dp;
+            font-size: 13dp;
+            line-height: 15dp;
         }
     </style>
 </head>
@@ -288,7 +367,7 @@
                         </div>
                     </div>
                 </div>
-                <button id="open-city" class="slot" data-if="panel_visible" tooltip="Open your panel to manage your city." data-event-click="press('panel')">
+                <button id="open-city" class="slot" data-class-on="city_open" data-if="panel_visible" tooltip="Open your panel to manage your city." data-event-click="press('panel')">
                     <img data-attr-src="hall_icon"/>
                     <span data-if="!city_open">Open Panel</span>
                     <span data-if="city_open">Close Panel</span>
@@ -301,25 +380,39 @@
                 </button>
             </div>
         </div>
-        <div id="city" class="panel" data-if="city_open">
-            <div class="title">Building viewer</div>
-            <div id="tabs"><button data-class-on="tab == 0" data-event-click="tab = 0">Main Building</button><button data-class-on="tab == 1" data-event-click="tab = 1">Barrack</button><button data-class-on="tab == 2" data-event-click="tab = 2">Barn</button><button data-class-on="tab == 3" data-event-click="tab = 3">Workshop</button></div>
-            <div class="page" data-if="tab == 0">
-                <button tooltip="Close popup" data-event-click="city('close')">Close</button>
-                <select id="hall"></select>
-                <button tooltip="Deploy your selected unit onto the map" data-event-click="city('deploy')">Deploy selected troop</button>
-                <button tooltip="Deploy all your units onto the map" data-event-click="city('deploy_all')">Deploy all troops</button>
-                <button tooltip="Retract your units back into your town hall" data-event-click="city('retract')">Retract all troops</button>
+        <div id="city" class="panel grain" data-if="city_open">
+            <h1>Building viewer</h1>
+            <button id="close-city" tooltip="Close popup" data-event-click="city('close')"><img src="images/close.tga"/></button>
+            <div id="tabs">
+                <button class="slot" data-class-on="tab == 0" data-event-click="tab = 0"><img data-attr-src="hall_icon"/><span>Main</span></button>
+                <button class="slot" data-for="trainer, i : trainers" data-class-on="tab == i + 1" data-event-click="tab = i + 1"><img data-attr-src="trainer.icon"/><span>{{ trainer.name }}</span></button>
             </div>
-            <div class="page" data-for="trainer, i : trainers" data-if="tab == i + 1">
-                <button tooltip="Close popup" data-event-click="city('close')">Close</button>
-                <p class="content" data-if="!trainer.active">This building is not active yet</p>
-                <div class="content" data-if="trainer.active">
-                    <button data-for="unit : trainer.units" data-attr-tooltip="unit.tooltip" data-attr-tooltip-title="unit.text" data-attr-tooltip-metal="unit.metal" data-attr-tooltip-crystal="unit.crystal" data-event-click="train(unit.type)">{{ unit.text }}</button>
+            <div class="page" data-if="tab == 0">
+                <h2>Troops in the building</h2>
+                <div id="hall">
+                    <div data-for="troop : hall"><button class="slot" data-class-on="troop.id == chosen_troop" data-event-click="chosen_troop = troop.id"><img data-attr-src="troop.icon"/><span>{{ troop.name }}</span></button></div>
+                </div>
+                <button class="order" tooltip="Deploy your selected unit onto the map" data-event-click="city('deploy')">Deploy selected troop</button>
+                <button class="order" tooltip="Deploy all your units onto the map" data-event-click="city('deploy_all')">Deploy all troops</button>
+                <button class="order" tooltip="Retract your units back into your town hall" data-event-click="city('retract')">Retract all troops</button>
+            </div>
+            <div data-for="trainer, i : trainers" data-if="tab == i + 1">
+                <p data-if="!trainer.active">This building is not active yet</p>
+                <div class="page" data-if="trainer.active">
+                    <h2>Create troops</h2>
+                    <button class="slot unit" data-for="unit : trainer.units" data-class-no="!unit.affordable" data-attr-tooltip="unit.tooltip" data-attr-tooltip-title="unit.text" data-attr-tooltip-metal="unit.metal" data-attr-tooltip-crystal="unit.crystal" data-event-click="train(unit.type)">
+                        <img class="icon" data-attr-src="unit.affordable ? unit.icon : unit.icon_off"/>
+                        <span class="name">{{ unit.text }}</span>
+                        <span class="costs"><span data-class-missing="unit.metal_missing"><img src="images/metal.tga"/>{{ unit.metal }}</span><span data-if="unit.crystal > 0" data-class-missing="unit.crystal_missing"><img class="crystal" src="images/crystal.tga"/>{{ unit.crystal }}</span><span class="missing" data-if="unit.citizens_missing"><img src="images/citizens.tga"/>{{ unit.citizens }}</span></span>
+                    </button>
+                    <h2 data-if="trainer.queue.size > 0">In queue</h2>
                     <div class="queue">
                         <div data-for="troop : trainer.queue">
-                            <p>{{ troop.name }}</p>
-                            <progress max="100" data-attr-value="troop.progress"></progress>
+                            <img data-attr-src="troop.icon"/>
+                            <div class="troop">
+                                <p>{{ troop.name }}</p>
+                                <progress max="100" data-attr-value="troop.progress"></progress>
+                            </div>
                         </div>
                     </div>
                 </div>

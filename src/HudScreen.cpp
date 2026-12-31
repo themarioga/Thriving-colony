@@ -13,18 +13,19 @@ struct UnitTexts {
     // Where it is trained
     const char *trainer;
     const char *name;
-    const char *button;
+    // For the boxes of the town hall
+    const char *shortName;
     const char *description;
 };
 
 static const UnitTexts UNITS[] = {
-    {"StandardM", "Barrack", "Melee footman", "Create melee footman", "Create a melee unit that moves around by feet"},
-    {"StandardR", "Barrack", "Ranged footman", "Create ranged footman", "Create a ranged unit that moves around by feet"},
-    {"AdvancedM", "Barn", "Mounted melee unit", "Create mounted melee unit", "Create a melee unit that rides a mighty beast"},
-    {"AdvancedR", "Barn", "Mounted ranged unit", "Create mounted ranged unit", "Create a ranged unit that rides a mighty beast"},
-    {"Idol", "Barn", "Idol", "Create idol", "Create a overwhelmingly powerful creature to destroy your enemies"},
-    {"Desintegrator", "Workshop", "Ram", "Create ram", "Create a ram that specializes in destroying buildings"},
-    {"Launcher", "Workshop", "Catapult", "Create catapult", "Create a catapult that heavy area of damage"},
+    {"StandardM", "Barrack", "Melee footman", "Melee", "Create a melee unit that moves around by feet"},
+    {"StandardR", "Barrack", "Ranged footman", "Ranged", "Create a ranged unit that moves around by feet"},
+    {"AdvancedM", "Barn", "Mounted melee unit", "Mounted melee unit", "Create a melee unit that rides a mighty beast"},
+    {"AdvancedR", "Barn", "Mounted ranged unit", "Mounted ranged unit", "Create a ranged unit that rides a mighty beast"},
+    {"Idol", "Barn", "Idol", "Idol", "Create a overwhelmingly powerful creature to destroy your enemies"},
+    {"Desintegrator", "Workshop", "Ram", "Ram", "Create a ram that specializes in destroying buildings"},
+    {"Launcher", "Workshop", "Catapult", "Catapult", "Create a catapult that heavy area of damage"},
 };
 
 static const UnitTexts *findUnit(const std::string &type) {
@@ -58,6 +59,7 @@ HudScreen::HudScreen() {
     barOpen = true;
     cityOpen = false;
     tab = 0;
+    chosenTroop = -1;
     createButtons();
 
     open("media/ui/hud.rml", "hud", [this](Rml::DataModelConstructor &model) {
@@ -75,12 +77,14 @@ HudScreen::HudScreen() {
             button.RegisterMember("tooltip", &Button::tooltip);
             button.RegisterMember("metal", &Button::metal);
             button.RegisterMember("crystal", &Button::crystal);
+            button.RegisterMember("citizens", &Button::citizens);
             button.RegisterMember("icon", &Button::icon);
             button.RegisterMember("icon_off", &Button::iconOff);
             button.RegisterMember("visible", &Button::visible);
             button.RegisterMember("affordable", &Button::affordable);
             button.RegisterMember("metal_missing", &Button::metalMissing);
             button.RegisterMember("crystal_missing", &Button::crystalMissing);
+            button.RegisterMember("citizens_missing", &Button::citizensMissing);
         }
         model.RegisterArray<std::vector<Button>>();
 
@@ -98,17 +102,29 @@ HudScreen::HudScreen() {
 
         if (auto troop = model.RegisterStruct<QueuedTroop>()) {
             troop.RegisterMember("name", &QueuedTroop::name);
+            troop.RegisterMember("icon", &QueuedTroop::icon);
             troop.RegisterMember("progress", &QueuedTroop::progress);
         }
         model.RegisterArray<std::vector<QueuedTroop>>();
 
         if (auto trainer = model.RegisterStruct<Trainer>()) {
+            trainer.RegisterMember("name", &Trainer::name);
+            trainer.RegisterMember("icon", &Trainer::icon);
             trainer.RegisterMember("active", &Trainer::active);
             trainer.RegisterMember("units", &Trainer::units);
             trainer.RegisterMember("queue", &Trainer::queue);
         }
         model.RegisterArray<std::vector<Trainer>>();
         model.Bind("trainers", &trainers);
+
+        if (auto troop = model.RegisterStruct<HallTroop>()) {
+            troop.RegisterMember("id", &HallTroop::id);
+            troop.RegisterMember("name", &HallTroop::name);
+            troop.RegisterMember("icon", &HallTroop::icon);
+        }
+        model.RegisterArray<std::vector<HallTroop>>();
+        model.Bind("hall", &hall);
+        model.Bind("chosen_troop", &chosenTroop);
         model.Bind("city_open", &cityOpen);
         model.Bind("tab", &tab);
 
@@ -120,19 +136,18 @@ HudScreen::HudScreen() {
         });
     });
     updateResources();
-    showHall();
 }
 
 void HudScreen::createButtons() {
-    auto button = [](const std::string &type, const std::string &text, const std::string &tooltip, i32 metal, i32 crystal) {
-        return Button{type, text, tooltip, metal, crystal, iconPath(type), iconPath(type + "-off"), false, true, false, false};
+    auto button = [](const std::string &type, const std::string &text, const std::string &tooltip, i32 metal, i32 crystal, i32 citizens) {
+        return Button{type, text, tooltip, metal, crystal, citizens, iconPath(type), iconPath(type + "-off"), false, true, false, false, false};
     };
     auto building = [&button](const char *type, const char *text, const char *description) {
         const BuildingData &data = Human::Instance() -> getBuildingManager() -> getBuildingData(type);
-        return button(type, tr(text), buildingTooltip(type, tr(description)), data.metalCost, data.crystalCost);
+        return button(type, tr(text), buildingTooltip(type, tr(description)), data.metalCost, data.crystalCost, 0);
     };
 
-    Button expand = button("expandableTerrain", tr("Expand"), tr("Purchase a terrain expansion that will allow you to build a bigger city."), Player::EXPANSION_COST, 0);
+    Button expand = button("expandableTerrain", tr("Expand"), tr("Purchase a terrain expansion that will allow you to build a bigger city."), Player::EXPANSION_COST, 0, 0);
     expand.icon = expand.iconOff = "images/expand.tga";
 
     groups = {
@@ -160,11 +175,13 @@ void HudScreen::createButtons() {
 
     // In the order of their tabs
     for (const char *type : {"Barrack", "Barn", "Workshop"}) {
-        Trainer trainer = {type, false, {}, {}};
+        Trainer trainer = {type, tr(type), iconPath(type), false, {}, {}};
         for (const UnitTexts &u : UNITS) {
             if (trainer.type != u.trainer) continue;
             const UnitData &data = Human::Instance() -> getUnitManager() -> getUnitData(u.type);
-            trainer.units.push_back(button(u.type, tr(u.button), tr(u.description), data.metalCost, data.crystalCost));
+            std::string tooltip = tr(u.description);
+            if (data.citizensVariation > 0) tooltip += "\n" + tr("Citizens") + " -" + std::to_string(data.citizensVariation);
+            trainer.units.push_back(button(u.type, tr(u.name), tooltip, data.metalCost, data.crystalCost, data.citizensVariation));
         }
         trainers.push_back(trainer);
     }
@@ -184,11 +201,14 @@ void HudScreen::updateResources() {
 bool HudScreen::updateButton(Button &button, bool affordable) {
     const bool metalMissing = !Human::Instance() -> isSolvent(button.metal, 0, 0);
     const bool crystalMissing = !Human::Instance() -> isSolvent(0, button.crystal, 0);
-    if (button.affordable == affordable && button.metalMissing == metalMissing && button.crystalMissing == crystalMissing) return false;
+    const bool citizensMissing = !Human::Instance() -> isSolvent(0, 0, button.citizens);
+    if (button.affordable == affordable && button.metalMissing == metalMissing && button.crystalMissing == crystalMissing
+        && button.citizensMissing == citizensMissing) return false;
 
     button.affordable = affordable;
     button.metalMissing = metalMissing;
     button.crystalMissing = crystalMissing;
+    button.citizensMissing = citizensMissing;
     return true;
 }
 
@@ -206,7 +226,8 @@ void HudScreen::updateButtons() {
     changed = false;
     for (Trainer &trainer : trainers) {
         for (Button &button : trainer.units) {
-            changed = updateButton(button, human -> getUnitManager() -> checkCanPay(button.type)) || changed;
+            const bool affordable = human -> getUnitManager() -> checkCanPay(button.type) && !human -> getUnitManager() -> isQueueFull(button.type);
+            changed = updateButton(button, affordable) || changed;
         }
     }
     if (changed) dataChanged("trainers");
@@ -252,8 +273,7 @@ void HudScreen::pressCity(const std::string &action) {
     }
 
     if (action == "deploy") {
-        const i32 index = getSelected("hall");
-        if (index >= 0 && index < (i32)hall.size()) Human::Instance() -> getUnitManager() -> startDeployingTroop(hall[index].id);
+        if (!hall.empty()) Human::Instance() -> getUnitManager() -> startDeployingTroop(chosenTroop);
     } else if (action == "deploy_all") {
         Human::Instance() -> getUnitManager() -> startDeployingAllTroops();
     }
@@ -289,36 +309,29 @@ void HudScreen::setBuildingActive(const std::string &type, bool active) {
 void HudScreen::addTroopToHall(i32 id, const std::string &type) {
     const UnitTexts *unit = findUnit(type);
     if (unit == nullptr) return;
-    hall.push_back({id, unit -> name});
-    showHall();
+    if (hall.empty()) setData("chosen_troop", chosenTroop, id);
+    hall.push_back({id, tr(unit -> shortName), iconPath(type)});
+    dataChanged("hall");
 }
 
 void HudScreen::removeTroopFromHall(i32 id) {
-    const i32 selected = getSelected("hall");
-    for (std::size_t i = 0; i < hall.size(); i++) {
-        if (hall[i].id != id) continue;
-        hall.erase(hall.begin() + i);
-        showHall();
-        // The same one is still selected, although now it is in another position
-        if ((i32)i < selected) setSelected("hall", selected - 1);
-        return;
-    }
-}
+    auto troop = std::find_if(hall.begin(), hall.end(), [id](const HallTroop &t) { return t.id == id; });
+    if (troop == hall.end()) return;
 
-void HudScreen::showHall() {
-    std::vector<std::string> names;
-    for (const HallTroop &troop : hall) names.push_back(troop.name);
-    setOptions("hall", names, std::max(getSelected("hall"), 0));
-    setVisible("hall", !hall.empty());
+    troop = hall.erase(troop);
+    dataChanged("hall");
+    // The one that is now in its place
+    if (id == chosenTroop && !hall.empty()) setData("chosen_troop", chosenTroop, troop != hall.end() ? troop -> id : hall.back().id);
 }
 
 void HudScreen::addTroopToQueue(i32 id, const std::string &type) {
     const UnitTexts *unit = findUnit(type);
     if (unit == nullptr) return;
     for (Trainer &trainer : trainers) {
-        if (trainer.type == unit -> trainer) trainer.queue.push_back({id, tr(unit -> name), 0});
+        if (trainer.type == unit -> trainer) trainer.queue.push_back({id, tr(unit -> name), iconPath(type), 0});
     }
     dataChanged("trainers");
+    updateButtons();
 }
 
 void HudScreen::setTroopProgress(i32 id, f32 value) {
@@ -337,4 +350,5 @@ void HudScreen::removeTroopFromQueue(i32 id) {
         trainer.queue.erase(std::remove_if(trainer.queue.begin(), trainer.queue.end(), [id](const QueuedTroop &t) { return t.id == id; }), trainer.queue.end());
     }
     dataChanged("trainers");
+    updateButtons();
 }

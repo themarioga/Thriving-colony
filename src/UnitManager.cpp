@@ -103,11 +103,7 @@ bool UnitManager::createTroop(std::string type) {
     std::map<std::string, UnitData>::iterator it = baseUnits->find(type);
     if (it != baseUnits->end()) {
 		//Check if there are space in the queue
-        if (team == Enumeration::Team::Human) {
-			if (inQueueTroopsByBuilding->at(it->second.buildingType) >= Human::Instance()->getBuildingManager()->getAmount(it->second.buildingType)) return false;
-		} else {
-			if (inQueueTroopsByBuilding->at(it->second.buildingType) >= IA::Instance()->getBuildingManager()->getAmount(it->second.buildingType)) return false;
-		}
+		if (isQueueFull(type)) return false;
 		//Check if can pay it
         if (checkCanPay(type)) {
             Unit *newUnit = new Unit(unitLayer, nextTroopId, team, it->second, this);
@@ -325,6 +321,12 @@ bool UnitManager::checkCanPay(std::string type) {
 			return IA::Instance() -> isSolvent(it->second.metalCost, it->second.crystalCost, it->second.citizensVariation);
 	}
 	return false;
+}
+
+bool UnitManager::isQueueFull(std::string type) {
+	const std::string building = baseUnits->at(type).buildingType;
+	Player *player = team == Enumeration::Team::Human ? (Player*)Human::Instance() : (Player*)IA::Instance();
+	return inQueueTroopsByBuilding->at(building) >= player->getBuildingManager()->getAmount(building);
 }
 
 bool UnitManager::isTroopSelected() {
