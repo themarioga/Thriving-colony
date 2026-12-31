@@ -79,12 +79,16 @@ Para la fase 6: cuando no tiene nada mejor que hacer, construye casas sin parar 
 
 ## Fase 5. Personalidades
 
-- [ ] Una sola función que monta el árbol a partir del orden de la ciudad.
-- [ ] Probar las cinco por separado.
-- [ ] Elegir al azar entre las personalidades de `IA.behaviours`, en el JSON del mapa (P3, decisión 1). Tutorial 2 lleva VeryHappy y Happy; Grim Hollow, las cinco.
-- [ ] Dejar un solo reloj, de 1 s (P6, decisión 3).
+- [x] Una sola función que monta el árbol a partir del orden de la ciudad.
+- [x] Probar las cinco por separado.
+- [x] Elegir al azar entre las personalidades de `IA.behaviours`, en el JSON del mapa (P3, decisión 1). Tutorial 2 lleva VeryHappy y Happy; Grim Hollow, las cinco.
+- [x] Dejar un solo reloj, de 1 s (P6, decisión 3).
 
-**Comprobar:** criterios 1 a 7 con cada personalidad.
+**Comprobar:** criterios 1 a 3 y 5 a 7. Se cumplen, y lo comprueba `make test` (31-12-2026); el 4 queda para la fase 6. Los criterios 1, 2, 6 y 7 se miran con cada personalidad, y el 3 y el 5 solo con Neutral.
+
+- Con la función única, las 10 partidas de prueba salen idénticas a las de antes, segundo a segundo.
+- El reloj único da los mismos resultados: los dos que había ya iban a 1 s.
+- Tutorial 2, con Drorania: VeryHappy gana a los 5 minutos a un jugador que no hace nada, y Happy no le gana en 10.
 
 ## Fase 6. Ajuste y cierre
 

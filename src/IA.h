@@ -5,6 +5,9 @@
 #include "AIEngine/BehaviourTree.h"
 #include "AIEngine/ActiveSelector.h"
 #include <Types.h>
+#include <map>
+#include <string>
+#include <vector>
 
 /**
  * @class IA.
@@ -22,8 +25,10 @@ class IA : public Player {
 
         /**
 		 * @brief Initialize all variables.
+		 * 
+		 * @param behaviours the names of the ones that this map allows. Empty for all of them.
 		 */
-        void Init(std::string _race);
+        void Init(std::string _race, const std::vector<std::string> &behaviours);
 
 		/**
 		 * @brief 
@@ -56,9 +61,16 @@ class IA : public Player {
         void initializeChoices();
 
         /**
-         * @brief Choose the behaviour that is going to have the AI.
+         * @brief Choose at random the behaviour of the AI for this match.
+         * 
+         * @param names the ones that can be chosen. If there is not any known one, all of them can.
          */
-        void chooseBehaviour();
+        static Enumeration::IABehaviour chooseBehaviour(const std::vector<std::string> &names);
+
+        /**
+         * @brief Change the behaviour: the order in which it takes care of the city, and its thresholds.
+         */
+        void setBehaviour(Enumeration::IABehaviour);
         
         /**
          * @brief Set choiceIndex variable as the value passed by parameter.
@@ -94,11 +106,9 @@ class IA : public Player {
         std::string getNextChoice();
 
         /**
-         * @brief Get the choosen beahviour of the AI.
-         * 
-         * @return std::string that will be the value of chosenBehaviour variable.
+         * @brief Get the name of the behaviour, as it is written in the maps.
          */
-        std::string getChosenBehaviour();
+        const std::string& getBehaviourName() const;
 
         /**
          * @brief Get the beahaviour tree of the AI.
@@ -113,38 +123,6 @@ class IA : public Player {
          * @return Pointer to a ActiveSelector that will be the value of rootNode variable.
          */
         ActiveSelector* getRootNode();
-
-        /**
-         * @brief Get the speed at which is going to be update the next choose of the AI.
-         * 
-         * @return True if it updates fast and false in other case.
-         */
-        bool getFast();
-
-        /**
-         * @brief Create a very happy behaviour tree for the AI.
-         */
-        void veryHappyBehaviour();
-
-        /**
-         * @brief Create a happy behaviour tree for the AI.
-         */
-        void happyBehaviour();
-
-        /**
-         * @brief Create a neutral behaviour tree for the AI.
-         */
-        void neutralBehaviour();
-
-        /**
-         * @brief Create a unhappy behaviour tree for the AI.
-         */
-        void unhappyBehaviour();
-
-        /**
-         * @brief Create a very unhappy behaviour tree for the AI.
-         */
-        void veryUnhappyBehaviour();
 
         /**
          * @brief Get the AI's city level plus the city level that is going to recive when all the buildings that are being built finish.
@@ -214,6 +192,18 @@ class IA : public Player {
         virtual ~IA();
 
     private:
+        //What the AI takes care of in its city.
+        enum CityNeed {Services, Resources, Houses, Army};
+
+        struct Personality {
+            std::string name;
+            std::vector<CityNeed> city; //From the most to the least urgent
+        };
+
+        static const std::map<Enumeration::IABehaviour, Personality> PERSONALITIES;
+
+        ActiveSelector* createRootNode(const std::vector<CityNeed> &cityOrder);
+
         //Pointer to the only instance of IA class.
         static IA* instance;
 
@@ -226,23 +216,17 @@ class IA : public Player {
         //Type of behaviour.
         Enumeration::IABehaviour behaviour;
 
-        //Behaviour of the AI.
-        std::string chosenBehaviour;
-
         //All choices the AI can do.
         std::vector<std::string> *choices;
 
         //Current choice of the AI.
         i32 choiceIndex;
 
-        //Determine if the choice of the AI is updated fast or not. True will be the fast mode and false the slow one.
-        bool fast;
+        //Time between decisions.
+        static constexpr f32 UPDATE_SECONDS = 1;
 
-        //Timer used to update fast the AI's choices.
-        Timer* updateFastTimer;
-
-        //Timer used to update slow tha AI's choices.
-        Timer* updateSlowTimer;
+        //Timer used to take the decisions.
+        Timer* updateTimer;
 
         //Happiness of the AI's city that is going to recive when all the buildings that are being built finish.
         i32 happinessInComing;

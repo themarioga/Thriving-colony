@@ -1,6 +1,9 @@
 #include "IA.h"
 #include "Game.h"
 #include <WorldEngine/WorldGeometry.h>
+#include <algorithm>
+#include <iostream>
+#include <random>
 
 #include "GraphicEngine/Window.h"
 #include "Human.h"
@@ -17,6 +20,15 @@
 #include "AIEngine/ARetreat.h"
 
 IA* IA::instance = 0;
+
+// The names are the ones of IA.behaviours, in the maps
+const std::map<Enumeration::IABehaviour, IA::Personality> IA::PERSONALITIES = {
+    {Enumeration::IABehaviour::VeryHappy, {"VeryHappy", {Services, Resources, Houses, Army}}},
+    {Enumeration::IABehaviour::Happy, {"Happy", {Houses, Services, Resources, Army}}},
+    {Enumeration::IABehaviour::Neutral, {"Neutral", {Resources, Houses, Services, Army}}},
+    {Enumeration::IABehaviour::Unhappy, {"Unhappy", {Resources, Army, Houses, Services}}},
+    {Enumeration::IABehaviour::VeryUnhappy, {"VeryUnhappy", {Army, Houses, Resources, Services}}}
+};
 
 IA* IA::Instance() {
     if (instance == 0) {
@@ -36,11 +48,10 @@ IA::~IA() {
     choices -> clear();
     delete choices;
     delete rootNode;
-    delete updateFastTimer;
-    delete updateSlowTimer;
+    delete updateTimer;
 }
 
-void IA::Init(std::string _race) {
+void IA::Init(std::string _race, const std::vector<std::string> &behaviours) {
     Player::Init();
 
     happinessInComing = 0;
@@ -51,28 +62,18 @@ void IA::Init(std::string _race) {
     buildings = new BuildingManager(Enumeration::Team::IA, _race);
     units = new UnitManager(Enumeration::Team::IA, _race);
 
-    // Choose a behaviour
-    chooseBehaviour();
-    // Create a behaviour and a root node and set them up according to the behaviour
     tree = new BehaviourTree();
-    tree -> init(behaviour);
+    rootNode = nullptr;
+    setBehaviour(chooseBehaviour(behaviours));
 
     // Choices for the debugging system
     choiceIndex = 0;
     initializeChoices();
 
-    updateFastTimer = new Timer(1.00, true);
-	updateFastTimer -> setCallback([&]() {
-		rootNode -> Update();
-		updateFastTimer -> restart();
-		updateSlowTimer -> restart();
-	});
-    updateSlowTimer = new Timer(1.00, true);
-	updateSlowTimer -> setCallback([&]() {
-		rootNode -> Update();
-		updateFastTimer -> restart();
-		updateSlowTimer -> restart();
-	});
+    updateTimer = new Timer(UPDATE_SECONDS, true);
+    updateTimer -> setCallback([&]() {
+        rootNode -> Update();
+    });
 }
 
 void IA::Input() {
@@ -84,20 +85,6 @@ void IA::Update() {
 	Player::Update();
     buildings -> updateBuildings();
     units -> updateUnitManager();
-    Vector3<f32> tarPos = Map::Instance() -> getCamera() -> getTargetPosition();
-    Vector2<f32> IAPos = hallPosition.toVector2();
-
-    if (((IAPos . x + 2000 > tarPos.x && IAPos . x - 2000 < tarPos.x) && (IAPos . y + 2000 > tarPos.z && IAPos . y - 2000 < tarPos.z)) || underAttack) {
-        if (updateSlowTimer -> isRunning() && !updateFastTimer -> isRunning()) {
-			updateSlowTimer -> stop();
-			updateFastTimer -> restart();
-		}
-    } else {
-		if (!updateSlowTimer -> isRunning() && updateFastTimer->isRunning()) {
-			updateSlowTimer -> restart();
-			updateFastTimer -> stop();
-		}
-	}
 }
 
 void IA::CleanUp() {
@@ -110,8 +97,7 @@ void IA::CleanUp() {
     delete units;
     choices -> clear();
     delete choices;
-    delete updateFastTimer;
-    delete updateSlowTimer;
+    delete updateTimer;
     delete rootNode;
 }
 
@@ -152,379 +138,74 @@ f32 IA::getDistanceToHall(Vector2<f32> position) const {
     return std::hypot(position.x - hallPosition.x, position.y - hallPosition.z);
 }
 
-void IA::chooseBehaviour() {
-    // Randomize the seed
-    srand(time(nullptr));
-    // Determine a number between 0 and 4, the number of possible behaviours for the AI to choose
-    behaviour = (Enumeration::IABehaviour)(rand() % (4-0 + 1) + 0);
-    behaviour = Enumeration::IABehaviour::VeryHappy;
-    switch (behaviour) {
-        case Enumeration::IABehaviour::VeryHappy:
-            chosenBehaviour = "Very happy";
-            veryHappyBehaviour();
-        break;
-        case Enumeration::IABehaviour::Happy: 
-            chosenBehaviour = "Happy";   
-            happyBehaviour(); 
-        break;
-        case Enumeration::IABehaviour::Neutral:
-            chosenBehaviour = "Neutral"; 
-            neutralBehaviour();
-        break;
-        case Enumeration::IABehaviour::Unhappy: 
-            chosenBehaviour = "Unhappy";
-            unhappyBehaviour();
-        break;
-        case Enumeration::IABehaviour::VeryUnhappy: 
-            chosenBehaviour = "Very unhappy";
-            veryUnhappyBehaviour();
-        break;
+Enumeration::IABehaviour IA::chooseBehaviour(const std::vector<std::string> &names) {
+    std::vector<Enumeration::IABehaviour> pool, all;
+    for (const auto &[option, personality] : PERSONALITIES) {
+        all.push_back(option);
+        if (std::find(names.begin(), names.end(), personality.name) != names.end()) pool.push_back(option);
     }
+    for (const std::string &name : names) {
+        if (std::none_of(PERSONALITIES.begin(), PERSONALITIES.end(), [&](const auto &p) { return p.second.name == name; })) {
+            std::cerr << "Unknown AI behaviour: " << name << std::endl;
+        }
+    }
+    if (pool.empty()) pool = all;
+
+    std::random_device random;
+    return pool[std::uniform_int_distribution<std::size_t>(0, pool.size() - 1)(random)];
 }
 
-void IA::veryHappyBehaviour() {
-    std::vector<Behaviour*> auxroot;
-
-    //Defend
-    std::vector<Behaviour*> auxdef;
-    auxdef.push_back(new CRetreat(new ARetreat()));
-    auxdef.push_back(new CDeployTroops(new ADeployTroops()));
-    std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
-    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
-    auxdef.push_back(new Selector(aux1));
-    auxroot.push_back(new Selector(auxdef));
-
-    //Attack
-    std::vector<Behaviour*> auxat;
-    auxat.push_back(new CAttack(new AAttack()));
-    auxroot.push_back(new Selector(auxat));
-
-    //City
-    std::vector<Behaviour*> auxcity;
-    //Services
-    std::vector<Behaviour*> auxser;
-    auxser.push_back(new CBuild(new ABuild(), "Hospital", buildings->getBuildingData("Hospital").metalCost, buildings->getBuildingData("Hospital").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "Market", buildings->getBuildingData("Market").metalCost, buildings->getBuildingData("Market").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "School", buildings->getBuildingData("School").metalCost, buildings->getBuildingData("School").crystalCost));
-    auxcity.push_back(new Selector(auxser));
-    //Resources
-    std::vector<Behaviour*> auxres;
-    auxres.push_back(new CBuild(new ABuild(), "Quarry", buildings->getBuildingData("Quarry").metalCost, buildings->getBuildingData("Quarry").crystalCost));
-    auxres.push_back(new CBuild(new ABuild(), "Siderurgy", buildings->getBuildingData("Siderurgy").metalCost, buildings->getBuildingData("Siderurgy").crystalCost));
-    auxcity.push_back(new Selector(auxres));
-    //Houses
-    auxcity.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
-    //Army
-    std::vector<Behaviour*> auxarmy;
-    //Units
-    std::vector<Behaviour*> auxunits;
-    //Melees
-    std::vector<Behaviour*> auxmel;
-    auxmel.push_back(new CRecruit(new ARecruit(), "Idol", units->getUnitData("Idol").metalCost, units->getUnitData("Idol").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "AdvancedM", units->getUnitData("AdvancedM").metalCost, units->getUnitData("AdvancedM").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
-    auxunits.push_back(new Selector(auxmel));
-    //Ranged
-    std::vector<Behaviour*> auxran;
-    auxran.push_back(new CRecruit(new ARecruit(), "AdvancedR", units->getUnitData("AdvancedR").metalCost, units->getUnitData("AdvancedR").crystalCost));
-    auxran.push_back(new CRecruit(new ARecruit(), "StandardR", units->getUnitData("StandardR").metalCost, units->getUnitData("StandardR").crystalCost));
-    auxunits.push_back(new Selector(auxran));
-    //Siege
-    std::vector<Behaviour*> auxsie;
-    auxsie.push_back(new CRecruit(new ARecruit(), "Desintegrator", units->getUnitData("Desintegrator").metalCost, units->getUnitData("Desintegrator").crystalCost));
-    auxsie.push_back(new CRecruit(new ARecruit(), "Launcher", units->getUnitData("Launcher").metalCost, units->getUnitData("Launcher").crystalCost));
-    auxunits.push_back(new Selector(auxsie));
-    auxarmy.push_back(new Selector(auxunits));
-    //Buildings
-    std::vector<Behaviour*> auxbuil;
-    auxbuil.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Barn", buildings->getBuildingData("Barn").metalCost, buildings->getBuildingData("Barn").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Workshop", buildings->getBuildingData("Workshop").metalCost, buildings->getBuildingData("Workshop").crystalCost));
-    auxarmy.push_back(new Selector(auxbuil));
-    auxcity.push_back(new Selector(auxarmy));
-    auxroot.push_back(new Selector(auxcity));
-
-    //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
-
-    rootNode = new ActiveSelector(auxroot, 2);
+void IA::setBehaviour(Enumeration::IABehaviour newBehaviour) {
+    behaviour = newBehaviour;
+    tree -> init(behaviour);
+    delete rootNode;
+    rootNode = createRootNode(PERSONALITIES.at(behaviour).city);
 }
 
-void IA::happyBehaviour() {
-    std::vector<Behaviour*> auxroot;
+ActiveSelector* IA::createRootNode(const std::vector<CityNeed> &cityOrder) {
+    auto build = [&](const std::string &type, const std::string &name = "") -> Behaviour* {
+        const BuildingData &data = buildings -> getBuildingData(type);
+        return new CBuild(new ABuild(), type, data.metalCost, data.crystalCost, name);
+    };
+    auto recruit = [&](const std::string &type, const std::string &name = "") -> Behaviour* {
+        const UnitData &data = units -> getUnitData(type);
+        return new CRecruit(new ARecruit(), type, data.metalCost, data.crystalCost, name);
+    };
+    auto select = [](std::vector<Behaviour*> children) -> Behaviour* { return new Selector(children); };
 
-    //Defend
-    std::vector<Behaviour*> auxdef;
-    auxdef.push_back(new CRetreat(new ARetreat()));
-    auxdef.push_back(new CDeployTroops(new ADeployTroops()));
-    std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
-    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
-    auxdef.push_back(new Selector(aux1));
-    auxroot.push_back(new Selector(auxdef));
+    Behaviour *defense = select({
+        new CRetreat(new ARetreat()),
+        new CDeployTroops(new ADeployTroops()),
+        build("Barrack", "DefenseBarrack"),
+        recruit("StandardM", "DefenseStandardM")
+    });
 
-    //Attack
-    std::vector<Behaviour*> auxat;
-    auxat.push_back(new CAttack(new AAttack()));
-    auxroot.push_back(new Selector(auxat));
+    std::vector<Behaviour*> city;
+    for (CityNeed need : cityOrder) {
+        switch (need) {
+            case Services:
+                city.push_back(select({build("Hospital"), build("Market"), build("School")}));
+            break;
+            case Resources:
+                city.push_back(select({build("Quarry"), build("Siderurgy")}));
+            break;
+            case Houses:
+                city.push_back(build("House"));
+            break;
+            case Army:
+                // In each group, the most advanced ones first
+                city.push_back(select({
+                    select({recruit("Idol"), recruit("AdvancedM"), recruit("StandardM")}),
+                    select({recruit("AdvancedR"), recruit("StandardR")}),
+                    select({recruit("Desintegrator"), recruit("Launcher")}),
+                    select({build("Barrack"), build("Barn"), build("Workshop")})
+                }));
+            break;
+        }
+    }
 
-    //City
-    std::vector<Behaviour*> auxcity;
-    //Houses
-    auxcity.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
-    //Services
-    std::vector<Behaviour*> auxser;
-    auxser.push_back(new CBuild(new ABuild(), "Hospital", buildings->getBuildingData("Hospital").metalCost, buildings->getBuildingData("Hospital").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "Market", buildings->getBuildingData("Market").metalCost, buildings->getBuildingData("Market").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "School", buildings->getBuildingData("School").metalCost, buildings->getBuildingData("School").crystalCost));
-    auxcity.push_back(new Selector(auxser));
-    //Resources
-    std::vector<Behaviour*> auxres;
-    auxres.push_back(new CBuild(new ABuild(), "Quarry", buildings->getBuildingData("Quarry").metalCost, buildings->getBuildingData("Quarry").crystalCost));
-    auxres.push_back(new CBuild(new ABuild(), "Siderurgy", buildings->getBuildingData("Siderurgy").metalCost, buildings->getBuildingData("Siderurgy").crystalCost));
-    auxcity.push_back(new Selector(auxres));
-    //Army
-    std::vector<Behaviour*> auxarmy;
-    //Units
-    std::vector<Behaviour*> auxunits;
-    //Melees
-    std::vector<Behaviour*> auxmel;
-    auxmel.push_back(new CRecruit(new ARecruit(), "Idol", units->getUnitData("Idol").metalCost, units->getUnitData("Idol").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "AdvancedM", units->getUnitData("AdvancedM").metalCost, units->getUnitData("AdvancedM").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
-    auxunits.push_back(new Selector(auxmel));
-    //Ranged
-    std::vector<Behaviour*> auxran;
-    auxran.push_back(new CRecruit(new ARecruit(), "AdvancedR", units->getUnitData("AdvancedR").metalCost, units->getUnitData("AdvancedR").crystalCost));
-    auxran.push_back(new CRecruit(new ARecruit(), "StandardR", units->getUnitData("StandardR").metalCost, units->getUnitData("StandardR").crystalCost));
-    auxunits.push_back(new Selector(auxran));
-    //Siege
-    std::vector<Behaviour*> auxsie;
-    auxsie.push_back(new CRecruit(new ARecruit(), "Desintegrator", units->getUnitData("Desintegrator").metalCost, units->getUnitData("Desintegrator").crystalCost));
-    auxsie.push_back(new CRecruit(new ARecruit(), "Launcher", units->getUnitData("Launcher").metalCost, units->getUnitData("Launcher").crystalCost));
-    auxunits.push_back(new Selector(auxsie));
-    auxarmy.push_back(new Selector(auxunits));
-    //Buildings
-    std::vector<Behaviour*> auxbuil;
-    auxbuil.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Barn", buildings->getBuildingData("Barn").metalCost, buildings->getBuildingData("Barn").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Workshop", buildings->getBuildingData("Workshop").metalCost, buildings->getBuildingData("Workshop").crystalCost));
-    auxarmy.push_back(new Selector(auxbuil));
-    auxcity.push_back(new Selector(auxarmy));
-    auxroot.push_back(new Selector(auxcity));
-    
-    //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
-
-    rootNode = new ActiveSelector(auxroot, 2);
-}
-
-void IA::neutralBehaviour() {
-    std::vector<Behaviour*> auxroot;
-
-    //Defend
-    std::vector<Behaviour*> auxdef;
-    auxdef.push_back(new CRetreat(new ARetreat()));
-    auxdef.push_back(new CDeployTroops(new ADeployTroops()));
-    std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
-    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
-    auxdef.push_back(new Selector(aux1));
-    auxroot.push_back(new Selector(auxdef));
-
-    //Attack
-    std::vector<Behaviour*> auxat;
-    auxat.push_back(new CAttack(new AAttack()));
-    auxroot.push_back(new Selector(auxat));
-
-    //City
-    std::vector<Behaviour*> auxcity;
-    //Resources
-    std::vector<Behaviour*> auxres;
-    auxres.push_back(new CBuild(new ABuild(), "Quarry", buildings->getBuildingData("Quarry").metalCost, buildings->getBuildingData("Quarry").crystalCost));
-    auxres.push_back(new CBuild(new ABuild(), "Siderurgy", buildings->getBuildingData("Siderurgy").metalCost, buildings->getBuildingData("Siderurgy").crystalCost));
-    auxcity.push_back(new Selector(auxres));
-    //Houses
-    auxcity.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
-    //Services
-    std::vector<Behaviour*> auxser;
-    auxser.push_back(new CBuild(new ABuild(), "Hospital", buildings->getBuildingData("Hospital").metalCost, buildings->getBuildingData("Hospital").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "Market", buildings->getBuildingData("Market").metalCost, buildings->getBuildingData("Market").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "School", buildings->getBuildingData("School").metalCost, buildings->getBuildingData("School").crystalCost));
-    auxcity.push_back(new Selector(auxser));
-    //Army
-    std::vector<Behaviour*> auxarmy;
-    //Units
-    std::vector<Behaviour*> auxunits;
-    //Melees
-    std::vector<Behaviour*> auxmel;
-    auxmel.push_back(new CRecruit(new ARecruit(), "Idol", units->getUnitData("Idol").metalCost, units->getUnitData("Idol").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "AdvancedM", units->getUnitData("AdvancedM").metalCost, units->getUnitData("AdvancedM").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
-    auxunits.push_back(new Selector(auxmel));
-    //Ranged
-    std::vector<Behaviour*> auxran;
-    auxran.push_back(new CRecruit(new ARecruit(), "AdvancedR", units->getUnitData("AdvancedR").metalCost, units->getUnitData("AdvancedR").crystalCost));
-    auxran.push_back(new CRecruit(new ARecruit(), "StandardR", units->getUnitData("StandardR").metalCost, units->getUnitData("StandardR").crystalCost));
-    auxunits.push_back(new Selector(auxran));
-    //Siege
-    std::vector<Behaviour*> auxsie;
-    auxsie.push_back(new CRecruit(new ARecruit(), "Desintegrator", units->getUnitData("Desintegrator").metalCost, units->getUnitData("Desintegrator").crystalCost));
-    auxsie.push_back(new CRecruit(new ARecruit(), "Launcher", units->getUnitData("Launcher").metalCost, units->getUnitData("Launcher").crystalCost));
-    auxunits.push_back(new Selector(auxsie));
-    auxarmy.push_back(new Selector(auxunits));
-    //Buildings
-    std::vector<Behaviour*> auxbuil;
-    auxbuil.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Barn", buildings->getBuildingData("Barn").metalCost, buildings->getBuildingData("Barn").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Workshop", buildings->getBuildingData("Workshop").metalCost, buildings->getBuildingData("Workshop").crystalCost));
-    auxarmy.push_back(new Selector(auxbuil));
-    auxcity.push_back(new Selector(auxarmy));
-    auxroot.push_back(new Selector(auxcity));
-
-    //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
-
-    rootNode = new ActiveSelector(auxroot, 2);
-}
-
-void IA::unhappyBehaviour() {
-   std::vector<Behaviour*> auxroot;
-
-    //Defend
-    std::vector<Behaviour*> auxdef;
-    auxdef.push_back(new CRetreat(new ARetreat()));
-    auxdef.push_back(new CDeployTroops(new ADeployTroops()));
-    std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
-    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
-    auxdef.push_back(new Selector(aux1));
-    auxroot.push_back(new Selector(auxdef));
-
-    //Attack
-    std::vector<Behaviour*> auxat;
-    auxat.push_back(new CAttack(new AAttack()));
-    auxroot.push_back(new Selector(auxat));
-
-    //City
-    std::vector<Behaviour*> auxcity;
-    //Resources
-    std::vector<Behaviour*> auxres;
-    auxres.push_back(new CBuild(new ABuild(), "Quarry", buildings->getBuildingData("Quarry").metalCost, buildings->getBuildingData("Quarry").crystalCost));
-    auxres.push_back(new CBuild(new ABuild(), "Siderurgy", buildings->getBuildingData("Siderurgy").metalCost, buildings->getBuildingData("Siderurgy").crystalCost));
-    auxcity.push_back(new Selector(auxres));
-    //Army
-    std::vector<Behaviour*> auxarmy;
-    //Units
-    std::vector<Behaviour*> auxunits;
-    //Melees
-    std::vector<Behaviour*> auxmel;
-    auxmel.push_back(new CRecruit(new ARecruit(), "Idol", units->getUnitData("Idol").metalCost, units->getUnitData("Idol").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "AdvancedM", units->getUnitData("AdvancedM").metalCost, units->getUnitData("AdvancedM").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
-    auxunits.push_back(new Selector(auxmel));
-    //Ranged
-    std::vector<Behaviour*> auxran;
-    auxran.push_back(new CRecruit(new ARecruit(), "AdvancedR", units->getUnitData("AdvancedR").metalCost, units->getUnitData("AdvancedR").crystalCost));
-    auxran.push_back(new CRecruit(new ARecruit(), "StandardR", units->getUnitData("StandardR").metalCost, units->getUnitData("StandardR").crystalCost));
-    auxunits.push_back(new Selector(auxran));
-    //Siege
-    std::vector<Behaviour*> auxsie;
-    auxsie.push_back(new CRecruit(new ARecruit(), "Desintegrator", units->getUnitData("Desintegrator").metalCost, units->getUnitData("Desintegrator").crystalCost));
-    auxsie.push_back(new CRecruit(new ARecruit(), "Launcher", units->getUnitData("Launcher").metalCost, units->getUnitData("Launcher").crystalCost));
-    auxunits.push_back(new Selector(auxsie));
-    auxarmy.push_back(new Selector(auxunits));
-    //Buildings
-    std::vector<Behaviour*> auxbuil;
-    auxbuil.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Barn", buildings->getBuildingData("Barn").metalCost, buildings->getBuildingData("Barn").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Workshop", buildings->getBuildingData("Workshop").metalCost, buildings->getBuildingData("Workshop").crystalCost));
-    auxarmy.push_back(new Selector(auxbuil));
-    auxcity.push_back(new Selector(auxarmy));
-    //Houses
-    auxcity.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
-    //Services
-    std::vector<Behaviour*> auxser;
-    auxser.push_back(new CBuild(new ABuild(), "Hospital", buildings->getBuildingData("Hospital").metalCost, buildings->getBuildingData("Hospital").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "Market", buildings->getBuildingData("Market").metalCost, buildings->getBuildingData("Market").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "School", buildings->getBuildingData("School").metalCost, buildings->getBuildingData("School").crystalCost));
-    auxcity.push_back(new Selector(auxser));
-    auxroot.push_back(new Selector(auxcity));
-
-    //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
-
-    rootNode = new ActiveSelector(auxroot, 2);
-}
-
-void IA::veryUnhappyBehaviour() {
-    std::vector<Behaviour*> auxroot;
-
-    //Defend
-    std::vector<Behaviour*> auxdef;
-    auxdef.push_back(new CRetreat(new ARetreat()));
-    auxdef.push_back(new CDeployTroops(new ADeployTroops()));
-    std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
-    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
-    auxdef.push_back(new Selector(aux1));
-    auxroot.push_back(new Selector(auxdef));
-
-    //Attack
-    std::vector<Behaviour*> auxat;
-    auxat.push_back(new CAttack(new AAttack()));
-    auxroot.push_back(new Selector(auxat));
-
-    //City
-    std::vector<Behaviour*> auxcity;
-    //Army
-    std::vector<Behaviour*> auxarmy;
-    //Units
-    std::vector<Behaviour*> auxunits;
-    //Melees
-    std::vector<Behaviour*> auxmel;
-    auxmel.push_back(new CRecruit(new ARecruit(), "Idol", units->getUnitData("Idol").metalCost, units->getUnitData("Idol").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "AdvancedM", units->getUnitData("AdvancedM").metalCost, units->getUnitData("AdvancedM").crystalCost));
-    auxmel.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
-    auxunits.push_back(new Selector(auxmel));
-    //Ranged
-    std::vector<Behaviour*> auxran;
-    auxran.push_back(new CRecruit(new ARecruit(), "AdvancedR", units->getUnitData("AdvancedR").metalCost, units->getUnitData("AdvancedR").crystalCost));
-    auxran.push_back(new CRecruit(new ARecruit(), "StandardR", units->getUnitData("StandardR").metalCost, units->getUnitData("StandardR").crystalCost));
-    auxunits.push_back(new Selector(auxran));
-    //Siege
-    std::vector<Behaviour*> auxsie;
-    auxsie.push_back(new CRecruit(new ARecruit(), "Desintegrator", units->getUnitData("Desintegrator").metalCost, units->getUnitData("Desintegrator").crystalCost));
-    auxsie.push_back(new CRecruit(new ARecruit(), "Launcher", units->getUnitData("Launcher").metalCost, units->getUnitData("Launcher").crystalCost));
-    auxunits.push_back(new Selector(auxsie));
-    auxarmy.push_back(new Selector(auxunits));
-    //Buildings
-    std::vector<Behaviour*> auxbuil;
-    auxbuil.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Barn", buildings->getBuildingData("Barn").metalCost, buildings->getBuildingData("Barn").crystalCost));
-    auxbuil.push_back(new CBuild(new ABuild(), "Workshop", buildings->getBuildingData("Workshop").metalCost, buildings->getBuildingData("Workshop").crystalCost));
-    auxarmy.push_back(new Selector(auxbuil));
-    auxcity.push_back(new Selector(auxarmy));
-    //Houses
-    auxcity.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
-    //Resources
-    std::vector<Behaviour*> auxres;
-    auxres.push_back(new CBuild(new ABuild(), "Quarry", buildings->getBuildingData("Quarry").metalCost, buildings->getBuildingData("Quarry").crystalCost));
-    auxres.push_back(new CBuild(new ABuild(), "Siderurgy", buildings->getBuildingData("Siderurgy").metalCost, buildings->getBuildingData("Siderurgy").crystalCost));
-    auxcity.push_back(new Selector(auxres));
-    //Services
-    std::vector<Behaviour*> auxser;
-    auxser.push_back(new CBuild(new ABuild(), "Hospital", buildings->getBuildingData("Hospital").metalCost, buildings->getBuildingData("Hospital").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "Market", buildings->getBuildingData("Market").metalCost, buildings->getBuildingData("Market").crystalCost));
-    auxser.push_back(new CBuild(new ABuild(), "School", buildings->getBuildingData("School").metalCost, buildings->getBuildingData("School").crystalCost));
-    auxcity.push_back(new Selector(auxser));
-    auxroot.push_back(new Selector(auxcity));
-
-    //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
-
-    rootNode = new ActiveSelector(auxroot, 2);
+    // The first two do not wait for the priority
+    return new ActiveSelector({defense, new CAttack(new AAttack()), select(city), build("House", "LastChoiceHouse")}, 2);
 }
 
 std::string IA::getNextChoice() {
@@ -535,16 +216,12 @@ void IA::setChoiceIndex(i32 newIndex) {
     choiceIndex = newIndex;
 }
 
-std::string IA::getChosenBehaviour() {
-    return chosenBehaviour;
+const std::string& IA::getBehaviourName() const {
+    return PERSONALITIES.at(behaviour).name;
 }
 
 ActiveSelector* IA::getRootNode() {
     return rootNode;
-}
-
-bool IA::getFast() {
-    return fast;
 }
 
 i32 IA::getCityLevel() {

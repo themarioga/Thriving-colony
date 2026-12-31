@@ -8,9 +8,12 @@
  */
 #include <dlfcn.h>
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <map>
+#include <set>
 #include <string>
+#include <json/json.hpp>
 
 #include "Game.h"
 #include "Human.h"
@@ -49,29 +52,12 @@ static void frame() {
 }
 
 static bool setBehaviour(const std::string &name) {
-    IA *ia = IA::Instance();
-    delete ia->rootNode;
-    if (name == "VeryHappy") {
-        ia->behaviour = Enumeration::IABehaviour::VeryHappy;
-        ia->veryHappyBehaviour();
-    } else if (name == "Happy") {
-        ia->behaviour = Enumeration::IABehaviour::Happy;
-        ia->happyBehaviour();
-    } else if (name == "Neutral") {
-        ia->behaviour = Enumeration::IABehaviour::Neutral;
-        ia->neutralBehaviour();
-    } else if (name == "Unhappy") {
-        ia->behaviour = Enumeration::IABehaviour::Unhappy;
-        ia->unhappyBehaviour();
-    } else if (name == "VeryUnhappy") {
-        ia->behaviour = Enumeration::IABehaviour::VeryUnhappy;
-        ia->veryUnhappyBehaviour();
-    } else {
-        return false;
+    for (const auto &[behaviour, personality] : IA::PERSONALITIES) {
+        if (personality.name != name) continue;
+        IA::Instance()->setBehaviour(behaviour);
+        return true;
     }
-    ia->chosenBehaviour = name;
-    ia->tree->init(ia->behaviour);
-    return true;
+    return false;
 }
 
 static std::string priority() {
@@ -146,8 +132,7 @@ static void checkDefense() {
     ActiveSelector *root = ia->rootNode;
     UnitManager *units = ia->getUnitManager(), *enemies = human->getUnitManager();
     const Vector2<f32> hall = ia->hallPosition.toVector2();
-    ia->updateFastTimer->stop();
-    ia->updateSlowTimer->stop();
+    ia->updateTimer->stop();
     tree->armyThreshold = 1;
     tree->attackThreshold = 100;
 
@@ -185,7 +170,7 @@ static void checkDefense() {
     // Saving for something that it can not pay
     setResources(0, 0, 100);
     tree->happinessThreshold = 1000;
-    ia->updateFastTimer->restart();
+    ia->updateTimer->restart();
     std::vector<i32> ready;
     for (const auto &troop : *units->getInHallTroops()) ready.push_back(troop.first);
     auto allOut = [&] {
@@ -202,6 +187,37 @@ static void checkDefense() {
     check(playUntil([&] { return units->getInMapTroops()->empty(); }, 90), "y vuelven todas al ayuntamiento");
 }
 
+typedef std::set<std::string> Names;
+
+static Names readBehaviours(const std::string &map) {
+    nlohmann::json j;
+    std::ifstream("media/maps/" + map + "/map.json") >> j;
+    return j["IA"].value("behaviours", Names());
+}
+
+// What each map allows, and that everything that it allows can be chosen
+static void checkBehaviours() {
+    auto chosen = [](const std::vector<std::string> &names) {
+        Names result;
+        for (i32 i = 0; i < 300; i++) result.insert(IA::PERSONALITIES.at(IA::chooseBehaviour(names)).name);
+        return result;
+    };
+    const Names all = {"VeryHappy", "Happy", "Neutral", "Unhappy", "VeryUnhappy"};
+    check(chosen({"VeryHappy", "Happy"}) == Names({"VeryHappy", "Happy"}), "elige al azar entre las que lleva el mapa");
+    check(chosen({}) == all, "si no lleva ninguna, entre las cinco");
+    check(chosen({"Neutral", "Nada"}) == Names({"Neutral"}), "no hace caso de un nombre que no existe");
+    check(readBehaviours("test_map") == all && readBehaviours("level2_map") == Names({"VeryHappy", "Happy"}), "Grim Hollow lleva las cinco, y Tutorial 2 las dos pacíficas");
+
+    // With the time of the game, it decides once each second
+    IA *ia = IA::Instance();
+    i32 decisions = 0;
+    ia->updateTimer->setCallback([&] { decisions++; });
+    ia->updateTimer->restart();
+    for (i32 i = 0; i < 20 * FPS; i++) frame();
+    check(decisions >= 19 && decisions <= 21, "decide una vez por segundo");
+    ia->updateTimer->setCallback([ia] { ia->rootNode->Update(); });
+}
+
 // The decisions are taken by hand, one by one, without letting the time pass
 static void checkDecisions() {
     IA *ia = IA::Instance();
@@ -214,10 +230,8 @@ static void checkDecisions() {
     auto wait = [&](i32 seconds) {
         // Without decisions
         tree->armyThreshold = 0;
-        ia->updateFastTimer->stop();
-        ia->updateSlowTimer->stop();
+        ia->updateTimer->stop();
         for (i32 i = 0; i < seconds * FPS; i++) {
-            ia->updateFastTimer->running = ia->updateSlowTimer->running = false;
             frame();
         }
         tree->armyThreshold = armyThreshold;
@@ -410,6 +424,9 @@ int main(int argc, char **argv) {
         std::cerr << "La IA no está activada en " << map << std::endl;
         return 2;
     }
+    std::cout << "empieza con " << IA::Instance()->getBehaviourName() << std::endl;
+    check(readBehaviours(map).count(IA::Instance()->getBehaviourName()), "la partida empieza con una de las de su mapa");
+    if (checks) checkBehaviours();
     if (!setBehaviour(behaviour)) {
         std::cerr << "No existe la personalidad " << behaviour << std::endl;
         return 2;

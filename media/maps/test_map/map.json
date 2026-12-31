@@ -137,6 +137,7 @@
 	"IA":
 	{
 		"enabled": true,
+		"behaviours": ["VeryHappy", "Happy", "Neutral", "Unhappy", "VeryUnhappy"],
 		"initial_metal": 1200,
 		"initial_crystal": 0,
 		"siderurgy_productivity": 15,

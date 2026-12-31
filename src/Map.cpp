@@ -181,7 +181,7 @@ void Map::Init() {
     //IA
 	iaEnabled = j["IA"]["enabled"].get<bool>();
 	if (iaEnabled){
-		ia -> Init(iaBreed);
+		ia -> Init(iaBreed, j["IA"].value("behaviours", std::vector<std::string>()));
 		ia -> metalAmount = j["IA"]["initial_metal"].get<i32>();
 		ia -> crystalAmount = j["IA"]["initial_crystal"].get<i32>();
 		ia -> buildableRange = j["IA"]["building_radius"].get<f32>();
