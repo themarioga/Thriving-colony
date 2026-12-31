@@ -30,20 +30,8 @@ Enumeration::BehaviourState ABuild::Update(std::string type) {
     // Si puede pagarlo sigue
     IA::Instance() -> getBuildingManager() -> createBuilding(v, type, false);
     // Solo llega aqui si ha podido contruir el edificio, confirma los cambios
-    if (type == "Barn") {
-            IA::Instance() -> getTree() -> setRequireBarn(false);
-            IA::Instance() -> getTree() -> addBarn();
-	} else if (type == "Barrack") {
-            IA::Instance() -> getTree() -> setRequireBarrack(false);
-            IA::Instance() -> getTree() -> addBarrack();
-	} else if (type == "House") {
-            IA::Instance() -> getTree() -> setRequireCitizens(false);
-	} else if (type == "Quarry") {
-            IA::Instance() -> getTree() -> setRequireCrystal(false);
-	} else if (type == "Workshop") {
-            IA::Instance() -> getTree() -> setRequireBarrack(false);
-            IA::Instance() -> getTree() -> addWorkshop();
-	}
+    if (type == "House") IA::Instance() -> getTree() -> setRequireCitizens(false);
+    if (type == "Quarry") IA::Instance() -> getTree() -> setRequireCrystal(false);
 
     return Enumeration::BehaviourState::Success;
 }

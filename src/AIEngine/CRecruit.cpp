@@ -13,23 +13,14 @@ CRecruit::~CRecruit() {
 bool CRecruit::isNeeded() {
     IA *ia = IA::Instance();
     BehaviourTree *tree = ia -> getTree();
-    if (!tree -> getNeedSoldiers()) return false;
+    if (!tree -> getNeedSoldiers() || !tree -> canTrain(type)) return false;
 
-    if (name == "DefenseStandardM") return ia -> getUnderAttack() && !tree -> getRequireBarrack();
+    if (name == "DefenseStandardM") return ia -> getUnderAttack();
+    if (BehaviourTree::getGroup(type) != tree -> getWantedGroup()) return false;
 
-    const bool melee = tree -> calculateMeleeRate() < tree -> getMeleeThreshold();
-    if (name == "StandardM") return melee && !tree -> getRequireBarrack();
-    if (name == "AdvancedM") return melee && !tree -> getRequireBarn() && ia -> getCityLevel() >= tree -> getMountedCreatureMilestone();
-    if (name == "Idol") return melee && !tree -> getRequireBarn() && ia -> getCityLevel() >= tree -> getCreatureMilestone();
-
-    const bool range = tree -> calculateRangeRate() < tree -> getRangeThreshold();
-    if (name == "StandardR") return range && !tree -> getRequireBarrack();
-    if (name == "AdvancedR") return range && !tree -> getRequireBarn() && ia -> getCityLevel() >= tree -> getMountedCreatureMilestone();
-
+    // The two of siege in turns. In the other groups, the first one of the tree that can be trained
     UnitManager *units = ia -> getUnitManager();
-    if (name == "Desintegrator") return !tree -> getRequireWorkshop() && units -> getTroopAmount("Desintegrator") <= units -> getTroopAmount("Launcher");
-    if (name == "Launcher") return !tree -> getRequireWorkshop();
-    return false;
+    return type != "Desintegrator" || units -> getTroopAmount("Desintegrator") <= units -> getTroopAmount("Launcher");
 }
 
 i32 CRecruit::getCitizensCost() {

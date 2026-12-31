@@ -208,6 +208,7 @@ static void checkDecisions() {
 
     root->setPriority(nullptr);
     // The mounted ones cost 4 citizens
+    wait(1);
     tree->armyThreshold = 1;
     tree->meleeThreshold = 1000;
     tree->mountedCreatureMilestone = 0;
@@ -221,6 +222,37 @@ static void checkDecisions() {
     const i32 before = amount("House");
     root->Update();
     check(!tree->getRequireCitizens() && amount("House") == before + 1, "y construye una");
+
+    // Army
+    typedef BehaviourTree::UnitGroup Group;
+    tree->armyThreshold = 0;
+    tree->meleeThreshold = 0.5f;
+    tree->rangeThreshold = 0.45f;
+    tree->siegeThreshold = 0.05f;
+    const i32 melee = units->getTroopAmount("StandardM");
+    check(melee == 1 && tree->getWantedGroup() == Group::Ranged, "con una tropa cuerpo a cuerpo, quiere una a distancia");
+    setResources(1000, 0, 100);
+    units->createTroop("StandardR");
+    check(tree->getWantedGroup() != Group::NoGroup, "con una de cada, sigue queriendo otra");
+    wait(3);
+    units->deleteUnit(units->getInMapTroops()->begin()->first);
+    check(units->getTroopAmount("StandardM") == 0 && tree->getWantedGroup() == Group::Melee, "si muere la primera, deja de contarla y la repone");
+    check(!tree->canTrain("Launcher"), "sin taller no puede entrenar asedio");
+    buildings->createBuilding(ia->determinatePositionBuilding(Box2D(Vector2<f32>(0, 0), Vector2<f32>(2 * cSize, 2 * cSize))), "Workshop", 0);
+    wait(1);
+    check(tree->canTrain("Launcher") && !tree->isMissing("Workshop"), "con uno sí, y no quiere más talleres");
+
+    for (const auto &building : *buildings->getBuildings()) {
+        if (building.second->getType() != "Barrack") continue;
+        buildings->deleteBuilding(building.first);
+        break;
+    }
+    check(tree->isMissing("Barrack") && !tree->canTrain("StandardM"), "nota que le han destruido el cuartel");
+    root->setPriority(nullptr);
+    tree->armyThreshold = 0;
+    setResources(500, 0, 100);
+    root->Update();
+    check(amount("Barrack") == 1, "y lo reconstruye");
 }
 
 int main(int argc, char **argv) {
@@ -256,6 +288,8 @@ int main(int argc, char **argv) {
 
     IA *ia = IA::Instance();
     const i32 frames = seconds * FPS;
+    i32 firstTroop = -1;
+    bool tooManyWorkshops = false;
     for (i32 i = 0; i <= frames && !game->changePending; i++) {
         if (rich) {
             ia->metalAmount = ia->crystalAmount = 20000;
@@ -264,13 +298,30 @@ int main(int argc, char **argv) {
         }
         if (i % (REPORT_SECONDS * FPS) == 0) report(i / FPS);
         frame();
+        if (firstTroop < 0 && ia->getUnitManager()->getTotalTroopAmount() > 0) firstTroop = i / FPS;
+        BuildingManager *buildings = ia->getBuildingManager();
+        if (buildings->getAmount("Workshop") + buildings->getUnfinishedAmount("Workshop") > 1) tooManyWorkshops = true;
         // It is drawn from time to time, only to check that it can be
         if (i % (10 * FPS) == 0) game->Render();
         else if (i % FPS == 0) glfwPollEvents();
+    }
+    // Criteria of docs/specs/ia/spec.md
+    BehaviourTree *tree = ia->tree;
+    UnitManager *units = ia->getUnitManager();
+    i32 groups[] = {0, 0, 0};
+    for (const char *type : {"StandardM", "AdvancedM", "Idol", "StandardR", "AdvancedR", "Desintegrator", "Launcher"}) {
+        groups[tree->getGroup(type)] += units->getTroopAmount(type);
+    }
+    check(!tooManyWorkshops, "no ha tenido más de un taller");
+    if (rich && seconds >= 60) check(units->getTotalTroopAmount() >= 10, "tiene al menos 10 tropas");
+    if (!rich && seconds >= 180) check(firstTroop >= 0 && firstTroop <= 180, "ha tenido una tropa antes de 3 minutos");
+    // With less time, or if it wins before, it can have no workshop yet
+    if (!rich && seconds >= 600 && !game->changePending) {
+        check(groups[0] > 0 && groups[1] > 0 && groups[2] > 0, "tiene tropas de los tres grupos");
     }
     std::cout << "FIN";
     if (game->changePending) std::cout << ": ha ganado " << (game->nextState == Enumeration::State::WinState ? "el jugador" : "la IA");
     std::cout << std::endl;
     game->CleanUp();
-    return 0;
+    return failures ? 1 : 0;
 }

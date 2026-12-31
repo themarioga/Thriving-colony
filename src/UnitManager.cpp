@@ -154,7 +154,6 @@ bool UnitManager::createTroop(std::string type) {
                 Hud::Instance()->addTroopToQueue(newUnit->getID(), newUnit->getType());
             }
 
-            troopsAmount[type]++;
             nextTroopId++;
             return true;
         }
@@ -383,7 +382,13 @@ Unit* UnitManager::getSelectedTroop() {
 }
 
 i32 UnitManager::getTroopAmount(std::string t) {
-    return troopsAmount[t];
+    i32 amount = 0;
+    for (std::map<i32, Unit*> *troops : {inQueueTroops, inHallTroops, inMapTroops}) {
+        for (std::map<i32, Unit*>::iterator it = troops -> begin(); it != troops -> end(); ++it) {
+            if (it -> second -> getType() == t) amount++;
+        }
+    }
+    return amount;
 }
 
 bool UnitManager::areTroopsDeployed() {

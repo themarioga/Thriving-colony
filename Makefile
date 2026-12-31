@@ -160,13 +160,15 @@ debug: all
 # Matches of the AI alone, with the time simulated: see tests/ia.cpp. The whole game is compiled
 # again for them, with the sanitizers. They need a screen, but they do not show any window
 #   make test
-#   make test BEHAVIOURS="Happy Neutral" RESOURCES=rich SECONDS_TEST=600
+#   make test BEHAVIOURS="Happy Neutral" RESOURCES=rich SECONDS_rich=600
 TESTPATH = $(BUILDPATH)/tests
 TESTFLAGS = $(CPPFLAGS) -g1 -O1 -w -fsanitize=address,undefined -fno-sanitize=vptr,function -fno-omit-frame-pointer
 TEST_OBJ := $(patsubst $(SOURCEPATHS)/%.cpp, $(TESTPATH)/%.o, $(filter-out %/main.cpp, $(SRC_FILES)))
 BEHAVIOURS ?= VeryHappy Happy Neutral Unhappy VeryUnhappy
 RESOURCES ?= normal rich
-SECONDS_TEST ?= 60
+# Of the match, for each kind of resources
+SECONDS_normal ?= 600
+SECONDS_rich ?= 60
 TESTENV = XDG_CONFIG_HOME=$(abspath $(TESTPATH))/config \
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1
 
@@ -187,12 +189,12 @@ test: checkrmlui $(TESTPATH)/ia
 	@echo "1280x720 window" > $(TESTPATH)/config/thriving-colony/resolution
 	@( $(TESTENV) timeout 600 $(TESTPATH)/ia checks > $(TESTPATH)/checks.log 2>&1; echo "salida $$?" >> $(TESTPATH)/checks.log ) & \
 	for b in $(BEHAVIOURS); do for r in $(RESOURCES); do \
-		( $(TESTENV) timeout 600 $(TESTPATH)/ia $$b $$r $(SECONDS_TEST) > $(TESTPATH)/$$b-$$r.log 2>&1; echo "salida $$?" >> $(TESTPATH)/$$b-$$r.log ) & \
+		( $(TESTENV) timeout 600 $(TESTPATH)/ia $$b $$r $$([ $$r = rich ] && echo $(SECONDS_rich) || echo $(SECONDS_normal)) > $(TESTPATH)/$$b-$$r.log 2>&1; echo "salida $$?" >> $(TESTPATH)/$$b-$$r.log ) & \
 	done; done; wait; bad=0; \
 	echo "== comprobaciones ($(TESTPATH)/checks.log)"; grep "^  \(bien\|MAL\)" $(TESTPATH)/checks.log; \
 	grep -q "^salida 0" $(TESTPATH)/checks.log && ! grep -q "runtime error\|AddressSanitizer" $(TESTPATH)/checks.log || { echo "FALLO"; tail -3 $(TESTPATH)/checks.log; bad=1; }; \
 	for b in $(BEHAVIOURS); do for r in $(RESOURCES); do log=$(TESTPATH)/$$b-$$r.log; \
-		echo "== $$b, $$r ($$log)"; grep "^t=" $$log | tail -1; \
+		echo "== $$b, $$r ($$log)"; grep "^t=60 " $$log; grep "^t=" $$log | tail -1 | grep -v "^t=60 "; grep "^  \(bien\|MAL\)" $$log; \
 		grep -q "^salida 0" $$log && ! grep -q "runtime error\|AddressSanitizer" $$log || { echo "FALLO"; grep -m 5 "error\|salida" $$log; bad=1; }; \
 	done; done; exit $$bad
 

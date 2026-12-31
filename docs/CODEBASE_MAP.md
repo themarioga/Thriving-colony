@@ -101,7 +101,7 @@ obj/, bin/            Resultado de compilar (ignorado por git)
 
 ### AIEngine
 
-`Behaviour` es la base; `Composite` agrupa a `Selector`, `ActiveSelector` (raíz: defensa y ataque, después la prioridad y después el resto) y `Sequence` (sin usar). Las clases `C*` son condiciones que poseen una acción `A*`: Attack, Build, DeployTroops, Recruit y Retreat. `CBuild` y `CRecruit` heredan de `CSpend`, que separa si algo hace falta (`isNeeded`) de si se puede pagar: si no se puede, queda como prioridad y la IA ahorra para ello. `BehaviourTree` **no es un árbol**, sino una pizarra de umbrales, ratios y banderas.
+`Behaviour` es la base; `Composite` agrupa a `Selector`, `ActiveSelector` (raíz: defensa y ataque, después la prioridad y después el resto) y `Sequence` (sin usar). Las clases `C*` son condiciones que poseen una acción `A*`: Attack, Build, DeployTroops, Recruit y Retreat. `CBuild` y `CRecruit` heredan de `CSpend`, que separa si algo hace falta (`isNeeded`) de si se puede pagar: si no se puede, queda como prioridad y la IA ahorra para ello. `BehaviourTree` **no es un árbol**, sino una pizarra de umbrales, ratios y banderas. Qué tropa toca lo decide `getWantedGroup`: el grupo (cuerpo a cuerpo, distancia o asedio) más alejado de su umbral, entre los que se pueden entrenar.
 
 El árbol se monta en `src/IA.cpp`, con una función por personalidad:
 
@@ -246,7 +246,7 @@ Skybox, luces, terreno, `WorldGeometry` → economía y eventos → `Human` y su
 
 ### IA enemiga
 
-Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, juega siempre como `VeryHappy` y construye al instante. Se están arreglando en la rama `ia`. La lista completa, con líneas y diseño del arreglo, está en [specs/ia/spec.md](specs/ia/spec.md).
+Tiene errores conocidos sin arreglar: no se defiende, juega siempre como `VeryHappy` y construye al instante. Se están arreglando en la rama `ia`. La lista completa, con líneas y diseño del arreglo, está en [specs/ia/spec.md](specs/ia/spec.md).
 
 `Player::increaseBuildableRange` tiene una excepción para la IA que hay que quitar en ese trabajo.
 
@@ -296,7 +296,7 @@ Tiene errores conocidos sin arreglar: no se defiende, se queda en dos tropas, ju
 | Para | Tocar |
 |---|---|
 | Reequilibrar una unidad o edificio | Los JSON de `media/gameConfig` (ambas razas). Los tooltips leen de ahí los costes |
-| Añadir una unidad | Ambos `*Units.json`, `AudioConfig.json`, `UNITS` en `HudScreen.cpp`, sus iconos (`make -C extras/iconGenerator run`, las dos razas), `IA.cpp` (5 árboles), `CRecruit`, `ARecruit`, `BehaviourTree`, `IAChoices` e `initializeChoices` (mismo orden), animaciones |
+| Añadir una unidad | Ambos `*Units.json`, `AudioConfig.json`, `UNITS` en `HudScreen.cpp`, sus iconos (`make -C extras/iconGenerator run`, las dos razas), `IA.cpp` (5 árboles), `CRecruit::getChoice`, `BehaviourTree` (`getGroup`, `getWantedGroup` y `canTrain`), `IAChoices` e `initializeChoices` (mismo orden), animaciones |
 | Añadir un edificio | Ambos `*Buildings.json`, `buildables` de cada `map.json`, `createButtons` en `HudScreen.cpp`, sus iconos (`make -C extras/iconGenerator run`, las dos razas), `buildBuilding` en `BuildingManager.cpp` si entrena tropas, `IA.cpp`, `CBuild`, `ABuild` |
 | Hacer que un edificio ataque | `attackDamage`, `attackRange` y `attackSpeed` (segundos entre disparos) en ambos `*Buildings.json`. El código está en `Building::update`, y lo que se ve, en `Projectile`. El disparo sale a la altura de una torre (`SHOT_HEIGHT`) |
 | Añadir un mapa | `media/maps/<nombre>/` y `maplist.json` |

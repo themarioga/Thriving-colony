@@ -1,19 +1,11 @@
 #include "BehaviourTree.h"
 #include <IA.h>
+#include <algorithm>
 
 BehaviourTree::BehaviourTree() {
-    requireBarrack = true;
-    requireBarn = true;
-    requireWorkshop = true;
-
     requireCitizens = false;
 
-    underAttack = false;
     requireCrystal = false;
-
-    barracks = 0;
-    barns = 0;
-    workshops = 0;
 }
 
 
@@ -73,68 +65,52 @@ f32 BehaviourTree::calculateArmyCitizensRate() {
 }
 
 /**
- * Dictates wether or not one must invest in military
+ * Recruiting. The goal of each group is its threshold
  */
-bool BehaviourTree::needArmyInvestment() {
-    needSoldiers = calculateArmyCitizensRate() < armyThreshold;
-    //std::cout << needSoldiers << std::endl;
-    /**
-     * A recruitment building is considered needed when:
-     * A player doesn't have it yet
-     * A player requires it to create a unit OR a player's city level is high enough for it to be considered a need
-     */
-    needBarracks = !(IA::Instance() -> getBuildingManager() -> getAmount("Barrack")) && requireBarrack;
-    needBarn = !(IA::Instance() -> getBuildingManager() -> getAmount("Barn")) && (requireBarn || IA::Instance() -> getCityLevel() >= barnMilestone);
-    needWorkshop = !(IA::Instance() -> getBuildingManager() -> getAmount("Workshop")) && (requireWorkshop || IA::Instance() -> getCityLevel() >= workshopMilestone);
-    
-    needWall = evaluateWallNeed();
-    needTower = IA::Instance() -> getBuildingManager() -> getAmount("Wall") && IA::Instance() -> getCityLevel() >= towerMilestone;
-
-    return (needSoldiers || needBarracks || needBarn || needWorkshop || needWall || needTower);
+BehaviourTree::UnitGroup BehaviourTree::getGroup(const std::string &type) {
+    if (type == "StandardM" || type == "AdvancedM" || type == "Idol") return Melee;
+    if (type == "StandardR" || type == "AdvancedR") return Ranged;
+    if (type == "Desintegrator" || type == "Launcher") return Siege;
+    return NoGroup;
 }
 
-/**
-* Calculates the ratio between army and melee soldiers
-*/
-f32 BehaviourTree::calculateMeleeRate() {
-    f32 meleeAmt = IA::Instance() -> getUnitManager() -> getTroopAmount("StandardM") + IA::Instance() -> getUnitManager() -> getTroopAmount("AdvancedM");
+bool BehaviourTree::canTrain(const std::string &type) {
+    IA *ia = IA::Instance();
+    if (ia -> getBuildingManager() -> getAmount(ia -> getUnitManager() -> getUnitData(type).buildingType) == 0) return false;
+    if (type == "AdvancedM" || type == "AdvancedR") return ia -> getCityLevel() >= mountedCreatureMilestone;
+    if (type == "Idol") return ia -> getCityLevel() >= creatureMilestone;
+    return true;
+}
 
-    f32 armySize = IA::Instance() -> getArmySize();
+BehaviourTree::UnitGroup BehaviourTree::getWantedGroup() {
+    static const char *UNITS[] = {"StandardM", "AdvancedM", "Idol", "StandardR", "AdvancedR", "Desintegrator", "Launcher"};
+    const f32 goals[] = {meleeThreshold, rangeThreshold, siegeThreshold};
+    UnitManager *units = IA::Instance() -> getUnitManager();
 
-    if (armySize == 0) {
-        return 0;
+    i32 amounts[] = {0, 0, 0};
+    bool trainable[] = {false, false, false};
+    for (const char *type : UNITS) {
+        const UnitGroup group = getGroup(type);
+        amounts[group] += units -> getTroopAmount(type);
+        if (canTrain(type)) trainable[group] = true;
     }
-    return (meleeAmt / armySize);
-}
 
-/**
-* Calculates the ratio between army and range soldiers
-*/
-f32 BehaviourTree::calculateRangeRate() {
-    f32 rangeAmt = IA::Instance() -> getUnitManager() -> getTroopAmount("StandardR") + IA::Instance() -> getUnitManager() -> getTroopAmount("AdvancedR");
-    f32 armySize = IA::Instance() -> getArmySize();
-    if (armySize == 0) {
-        return 0;
+    const f32 army = std::max(units -> getTotalTroopAmount(), 1);
+    UnitGroup wanted = NoGroup;
+    f32 farthest = 0;
+    for (i32 i = 0; i < NoGroup; i++) {
+        const f32 missing = goals[i] - amounts[i] / army;
+        if (trainable[i] && (wanted == NoGroup || missing > farthest)) {
+            wanted = (UnitGroup)i;
+            farthest = missing;
+        }
     }
-    return (rangeAmt / armySize);
+    return wanted;
 }
 
-/**
-* Calculates the ratio between army and siege soldiers
-*/
-f32 BehaviourTree::calculateSiegeRate() {
-    f32 siegeAmt = IA::Instance() -> getUnitManager() -> getTroopAmount("Desintegrator") + IA::Instance() -> getUnitManager() -> getTroopAmount("Launcher");
-    f32 armySize = IA::Instance() -> getArmySize();
-    if (armySize == 0) {
-        return 0;
-    }
-    return (siegeAmt / armySize);
-}
-
-bool BehaviourTree::evaluateWallNeed() {
-    //ToDo: Analizar cuando la expansion de terreno edificable llega a donde hay que construir la muralla
-
-    return IA::Instance() -> getCityLevel() >= wallMilestone && IA::Instance() -> getBuildingManager() -> getAmount("Wall") == 0;
+bool BehaviourTree::isMissing(const std::string &building) {
+    BuildingManager *buildings = IA::Instance() -> getBuildingManager();
+    return buildings -> getAmount(building) + buildings -> getUnfinishedAmount(building) == 0;
 }
 
 bool BehaviourTree::readyToAttack() {
@@ -172,14 +148,6 @@ i32 BehaviourTree::getAttackThreshold() {
     return attackThreshold;
 }
 
-f32 BehaviourTree::getMeleeThreshold() {
-    return meleeThreshold;
-}
-
-f32 BehaviourTree::getRangeThreshold() {
-    return rangeThreshold;
-}
-
 f32 BehaviourTree::getCitizensThreshold() {
     return citizensThreshold;
 }
@@ -188,34 +156,6 @@ f32 BehaviourTree::getCitizensThreshold() {
 bool BehaviourTree::getNeedSoldiers() {
     needSoldiers = calculateArmyCitizensRate() < armyThreshold;
     return needSoldiers;
-}
-
-bool BehaviourTree::getNeedBuildings() {
-    return (needBarracks || needBarn || needWorkshop || needWall || needTower);
-}
-
-bool BehaviourTree::getNeedBarracks() {
-    return needBarracks;
-}
-
-bool BehaviourTree::getNeedBarn() {
-    return needBarn;
-}
-
-bool BehaviourTree::getNeedWorkshop() {
-    return needWorkshop;
-}
-
-bool BehaviourTree::getNeedWall() {
-    return needWall;
-}
-
-bool BehaviourTree::getNeedTower() {
-    return needTower;
-}
-
-bool BehaviourTree::getUnderAttack() {
-    return underAttack;
 }
 
 bool BehaviourTree::getShortOnCrystal() {
@@ -229,30 +169,6 @@ bool BehaviourTree::getShortOnMetal() {
 }
 
 //Goal oriented
-bool BehaviourTree::getRequireBarrack() {
-    return requireBarrack;
-}
-
-bool BehaviourTree::getRequireBarn() {
-    return requireBarn;
-}
-
-bool BehaviourTree::getRequireWorkshop() {
-    return requireWorkshop;
-}
-
-void BehaviourTree::setRequireBarrack(bool requirementStatus) {
-    requireBarrack = requirementStatus;
-}
-
-void BehaviourTree::setRequireBarn(bool requirementStatus) {
-    requireBarn = requirementStatus;
-}
-
-void BehaviourTree::setRequireWorkshop(bool requirementStatus) {
-    requireWorkshop = requirementStatus;
-}
-
 void BehaviourTree::setRequireCrystal(bool requirementStatus) {
     requireCrystal = requirementStatus;
 }
@@ -267,30 +183,6 @@ void BehaviourTree::setRequireCitizens(bool requirementStatus) {
 
 bool BehaviourTree::getRequireCitizens() {
     return requireCitizens;
-}
-
-i32 BehaviourTree::getBarracks() {
-    return barracks;
-}
-
-i32 BehaviourTree::getBarns() {
-    return barns;
-}
-
-i32 BehaviourTree::getWorkshops() {
-    return workshops;
-}
-
-void BehaviourTree::addBarrack() {
-    barracks ++;
-}
-
-void BehaviourTree::addBarn() {
-    barns++;
-}
-
-void BehaviourTree::addWorkshop() {
-    workshops++;
 }
 
 // Down here so it doesnt clutter the top

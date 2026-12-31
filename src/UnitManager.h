@@ -258,9 +258,6 @@ class UnitManager{
         //Pointer to a std::map object with all the units that are in the map.
         std::map<i32, Unit*> *inMapTroops;
 
-        //Amount of troops created of each type.
-        std::map<std::string, i32> troopsAmount;
-
         //Pointer to an Unit object with the current unit selected. If there is none selected it will be nullptr.
         Unit *selectedTroop;
 

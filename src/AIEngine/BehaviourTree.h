@@ -2,24 +2,14 @@
 #define BEHAVIOUR_TREE_H
 
 #include <Types.h>
+#include <string>
 
 class BehaviourTree {
     
     public:
         BehaviourTree();
         virtual ~BehaviourTree();
-        void makeChoice();
-/*
-        void serviceBranch();
-        void unitsBranch();
-        void buildingsBranch();
-        void armyBranch();
-        void resourcesBranch();
-*/
         bool needResourcesInvestment();
-        bool needArmyInvestment();
-        
-        bool evaluateWallNeed();
 
         bool readyToAttack();
 
@@ -27,9 +17,30 @@ class BehaviourTree {
         f32 calculateCrystalProductionRate();
         f32 calculateCitizensRate();
         f32 calculateArmyCitizensRate();
-        f32 calculateMeleeRate();
-        f32 calculateRangeRate();
-        f32 calculateSiegeRate();
+
+        // The troops are recruited by groups, to keep the proportion between them
+        enum UnitGroup { Melee, Ranged, Siege, NoGroup };
+
+        static UnitGroup getGroup(const std::string &type);
+
+        /**
+         * @brief Whether the building of this unit is finished, and the city has the level that it needs.
+         *
+         */
+        bool canTrain(const std::string &type);
+
+        /**
+         * @brief Get the group that is farthest from its proportion of the army, from the ones that can be trained.
+         *
+         * @return UnitGroup NoGroup if nothing can be trained.
+         */
+        UnitGroup getWantedGroup();
+
+        /**
+         * @brief Whether there is not any building of this type, neither finished nor being built.
+         *
+         */
+        bool isMissing(const std::string &building);
 
         i32 getHospitalMilestone();
         i32 getMarketMilestone();
@@ -41,33 +52,14 @@ class BehaviourTree {
         i32 getHappinessThreshold();
         i32 getAttackThreshold();
 
-        f32 getMeleeThreshold();
-        f32 getRangeThreshold();
         f32 getCitizensThreshold();
 
         bool getShortOnCrystal();
         bool getShortOnMetal(); 
 
         bool getNeedSoldiers();
-        bool getNeedBuildings();
-
-        bool getNeedBarracks();
-        bool getNeedBarn();
-        bool getNeedWorkshop();
-        bool getNeedWall();
-        bool getNeedTower();
-        
-        bool getUnderAttack();
 
         //Goal oriented
-        bool getRequireBarrack();
-        bool getRequireBarn();
-        bool getRequireWorkshop();
-
-        void setRequireBarrack(bool);
-        void setRequireBarn(bool);
-        void setRequireWorkshop(bool);
-
         void setRequireCrystal(bool);
         bool getRequireCrystal();
 
@@ -75,14 +67,6 @@ class BehaviourTree {
         bool getRequireCitizens();
 
         void init(i32);
-
-        i32 getBarracks();
-        i32 getBarns();
-        i32 getWorkshops();
-
-        void addBarrack();
-        void addBarn();
-        void addWorkshop();
 
         i32 quarryMilestone;
         i32 mountedCreatureMilestone;
@@ -106,27 +90,11 @@ class BehaviourTree {
         f32 rangeThreshold;
         f32 siegeThreshold;
 
-        i32 barracks;
-        i32 barns;
-        i32 workshops;
-
-        bool underAttack;
         // The production rate of a given resource is low in comparison with your city level
         bool shortOnMetal;
         bool shortOnCrystal;
 
         bool needSoldiers;
-        // Dictate the need of a certain building
-        bool needBarracks;
-        bool needBarn;
-        bool needWorkshop;
-        bool needWall;
-        bool needTower;
-        // Dictate the requirement of a certain building
-        bool requireBarrack;
-        bool requireBarn;
-        bool requireWorkshop;
-
         bool requireCrystal;
 
         bool requireCitizens;

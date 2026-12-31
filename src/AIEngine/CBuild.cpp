@@ -14,10 +14,10 @@ bool CBuild::isNeeded() {
     IA *ia = IA::Instance();
     BehaviourTree *tree = ia -> getTree();
 
-    if (name == "Barn") return tree -> getRequireBarn() && ia -> getCityLevel() >= tree -> barnMilestone;
-    if (name == "Barrack") return tree -> getRequireBarrack();
-    if (name == "DefenseBarrack") return ia -> getUnderAttack() && tree -> getRequireBarrack();
-    if (name == "Workshop") return tree -> getRequireWorkshop() && ia -> getCityLevel() >= tree -> workshopMilestone;
+    if (name == "Barn") return tree -> isMissing("Barn") && ia -> getCityLevel() >= tree -> barnMilestone;
+    if (name == "Barrack") return tree -> isMissing("Barrack");
+    if (name == "DefenseBarrack") return ia -> getUnderAttack() && tree -> isMissing("Barrack");
+    if (name == "Workshop") return tree -> isMissing("Workshop") && ia -> getCityLevel() >= tree -> workshopMilestone;
 
     const bool unhappy = ia -> getHappiness() < tree -> getHappinessThreshold();
     if (name == "Hospital") return unhappy && ia -> getCityLevel() >= tree -> getHospitalMilestone();

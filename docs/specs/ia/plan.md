@@ -36,12 +36,14 @@ Va primero porque arreglar la defensa sin esto bloquearía a la IA (D4).
 
 ## Fase 2. Ejército
 
-- [ ] Contar tropas vivas por tipo y quitar `troopsAmount` (E3). También lo usa el panel de depuración del HUD.
-- [ ] Sustituir los `require*` y los contadores por consultas a `BuildingManager` (E2, E5).
-- [ ] Elegir el grupo más alejado de su objetivo (E1).
-- [ ] Rehacer `ARecruit` con el edificio que corresponde a cada tropa, que ya viene en `buildingType` (E4).
+- [x] Contar tropas vivas por tipo y quitar `troopsAmount` (E3). También lo usa el panel de depuración del HUD.
+- [x] Sustituir los `require*` y los contadores por consultas a `BuildingManager` (E2, E5).
+- [x] Elegir el grupo más alejado de su objetivo (E1).
+- [x] Rehacer `ARecruit` con el edificio que corresponde a cada tropa, que ya viene en `buildingType` (E4).
 
-**Comprobar:** criterios 1, 5 y 6.
+**Comprobar:** criterios 1, 5 y 6. Se cumplen, y los comprueba `make test` (31-12-2026).
+
+Para la fase 6: VeryHappy no llega a tener taller (necesita nivel 300) y gana antes con soldados básicos. Y con nivel de sobra, las tropas cuerpo a cuerpo nuevas son todas `Idol`, porque va primero en el árbol y cuesta lo mismo.
 
 ## Fase 3. Defensa y ataque
 
@@ -88,6 +90,8 @@ Con `make test`: 60 s en `test_map`, la IA con Kaonov. En cada casilla, tropas v
 | Antes | Ilimitados | 2 y 54 | 2 y 56 | 2 y 57 | 2 y 56 | 5 y 50 |
 | 1 | Normales | 0 y 5 | 1 y 5 | 2 y 8 | 2 y 9 | 4 y 10 |
 | 1 | Ilimitados | 2 y 55 | 2 y 57 | 2 y 57 | 2 y 57 | 5 y 54 |
+| 2 | Normales | 0 y 5 | 1 y 5 | 2 y 8 | 3 y 9 | 4 y 10 |
+| 2 | Ilimitados | 18 y 24 | 25 y 22 | 27 y 19 | 33 y 10 | 31 y 14 |
 
 Partidas de 10 minutos con recursos normales, antes de los cambios:
 
@@ -96,3 +100,5 @@ Partidas de 10 minutos con recursos normales, antes de los cambios:
 - Neutral, en `level2_map` y con Drorania: se queda en 2 tropas, también por P7.
 
 Las mismas partidas después de la fase 1: ninguna se queda parada. Neutral y VeryUnhappy tienen cantera, establo y taller a los 5 minutos. El ejército sigue bloqueado y acumulan talleres (hasta 16), que es lo que arregla la fase 2.
+
+Después de la fase 2, a los 10 minutos: Happy tiene 12 tropas, Neutral 17, Unhappy 15 y VeryUnhappy 20, de los tres grupos y con un solo taller. VeryHappy gana a los 4 minutos, con 5. El jugador sigue sin hacer nada.

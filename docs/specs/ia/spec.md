@@ -142,7 +142,7 @@ Las cinco funciones de `IA.cpp` repiten unas 60 líneas y solo cambia el orden d
 
 En `test_map`, con las cinco personalidades:
 
-1. Con recursos ilimitados, a los 60 s hay al menos 10 tropas y las hay de los tres grupos.
+1. Con recursos ilimitados, a los 60 s hay al menos 10 tropas. Con recursos normales, a los 10 minutos las hay de los tres grupos, si la partida no ha acabado antes.
 2. Con recursos normales, el ejército crece y hay al menos una tropa antes de 3 minutos.
 3. Con un enemigo junto a su ayuntamiento, despliega sus tropas en menos de 2 s, también si está ahorrando.
 4. En 10 minutos no pasa 60 s sin decidir nada, salvo que esté ahorrando para algo que sigue necesitando.
@@ -151,7 +151,7 @@ En `test_map`, con las cinco personalidades:
 7. Ningún edificio termina antes de su tiempo de obra, ni se paga con metal que no tiene.
 8. Tres partidas seguidas, sin errores de memoria con AddressSanitizer.
 
-Los valores de 1 y 2 son una propuesta y se ajustan con las primeras medidas.
+El valor de 2 es una propuesta. El criterio 1 pedía los tres grupos en 60 s con recursos ilimitados; se cambió en la fase 2 porque la prueba fija los ciudadanos y el ejército llega a su límite antes de que haya taller.
 
 ## 6. Riesgos
 
