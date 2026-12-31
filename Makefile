@@ -185,9 +185,12 @@ test: checkrmlui $(TESTPATH)/ia
 	@mkdir -p $(TESTPATH)/config/thriving-colony
 	@echo en > $(TESTPATH)/config/thriving-colony/language
 	@echo "1280x720 window" > $(TESTPATH)/config/thriving-colony/resolution
-	@for b in $(BEHAVIOURS); do for r in $(RESOURCES); do \
+	@( $(TESTENV) timeout 600 $(TESTPATH)/ia checks > $(TESTPATH)/checks.log 2>&1; echo "salida $$?" >> $(TESTPATH)/checks.log ) & \
+	for b in $(BEHAVIOURS); do for r in $(RESOURCES); do \
 		( $(TESTENV) timeout 600 $(TESTPATH)/ia $$b $$r $(SECONDS_TEST) > $(TESTPATH)/$$b-$$r.log 2>&1; echo "salida $$?" >> $(TESTPATH)/$$b-$$r.log ) & \
 	done; done; wait; bad=0; \
+	echo "== comprobaciones ($(TESTPATH)/checks.log)"; grep "^  \(bien\|MAL\)" $(TESTPATH)/checks.log; \
+	grep -q "^salida 0" $(TESTPATH)/checks.log && ! grep -q "runtime error\|AddressSanitizer" $(TESTPATH)/checks.log || { echo "FALLO"; tail -3 $(TESTPATH)/checks.log; bad=1; }; \
 	for b in $(BEHAVIOURS); do for r in $(RESOURCES); do log=$(TESTPATH)/$$b-$$r.log; \
 		echo "== $$b, $$r ($$log)"; grep "^t=" $$log | tail -1; \
 		grep -q "^salida 0" $$log && ! grep -q "runtime error\|AddressSanitizer" $$log || { echo "FALLO"; grep -m 5 "error\|salida" $$log; bad=1; }; \

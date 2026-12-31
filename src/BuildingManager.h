@@ -130,6 +130,12 @@ class BuildingManager {
 		i32 getAmount(std::string);
 
 		/**
+		 * @brief Get the amount of one type of building that are being built. getAmount does not count them.
+		 * 
+		 */
+		i32 getUnfinishedAmount(std::string);
+
+		/**
 		 * @brief Get the Building Data object
 		 * 
 		 * @return BuildingData 

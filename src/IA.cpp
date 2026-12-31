@@ -196,8 +196,8 @@ void IA::veryHappyBehaviour() {
     std::vector<Behaviour*> auxdef;
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "DefenseBarrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    aux1.push_back(new CRecruit(new ARecruit(), "DefenseStandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
+    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
+    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
     auxdef.push_back(new Selector(aux1));
     auxroot.push_back(new Selector(auxdef));
 
@@ -253,9 +253,9 @@ void IA::veryHappyBehaviour() {
     auxroot.push_back(new Selector(auxcity));
 
     //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "LastChoiceHouse", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
+    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
 
-    rootNode = new ActiveSelector(auxroot);
+    rootNode = new ActiveSelector(auxroot, 2);
 }
 
 void IA::happyBehaviour() {
@@ -265,8 +265,8 @@ void IA::happyBehaviour() {
     std::vector<Behaviour*> auxdef;
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "DefenseBarrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    aux1.push_back(new CRecruit(new ARecruit(), "DefenseStandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
+    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
+    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
     auxdef.push_back(new Selector(aux1));
     auxroot.push_back(new Selector(auxdef));
 
@@ -322,9 +322,9 @@ void IA::happyBehaviour() {
     auxroot.push_back(new Selector(auxcity));
     
     //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "LastChoiceHouse", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
+    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
 
-    rootNode = new ActiveSelector(auxroot);
+    rootNode = new ActiveSelector(auxroot, 2);
 }
 
 void IA::neutralBehaviour() {
@@ -334,8 +334,8 @@ void IA::neutralBehaviour() {
     std::vector<Behaviour*> auxdef;
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "DefenseBarrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    aux1.push_back(new CRecruit(new ARecruit(), "DefenseStandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
+    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
+    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
     auxdef.push_back(new Selector(aux1));
     auxroot.push_back(new Selector(auxdef));
 
@@ -391,9 +391,9 @@ void IA::neutralBehaviour() {
     auxroot.push_back(new Selector(auxcity));
 
     //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "LastChoiceHouse", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
+    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
 
-    rootNode = new ActiveSelector(auxroot);
+    rootNode = new ActiveSelector(auxroot, 2);
 }
 
 void IA::unhappyBehaviour() {
@@ -403,8 +403,8 @@ void IA::unhappyBehaviour() {
     std::vector<Behaviour*> auxdef;
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "DefenseBarrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    aux1.push_back(new CRecruit(new ARecruit(), "DefenseStandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
+    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
+    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
     auxdef.push_back(new Selector(aux1));
     auxroot.push_back(new Selector(auxdef));
 
@@ -449,7 +449,6 @@ void IA::unhappyBehaviour() {
     auxbuil.push_back(new CBuild(new ABuild(), "Workshop", buildings->getBuildingData("Workshop").metalCost, buildings->getBuildingData("Workshop").crystalCost));
     auxarmy.push_back(new Selector(auxbuil));
     auxcity.push_back(new Selector(auxarmy));
-    auxroot.push_back(new Selector(auxcity));
     //Houses
     auxcity.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
     //Services
@@ -458,11 +457,12 @@ void IA::unhappyBehaviour() {
     auxser.push_back(new CBuild(new ABuild(), "Market", buildings->getBuildingData("Market").metalCost, buildings->getBuildingData("Market").crystalCost));
     auxser.push_back(new CBuild(new ABuild(), "School", buildings->getBuildingData("School").metalCost, buildings->getBuildingData("School").crystalCost));
     auxcity.push_back(new Selector(auxser));
+    auxroot.push_back(new Selector(auxcity));
 
     //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "LastChoiceHouse", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
+    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
 
-    rootNode = new ActiveSelector(auxroot);
+    rootNode = new ActiveSelector(auxroot, 2);
 }
 
 void IA::veryUnhappyBehaviour() {
@@ -472,8 +472,8 @@ void IA::veryUnhappyBehaviour() {
     std::vector<Behaviour*> auxdef;
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
-    aux1.push_back(new CBuild(new ABuild(), "DefenseBarrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost));
-    aux1.push_back(new CRecruit(new ARecruit(), "DefenseStandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost));
+    aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
+    aux1.push_back(new CRecruit(new ARecruit(), "StandardM", units->getUnitData("StandardM").metalCost, units->getUnitData("StandardM").crystalCost, "DefenseStandardM"));
     auxdef.push_back(new Selector(aux1));
     auxroot.push_back(new Selector(auxdef));
 
@@ -513,7 +513,6 @@ void IA::veryUnhappyBehaviour() {
     auxbuil.push_back(new CBuild(new ABuild(), "Workshop", buildings->getBuildingData("Workshop").metalCost, buildings->getBuildingData("Workshop").crystalCost));
     auxarmy.push_back(new Selector(auxbuil));
     auxcity.push_back(new Selector(auxarmy));
-    auxroot.push_back(new Selector(auxcity));
     //Houses
     auxcity.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
     //Resources
@@ -527,11 +526,12 @@ void IA::veryUnhappyBehaviour() {
     auxser.push_back(new CBuild(new ABuild(), "Market", buildings->getBuildingData("Market").metalCost, buildings->getBuildingData("Market").crystalCost));
     auxser.push_back(new CBuild(new ABuild(), "School", buildings->getBuildingData("School").metalCost, buildings->getBuildingData("School").crystalCost));
     auxcity.push_back(new Selector(auxser));
+    auxroot.push_back(new Selector(auxcity));
 
     //Last choice
-    auxroot.push_back(new CBuild(new ABuild(), "LastChoiceHouse", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost));
+    auxroot.push_back(new CBuild(new ABuild(), "House", buildings->getBuildingData("House").metalCost, buildings->getBuildingData("House").crystalCost, "LastChoiceHouse"));
 
-    rootNode = new ActiveSelector(auxroot);
+    rootNode = new ActiveSelector(auxroot, 2);
 }
 
 std::string IA::getNextChoice() {

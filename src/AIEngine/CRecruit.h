@@ -1,32 +1,31 @@
 #ifndef CRECRUIT_H
 #define CRECRUIT_H
 
-#include "Condition.h"
+#include "CSpend.h"
 
 /**
  * @class CRecruit
- * @brief Crea un objeto tipo CRecruit
+ * @brief Decides whether the AI needs a unit. See CSpend.
  */
-class CRecruit : public Condition {
-    
+class CRecruit : public CSpend {
+
     public:
         /**
-         * @brief Constructor de CRecruit
+         * @brief Constructor.
+         *
+         * @see CSpend. Without a name, it is the type.
          */
-        CRecruit(Action*, std::string, i32, i32);
+        CRecruit(Action*, std::string type, i32 metal, i32 crystal, std::string name = "");
+
         /**
-         * @brief Destructor de CRecruit
+         * @brief Destructor.
          */
         virtual ~CRecruit();
 
-        Enumeration::BehaviourState Update();
-        void actionToDo();
-
-    private:
-        std::string type;
-        i32 metal;
-        i32 crystal;
-		i32 citizens;
+    protected:
+        bool isNeeded();
+        i32 getCitizensCost();
+        Enumeration::IAChoices getChoice();
 };
 
 #endif

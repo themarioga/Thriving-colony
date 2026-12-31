@@ -10,9 +10,6 @@ ARecruit::~ARecruit() {
 }
 
 Enumeration::BehaviourState ARecruit::Update(std::string type) {
-    if (type == "DefenseStandardM") {
-        type = "StandardM";
-    }
     //A saber como se llaman las tropas equisde
     if ((type == "StandardM" || type == "StandardR") && IA::Instance() -> getTree() -> getBarracks() == 0) {
         // Si puede pagarlo sigue
@@ -49,7 +46,8 @@ Enumeration::BehaviourState ARecruit::Update(std::string type) {
 
 
 
-    IA::Instance() -> getUnitManager() -> createTroop(type);
+    // It is not trained if the queue is full
+    if (!IA::Instance() -> getUnitManager() -> createTroop(type)) return Enumeration::BehaviourState::Failure;
     return Enumeration::BehaviourState::Success;
 }
 

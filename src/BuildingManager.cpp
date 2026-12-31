@@ -210,6 +210,14 @@ i32 BuildingManager::getAmount(std::string type) {
 	return 0;
 }
 
+i32 BuildingManager::getUnfinishedAmount(std::string type) {
+	i32 amount = 0;
+	for (std::map<i32, Building*>::iterator it = inMapBuildings -> begin(); it != inMapBuildings -> end(); ++it) {
+		if (it -> second -> getType() == type && !it -> second -> getFinished()) amount++;
+	}
+	return amount;
+}
+
 i32 BuildingManager::getCollisionID() {
 	return currentCollisionID;
 }

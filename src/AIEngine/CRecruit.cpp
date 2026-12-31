@@ -1,89 +1,47 @@
 #include "CRecruit.h"
 #include "../IA.h"
 
-CRecruit::CRecruit(Action* relatedAction, std::string typeUnit, i32 unitMetalCost, i32 unitCrystalCost):Condition(relatedAction) {
-    type = typeUnit;
-    metal = unitMetalCost;
-    crystal = unitCrystalCost;
-	citizens = 10; //ToDo: parametrizar
+CRecruit::CRecruit(Action* relatedAction, std::string typeUnit, i32 metalCost, i32 crystalCost, std::string name)
+    : CSpend(relatedAction, typeUnit, metalCost, crystalCost, name) {
+
 }
 
 CRecruit::~CRecruit() {
 
 }
 
-Enumeration::BehaviourState CRecruit::Update() {
-    //Con esto no va bien
-    //if (IA::Instance() -> getRootNode() -> getPriority() == nullptr) {
-        if (IA::Instance() -> getTree() -> getNeedSoldiers()) {
-            if (type == "AdvancedM") {
-                    if (IA::Instance() -> getTree() -> getRequireBarn() == false && IA::Instance() -> getTree() -> calculateMeleeRate() < IA::Instance() -> getTree() -> getMeleeThreshold()) {
-                        if (IA::Instance() -> getCityLevel() >= IA::Instance() -> getTree() -> getMountedCreatureMilestone()) {
-                            IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::TrainMountedMelee);
-                            actionToDo();
-                            return Enumeration::BehaviourState::Success;
-                        }
-                    }
-            } else if (type == "AdvancedR") {
-                    if (IA::Instance() -> getTree() -> getRequireBarn() == false && IA::Instance() -> getTree() -> calculateRangeRate() < IA::Instance() -> getTree()  -> getRangeThreshold()) {
-                        if (IA::Instance() -> getCityLevel() >= IA::Instance() -> getTree()  -> getMountedCreatureMilestone()) {
-                            IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::TrainMountedRanged);
-                            actionToDo();
-                            return Enumeration::BehaviourState::Success;
-                        }
-                    }
-            } else if (type == "Desintegrator") {
-                    if (IA::Instance() -> getTree() -> getRequireWorkshop() == false && IA::Instance() -> getUnitManager() -> getTroopAmount("Desintegrator") <= IA::Instance() -> getUnitManager() -> getTroopAmount("Launcher")) {
-                        IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::TrainRam);
-                        actionToDo();
-                        return Enumeration::BehaviourState::Success;
-                    }
-            } else if (type == "Idol") {
-                    if (IA::Instance() -> getTree() -> getRequireBarn() == false && IA::Instance() -> getTree() -> calculateMeleeRate() < IA::Instance() -> getTree() -> getMeleeThreshold()) {
-                        if (IA::Instance() -> getCityLevel() >= IA::Instance() -> getTree() -> getCreatureMilestone()) {
-                            IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::TrainCreature);
-                            actionToDo();
-                            return Enumeration::BehaviourState::Success;
-                        }
-                    }
-            } else if (type == "Launcher") {
-                    if (IA::Instance() -> getTree() -> getRequireWorkshop() == false) {
-                        IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::TrainCatapult);
-                        actionToDo();
-                        return Enumeration::BehaviourState::Success;
-                    }
-            } else if (type == "StandardM") {
-                    if (IA::Instance() -> getTree() -> getRequireBarrack() == false && IA::Instance() -> getTree() -> calculateMeleeRate() < IA::Instance() -> getTree() -> getMeleeThreshold()) {
-                        IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::TrainMeleeFootman);
-                        actionToDo();
-                        return Enumeration::BehaviourState::Success;
-                    }
-            } else if (type == "DefenseStandardM") {
-                    if (IA::Instance() -> getUnderAttack() == true && IA::Instance() -> getTree() -> getRequireBarrack() == false) {
-                        IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::TrainMeleeFootman);
-                        actionToDo();
-                        return Enumeration::BehaviourState::Success;
-                    }
-            } else if (type == "StandardR") {
-                    if (IA::Instance() -> getTree() -> getRequireBarrack() == false && IA::Instance() -> getTree() -> calculateRangeRate() < IA::Instance() -> getTree()  -> getRangeThreshold()) {
-                        IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::TrainRangedFootman);
-                        actionToDo();
-                        return Enumeration::BehaviourState::Success;
-                    }
-            }
-        }
-        return Enumeration::BehaviourState::Failure;
-    /*} else {
-        actionToDo();
-        return Enumeration::BehaviourState::Success;
-    }*/
+bool CRecruit::isNeeded() {
+    IA *ia = IA::Instance();
+    BehaviourTree *tree = ia -> getTree();
+    if (!tree -> getNeedSoldiers()) return false;
+
+    if (name == "DefenseStandardM") return ia -> getUnderAttack() && !tree -> getRequireBarrack();
+
+    const bool melee = tree -> calculateMeleeRate() < tree -> getMeleeThreshold();
+    if (name == "StandardM") return melee && !tree -> getRequireBarrack();
+    if (name == "AdvancedM") return melee && !tree -> getRequireBarn() && ia -> getCityLevel() >= tree -> getMountedCreatureMilestone();
+    if (name == "Idol") return melee && !tree -> getRequireBarn() && ia -> getCityLevel() >= tree -> getCreatureMilestone();
+
+    const bool range = tree -> calculateRangeRate() < tree -> getRangeThreshold();
+    if (name == "StandardR") return range && !tree -> getRequireBarrack();
+    if (name == "AdvancedR") return range && !tree -> getRequireBarn() && ia -> getCityLevel() >= tree -> getMountedCreatureMilestone();
+
+    UnitManager *units = ia -> getUnitManager();
+    if (name == "Desintegrator") return !tree -> getRequireWorkshop() && units -> getTroopAmount("Desintegrator") <= units -> getTroopAmount("Launcher");
+    if (name == "Launcher") return !tree -> getRequireWorkshop();
+    return false;
 }
 
-void CRecruit::actionToDo() {
-    if (IA::Instance() -> getUnitManager() -> checkCanPay(type)) {
-        action -> Update(type);
-        IA::Instance() -> getRootNode() -> setPriority(nullptr);
-    } else {
-        IA::Instance() -> getRootNode() -> setPriority(this);
-    }
+i32 CRecruit::getCitizensCost() {
+    return IA::Instance() -> getUnitManager() -> getUnitData(type).citizensVariation;
+}
+
+Enumeration::IAChoices CRecruit::getChoice() {
+    if (type == "AdvancedM") return Enumeration::IAChoices::TrainMountedMelee;
+    if (type == "AdvancedR") return Enumeration::IAChoices::TrainMountedRanged;
+    if (type == "Desintegrator") return Enumeration::IAChoices::TrainRam;
+    if (type == "Idol") return Enumeration::IAChoices::TrainCreature;
+    if (type == "Launcher") return Enumeration::IAChoices::TrainCatapult;
+    if (type == "StandardR") return Enumeration::IAChoices::TrainRangedFootman;
+    return Enumeration::IAChoices::TrainMeleeFootman;
 }

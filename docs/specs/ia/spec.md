@@ -170,4 +170,7 @@ El usuario las tomó el 31-12-2026.
 2. **Tiempo de obra.** La IA tarda lo mismo que el jugador, y las dos razas tardan lo mismo. Se igualan a los tiempos de Kaonov, porque en Drorania todas las obras duraban 1 s.
 3. **Ritmo.** Un solo reloj, de 1 s. El lento se quita.
 
-Quedan dos detalles por confirmar con él: qué personalidades lleva cada mapa (fase 5) y si el cuartel debe seguir en 1 s, que es lo que tarda en las dos razas (fase 4).
+Detalles, del mismo día:
+
+- El cuartel, que tardaba 1 s en las dos razas, pasa a 35 s, como la siderurgia.
+- Tutorial 2 lleva las dos personalidades más pacíficas, VeryHappy y Happy. Grim Hollow, las cinco. Tutorial 1 no tiene IA.

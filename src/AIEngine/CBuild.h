@@ -1,31 +1,30 @@
 #ifndef CBUILD_H
 #define CBUILD_H
 
-#include "Condition.h"
+#include "CSpend.h"
 
 /**
  * @class CBuild
- * @brief Crea un objeto tipo CBuild
+ * @brief Decides whether the AI needs a building. See CSpend.
  */
-class CBuild : public Condition {
-    
+class CBuild : public CSpend {
+
     public:
         /**
-         * @brief Constructor de CBuild
+         * @brief Constructor.
+         *
+         * @see CSpend. Without a name, it is the type.
          */
-        CBuild(Action*, std::string, i32, i32);
+        CBuild(Action*, std::string type, i32 metal, i32 crystal, std::string name = "");
+
         /**
-         * @brief Destructor de CBuild
+         * @brief Destructor.
          */
         virtual ~CBuild();
 
-        Enumeration::BehaviourState Update();
-        void actionToDo();
-
-    private:
-        std::string type;
-        i32 metal;
-        i32 crystal;
+    protected:
+        bool isNeeded();
+        Enumeration::IAChoices getChoice();
 };
 
 #endif

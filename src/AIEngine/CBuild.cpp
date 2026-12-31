@@ -1,124 +1,52 @@
 #include "CBuild.h"
 #include "../IA.h"
 
-CBuild::CBuild(Action* relatedAction, std::string buildingType, i32 buildingMetalCost, i32 BuildingCrystalCost):Condition(relatedAction) {
-    type = buildingType;
-    metal = buildingMetalCost;
-    crystal = BuildingCrystalCost;
+CBuild::CBuild(Action* relatedAction, std::string buildingType, i32 metalCost, i32 crystalCost, std::string name)
+    : CSpend(relatedAction, buildingType, metalCost, crystalCost, name) {
+
 }
 
 CBuild::~CBuild() {
 
 }
 
-Enumeration::BehaviourState CBuild::Update() {
-    if (IA::Instance() -> getRootNode() -> getPriority() == nullptr) {
-        if (type == "Barn") {
-                if (IA::Instance() -> getTree() -> getRequireBarn() && IA::Instance() -> getCityLevel() >= IA::Instance()-> getTree()->barnMilestone) {
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildBarn);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        } else if (type == "Barrack") {
-                if (IA::Instance() -> getTree() -> getRequireBarrack()) {
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildBarrack);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        } else if (type == "DefenseBarrack") {
-                if (IA::Instance() -> getUnderAttack() == true && IA::Instance() -> getTree() -> getRequireBarrack()) {
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildBarrack);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        } else if (type == "Hospital") {
-                if (IA::Instance() -> getHappiness() < IA::Instance() -> getTree() -> getHappinessThreshold() && IA::Instance() -> getCityLevel() >= IA::Instance() -> getTree() -> getHospitalMilestone()) {
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildHospital);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        } else if (type == "House") {
-                bool needHouse = IA::Instance() -> getLimitReached();
-                if (IA::Instance() -> getMaxPeople() != 200) { //El maximo?
-                    needHouse = false;
-                }
-                if (IA::Instance() -> getMaxPeople() / IA::Instance() -> getCityLevel() >= 0.2) {
-                    needHouse = false;
-                }
+bool CBuild::isNeeded() {
+    IA *ia = IA::Instance();
+    BehaviourTree *tree = ia -> getTree();
 
+    if (name == "Barn") return tree -> getRequireBarn() && ia -> getCityLevel() >= tree -> barnMilestone;
+    if (name == "Barrack") return tree -> getRequireBarrack();
+    if (name == "DefenseBarrack") return ia -> getUnderAttack() && tree -> getRequireBarrack();
+    if (name == "Workshop") return tree -> getRequireWorkshop() && ia -> getCityLevel() >= tree -> workshopMilestone;
 
-                if (needHouse || (IA::Instance() -> getTree() -> calculateCitizensRate() < IA::Instance() -> getTree() -> getCitizensThreshold())) {
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildHome);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        } else if (type == "LastChoiceHouse") {
-                IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildHome);
-                actionToDo();
-                return Enumeration::BehaviourState::Success;
-        } else if (type == "Market") {
-                if (IA::Instance() -> getHappiness() < IA::Instance() -> getTree() -> getHappinessThreshold() && IA::Instance() -> getCityLevel() >= IA::Instance() -> getTree() -> getMarketMilestone()) {
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildMarket);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        } else if (type == "Quarry") {
-                if (IA::Instance() -> getTree() -> getRequireCrystal() || (IA::Instance() -> getTree() -> getShortOnCrystal() && IA::Instance() -> getCityLevel() >= IA::Instance() -> getTree() -> getQuarryMilestone())) {
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildQuarry);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        } else if (type == "School") {
-                if (IA::Instance() -> getHappiness() < IA::Instance() -> getTree() -> getHappinessThreshold()) {
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildSchool);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        } else if (type == "Siderurgy") {
-                if (IA::Instance() -> getTree() -> getShortOnMetal()) { 
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildSiderurgy);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        } else if (type == "Workshop" ) {
-                if (IA::Instance() -> getTree() -> getRequireWorkshop() && IA::Instance() -> getCityLevel() >= IA::Instance()-> getTree()->workshopMilestone) {
-                    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::BuildWorkshop);
-                    actionToDo();
-                    return Enumeration::BehaviourState::Success;
-                } else {
-                    return Enumeration::BehaviourState::Failure;
-                }
-        }
-        return Enumeration::BehaviourState::Failure;
-    } else {
-        actionToDo();
-        return Enumeration::BehaviourState::Success;
+    const bool unhappy = ia -> getHappiness() < tree -> getHappinessThreshold();
+    if (name == "Hospital") return unhappy && ia -> getCityLevel() >= tree -> getHospitalMilestone();
+    if (name == "Market") return unhappy && ia -> getCityLevel() >= tree -> getMarketMilestone();
+    if (name == "School") return unhappy;
+
+    // getShortOnCrystal is also true when something requires crystal, whatever the level of the city is
+    if (name == "Quarry") return tree -> getRequireCrystal() || (tree -> getShortOnCrystal() && ia -> getCityLevel() >= tree -> getQuarryMilestone());
+    if (name == "Siderurgy") return tree -> getShortOnMetal();
+
+    if (name == "LastChoiceHouse") return true;
+    if (name == "House") {
+        if (tree -> getRequireCitizens()) return true;
+        bool needHouse = ia -> getLimitReached();
+        if (ia -> getMaxPeople() != 200) needHouse = false; //El maximo?
+        if (ia -> getMaxPeople() / ia -> getCityLevel() >= 0.2) needHouse = false;
+        return needHouse || tree -> calculateCitizensRate() < tree -> getCitizensThreshold();
     }
+    return false;
 }
 
-void CBuild::actionToDo() {
-    if (IA::Instance() -> isSolvent(metal, crystal, 0)) {
-        action -> Update(type);
-        IA::Instance() -> getRootNode() -> setPriority(nullptr);
-    } else {
-        IA::Instance() -> getRootNode() -> setPriority(this);
-    }
+Enumeration::IAChoices CBuild::getChoice() {
+    if (type == "Barn") return Enumeration::IAChoices::BuildBarn;
+    if (type == "Barrack") return Enumeration::IAChoices::BuildBarrack;
+    if (type == "Workshop") return Enumeration::IAChoices::BuildWorkshop;
+    if (type == "Hospital") return Enumeration::IAChoices::BuildHospital;
+    if (type == "Market") return Enumeration::IAChoices::BuildMarket;
+    if (type == "School") return Enumeration::IAChoices::BuildSchool;
+    if (type == "Quarry") return Enumeration::IAChoices::BuildQuarry;
+    if (type == "Siderurgy") return Enumeration::IAChoices::BuildSiderurgy;
+    return Enumeration::IAChoices::BuildHome;
 }

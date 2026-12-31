@@ -1,6 +1,7 @@
 /* Plays a match without the player doing anything, and writes what the AI has every few seconds.
  *
  * Usage: ia [personality] [normal|rich] [seconds] [map] [breed of the AI]
+ *        ia checks: checks single decisions, instead of playing a match
  *
  * The time is simulated, so a minute of the match takes a few seconds. The window is never shown.
  * It is compiled with -fno-access-control, to see and to change the inside of the game.
@@ -73,9 +74,8 @@ static bool setBehaviour(const std::string &name) {
 
 static std::string priority() {
     Behaviour *node = IA::Instance()->getRootNode()->getPriority();
-    if (auto build = dynamic_cast<CBuild *>(node)) return build->type;
-    if (auto recruit = dynamic_cast<CRecruit *>(node)) return recruit->type;
-    return "-";
+    auto spend = dynamic_cast<CSpend *>(node);
+    return spend ? spend->getName() : "-";
 }
 
 static i32 writeAll(const char *title, const std::map<std::string, i32> &amounts) {
@@ -105,8 +105,127 @@ static void report(i32 second) {
     std::cout << " | prioridad " << priority() << " | " << ia->getNextChoice() << std::endl;
 }
 
+static i32 failures = 0;
+
+static void check(bool result, const char *what) {
+    std::cout << (result ? "  bien  " : "  MAL   ") << what << std::endl;
+    if (!result) failures++;
+}
+
+static void setResources(i32 metal, i32 crystal, i32 citizens) {
+    IA *ia = IA::Instance();
+    ia->metalAmount = metal;
+    ia->crystalAmount = crystal;
+    ia->citizens = citizens;
+    ia->maxPeople = 400;
+}
+
+// The decisions are taken by hand, one by one, without letting the time pass
+static void checkDecisions() {
+    IA *ia = IA::Instance();
+    BehaviourTree *tree = ia->tree;
+    ActiveSelector *root = ia->rootNode;
+    BuildingManager *buildings = ia->getBuildingManager();
+    UnitManager *units = ia->getUnitManager();
+    const f32 armyThreshold = tree->armyThreshold;
+    auto amount = [&](const char *type) { return buildings->getAmount(type) + buildings->getUnfinishedAmount(type); };
+    auto wait = [&](i32 seconds) {
+        // Without decisions
+        tree->armyThreshold = 0;
+        ia->updateFastTimer->stop();
+        ia->updateSlowTimer->stop();
+        for (i32 i = 0; i < seconds * FPS; i++) {
+            ia->updateFastTimer->running = ia->updateSlowTimer->running = false;
+            frame();
+        }
+        tree->armyThreshold = armyThreshold;
+    };
+    // Only the army is missing
+    tree->happinessThreshold = -1000;
+    tree->metalThreshold = tree->crystalThreshold = tree->citizensThreshold = 0;
+    tree->barnMilestone = tree->workshopMilestone = 1000;
+
+    setResources(0, 0, 100);
+    root->Update();
+    check(priority() == "Barrack", "ahorra para un cuartel que no puede pagar");
+    setResources(500, 0, 100);
+    root->Update();
+    check(amount("Barrack") == 1 && priority() == "-", "lo construye en cuanto puede, y olvida la prioridad");
+    wait(1);
+
+    setResources(0, 0, 100);
+    root->Update();
+    check(priority() == "StandardM", "ahorra para una tropa");
+    tree->armyThreshold = 0;
+    root->Update();
+    check(priority() != "StandardM", "si la tropa deja de hacer falta, se olvida en la siguiente evaluación");
+    tree->armyThreshold = armyThreshold;
+
+    root->setPriority(nullptr);
+    setResources(1000, 0, 100);
+    root->Update();
+    check(units->getInQueueTroops()->size() == 1, "entrena una tropa cuando puede");
+    const i32 houses = amount("House");
+    root->Update();
+    check(units->getInQueueTroops()->size() == 1 && amount("House") == houses + 1, "con la cola llena, hace otra cosa");
+    wait(5);
+    check(units->getInHallTroops()->size() == 1, "la tropa está lista");
+
+    setResources(0, 0, 100);
+    root->setPriority(nullptr);
+    tree->happinessThreshold = 1000;
+    root->Update();
+    check(priority() == "School", "ahorra para una escuela");
+    tree->attackThreshold = 0;
+    root->Update();
+    check(units->getInHallTroops()->empty() && units->getInMapTroops()->size() == 1, "ataca aunque esté ahorrando");
+    check(priority() == "School", "y sigue ahorrando después");
+    tree->happinessThreshold = -1000;
+    tree->attackThreshold = 1000;
+
+    root->setPriority(nullptr);
+    tree->armyThreshold = 0;
+    tree->barnMilestone = 0;
+    setResources(1000, 0, 100);
+    const i32 quarries = amount("Quarry");
+    root->Update();
+    root->setPriority(nullptr);
+    setResources(0, 0, 100);
+    root->Update();
+    check(quarries == 0 && priority() == "Quarry", "si falta cristal y no hay cantera, ahorra para la cantera");
+    setResources(2000, 0, 100);
+    root->Update();
+    check(amount("Quarry") == 1, "construye la cantera");
+    wait(1);
+    tree->armyThreshold = 0;
+    setResources(1000, 0, 100);
+    root->Update();
+    check(priority() == "Barn", "con cantera, espera al cristal");
+    setResources(1000, 230, 100);
+    root->Update();
+    check(amount("Barn") == 1, "y construye el establo");
+    tree->barnMilestone = 1000;
+
+    root->setPriority(nullptr);
+    // The mounted ones cost 4 citizens
+    tree->armyThreshold = 1;
+    tree->meleeThreshold = 1000;
+    tree->mountedCreatureMilestone = 0;
+    tree->creatureMilestone = 1000;
+    setResources(0, 0, 2);
+    ia->limitReached = true;
+    root->Update();
+    check(tree->getRequireCitizens() && priority() != "AdvancedM", "si faltan ciudadanos y no caben más, pide casas");
+    root->setPriority(nullptr);
+    setResources(100, 0, 2);
+    const i32 before = amount("House");
+    root->Update();
+    check(!tree->getRequireCitizens() && amount("House") == before + 1, "y construye una");
+}
+
 int main(int argc, char **argv) {
-    const std::string behaviour = argc > 1 ? argv[1] : "VeryHappy";
+    const bool checks = argc > 1 && std::string(argv[1]) == "checks";
+    const std::string behaviour = checks ? "Neutral" : argc > 1 ? argv[1] : "VeryHappy";
     const bool rich = argc > 2 && std::string(argv[2]) == "rich";
     const i32 seconds = argc > 3 ? std::atoi(argv[3]) : 60;
     const std::string map = argc > 4 ? argv[4] : "test_map";
@@ -126,6 +245,13 @@ int main(int argc, char **argv) {
     if (!setBehaviour(behaviour)) {
         std::cerr << "No existe la personalidad " << behaviour << std::endl;
         return 2;
+    }
+
+    if (checks) {
+        checkDecisions();
+        std::cout << (failures ? "FALLAN " + std::to_string(failures) : "TODO BIEN") << std::endl;
+        game->CleanUp();
+        return failures ? 1 : 0;
     }
 
     IA *ia = IA::Instance();

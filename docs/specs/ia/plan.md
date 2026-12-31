@@ -24,13 +24,15 @@ Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué
 
 Va primero porque arreglar la defensa sin esto bloquearía a la IA (D4).
 
-- [ ] Separar «hace falta» de «se puede pagar» en `CBuild` y `CRecruit` (P1).
-- [ ] Borrar la prioridad cuando ya no hace falta, y solo darla por cumplida si la acción sale bien (P1, C7, E6).
-- [ ] No esperar al cristal sin tener cantera (P7).
-- [ ] Separar el nombre de la decisión del tipo real (D4).
-- [ ] Evaluar defensa y ataque antes que la prioridad (P2).
+- [x] Separar «hace falta» de «se puede pagar» en `CBuild` y `CRecruit` (P1).
+- [x] Borrar la prioridad cuando ya no hace falta, y solo darla por cumplida si la acción sale bien (P1, C7, E6).
+- [x] No esperar al cristal sin tener cantera (P7).
+- [x] Separar el nombre de la decisión del tipo real (D4).
+- [x] Evaluar defensa y ataque antes que la prioridad (P2).
+- [x] Pedir casas si faltan ciudadanos y no caben más: era otra espera sin fin.
+- [x] Adelantado de la fase 5: meter en el árbol todas las ramas de Unhappy y VeryUnhappy (P4). Sin eso, VeryUnhappy no tenía cantera.
 
-**Comprobar:** una prioridad de tropa que deja de hacer falta se borra en la siguiente evaluación.
+**Comprobar:** una prioridad de tropa que deja de hacer falta se borra en la siguiente evaluación. Lo comprueba `make test`, junto con el resto de la fase (31-12-2026).
 
 ## Fase 2. Ejército
 
@@ -55,16 +57,16 @@ Va primero porque arreglar la defensa sin esto bloquearía a la IA (D4).
 - [ ] Quitar la excepción de la IA en `Player::increaseBuildableRange` (C4). Solo después de lo anterior.
 - [ ] Posición comprobada igual a la devuelta, y caso sin hueco (C5, C6).
 - [ ] Contar lo que está en obras, también la producción, y descontarlo si se destruye.
-- [ ] La IA tarda en construir lo que dice el JSON (C1), y Drorania pasa a los tiempos de Kaonov (decisión 2). Preguntar antes si el cuartel se queda en 1 s.
+- [ ] La IA tarda en construir lo que dice el JSON (C1), y Drorania pasa a los tiempos de Kaonov (decisión 2). El cuartel pasa de 1 a 35 s en las dos razas.
 - [ ] Rehacer la condición de las casas (P5).
 
 **Comprobar:** criterios 2 y 7, y que no encarga dos veces lo mismo mientras está en obras.
 
 ## Fase 5. Personalidades
 
-- [ ] Una sola función que monta el árbol a partir del orden de la ciudad (P4).
+- [ ] Una sola función que monta el árbol a partir del orden de la ciudad.
 - [ ] Probar las cinco por separado.
-- [ ] Elegir al azar entre las personalidades de `IA.behaviours`, en el JSON del mapa (P3, decisión 1). Preguntar antes cuáles lleva cada mapa.
+- [ ] Elegir al azar entre las personalidades de `IA.behaviours`, en el JSON del mapa (P3, decisión 1). Tutorial 2 lleva VeryHappy y Happy; Grim Hollow, las cinco.
 - [ ] Dejar un solo reloj, de 1 s (P6, decisión 3).
 
 **Comprobar:** criterios 1 a 7 con cada personalidad.
@@ -84,9 +86,13 @@ Con `make test`: 60 s en `test_map`, la IA con Kaonov. En cada casilla, tropas v
 |---|---|---|---|---|---|---|
 | Antes | Normales | 0 y 5 | 1 y 5 | 2 y 8 | 2 y 8 | 4 y 10 |
 | Antes | Ilimitados | 2 y 54 | 2 y 56 | 2 y 57 | 2 y 56 | 5 y 50 |
+| 1 | Normales | 0 y 5 | 1 y 5 | 2 y 8 | 2 y 9 | 4 y 10 |
+| 1 | Ilimitados | 2 y 55 | 2 y 57 | 2 y 57 | 2 y 57 | 5 y 54 |
 
 Partidas de 10 minutos con recursos normales, antes de los cambios:
 
 - VeryHappy: gana a los 306 s a un jugador que no hace nada, con solo dos tropas.
 - VeryUnhappy: se queda en 5 tropas, parada esperando cristal (P7).
 - Neutral, en `level2_map` y con Drorania: se queda en 2 tropas, también por P7.
+
+Las mismas partidas después de la fase 1: ninguna se queda parada. Neutral y VeryUnhappy tienen cantera, establo y taller a los 5 minutos. El ejército sigue bloqueado y acumulan talleres (hasta 16), que es lo que arregla la fase 2.

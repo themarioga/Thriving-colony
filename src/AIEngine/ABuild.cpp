@@ -15,10 +15,6 @@ Enumeration::BehaviourState ABuild::Update() {
 
 Enumeration::BehaviourState ABuild::Update(std::string type) {
     Vector2<f32> v(0,0);
-    if (type == "DefenseBarrack")
-            type = "Barrack";
-    if (type == "LastChoiceHouse")
-            type = "House";
     BuildingData data = IA::Instance()->getBuildingManager()->getBuildingData(type);
     Box2D dummy(Vector2<f32>(0,0), Vector2<f32>(data.cellsX * cSize, data.cellsY * cSize));
     v = IA::Instance() -> determinatePositionBuilding(dummy);
@@ -40,15 +36,8 @@ Enumeration::BehaviourState ABuild::Update(std::string type) {
 	} else if (type == "Barrack") {
             IA::Instance() -> getTree() -> setRequireBarrack(false);
             IA::Instance() -> getTree() -> addBarrack();
-	} else if (type == "DefenseBarrack") {
-            IA::Instance() -> getTree() -> setRequireBarrack(false);
-            type = "Barrack";
-            IA::Instance() -> getTree() -> addBarrack();
 	} else if (type == "House") {
             IA::Instance() -> getTree() -> setRequireCitizens(false);
-	} else if (type == "LastChoiceHouse") {
-            IA::Instance() -> getTree() -> setRequireCitizens(false);
-            type = "House";
 	} else if (type == "Quarry") {
             IA::Instance() -> getTree() -> setRequireCrystal(false);
 	} else if (type == "Workshop") {

@@ -1,7 +1,8 @@
 #include "ActiveSelector.h"
 
-ActiveSelector::ActiveSelector(std::vector<Behaviour*> newChildren) : Selector(newChildren) {
+ActiveSelector::ActiveSelector(std::vector<Behaviour*> newChildren, i32 _urgent) : Selector(newChildren) {
     priority = nullptr;
+    urgent = _urgent;
 }
 
 ActiveSelector::~ActiveSelector() {
@@ -9,14 +10,14 @@ ActiveSelector::~ActiveSelector() {
 }
 
 Enumeration::BehaviourState ActiveSelector::Update() {
-    if (priority != nullptr) {
-        if (priority -> Update() == Enumeration::BehaviourState::Success) {
-            return Enumeration::BehaviourState::Success;
+    for (i32 i = 0; i < (i32)children.size(); i++) {
+        if (i == urgent && priority != nullptr) {
+            if (priority -> Update() == Enumeration::BehaviourState::Success) return Enumeration::BehaviourState::Success;
+            priority = nullptr;
         }
-        return Enumeration::BehaviourState::Failure;
-    } else {
-        return Selector::Update();
+        if (children[i] -> Update() == Enumeration::BehaviourState::Success) return Enumeration::BehaviourState::Success;
     }
+    return Enumeration::BehaviourState::Failure;
 }
 
 void ActiveSelector::setPriority(Behaviour* newPriority) {
