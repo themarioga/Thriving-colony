@@ -215,7 +215,7 @@ Vector2<f32> UnitManager::getHallPosition() {
 }
 
 //Take a troop out of the hall. It does not change inHallTroops
-bool UnitManager::deployTroop(Unit *unit, Vector2<f32> p) {
+bool UnitManager::deployTroop(Unit *unit, Vector2<f32> p, Enumeration::UnitState state) {
     Cell* cell = WorldGeometry::Instance() -> getValidCell(getHallPosition(), p, unit -> getHitbox());
     // There is not any free place
     if (cell == nullptr) return false;
@@ -226,7 +226,7 @@ bool UnitManager::deployTroop(Unit *unit, Vector2<f32> p) {
     unit -> setUnitPosition(cell -> getPosition());
     unit -> setUnitCell(cell -> getPosition());
     unit -> setVisible(true);
-    unit -> switchState(Enumeration::UnitState::Move);
+    unit -> switchState(state);
     unit -> setPathToTarget(p);
 
     if (team == Enumeration::Team::Human) {
@@ -247,15 +247,20 @@ void UnitManager::deploySelectedTroop(Vector2<f32> p) {
     deployingTroop = false;
 }
 
-void UnitManager::deployAllTroops(Vector2<f32> p) {
+i32 UnitManager::deployAllTroops(Vector2<f32> p, Enumeration::UnitState state) {
+    i32 deployed = 0;
     std::map<i32,Unit*>::iterator it = inHallTroops -> begin();
     while (it != inHallTroops -> end()) {
-        if (deployTroop(it -> second, p)) it = inHallTroops -> erase(it);
+        if (deployTroop(it -> second, p, state)) {
+            it = inHallTroops -> erase(it);
+            deployed++;
+        }
         else ++it;
     }
 
     currentDeployingTroop = -1;
     deployingTroop = false;
+    return deployed;
 }
 
 void UnitManager::retractAllTroops() {
@@ -391,7 +396,7 @@ i32 UnitManager::getTroopAmount(std::string t) {
     return amount;
 }
 
-bool UnitManager::areTroopsDeployed() {
+bool UnitManager::isHallEmpty() {
     return (inHallTroops -> empty());
 }
 

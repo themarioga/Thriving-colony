@@ -62,9 +62,11 @@ class UnitManager{
         /**
          * @brief Deploy all the troops from the command center to the map.
          * 
-         * @param The Vector3 is the position where the troops are going to move to from the command center.
+         * @param The Vector2 is the position where the troops are going to move to from the command center.
+         * @param The state is how they go: Move ignores the enemies on the way, and AttackMove does not.
+         * @return i32 how many have been deployed. It can be less if there is not any free place.
          */
-        void deployAllTroops(Vector2<f32>);
+        i32 deployAllTroops(Vector2<f32>, Enumeration::UnitState = Enumeration::UnitState::Move);
 
         /**
          * @brief Retract all the player's troops from the map to the command center.
@@ -144,7 +146,7 @@ class UnitManager{
          * 
          * @return True if there are no troops in the player's command center and false in other case.
          */
-        bool areTroopsDeployed();
+        bool isHallEmpty();
 
         /**
          * @brief Check if there is any player's troop in the map.
@@ -230,7 +232,7 @@ class UnitManager{
          * 
          * @return False if there is not any free place in the map.
          */
-        bool deployTroop(Unit*, Vector2<f32>);
+        bool deployTroop(Unit*, Vector2<f32>, Enumeration::UnitState = Enumeration::UnitState::Move);
 
         Vector2<f32> getHallPosition();
 

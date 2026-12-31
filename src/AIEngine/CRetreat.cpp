@@ -10,10 +10,9 @@ CRetreat::~CRetreat() {
 }
 
 Enumeration::BehaviourState CRetreat::Update() {
-    /*if (IA::Instance() -> getUnitManager() -> areTroopsDeployed() && !IA::Instance() -> getTree() -> readyToAttack()) {
+    // It costs nothing, so the rest of the tree goes on. The action knows which ones have to come back
+    if (action -> Update() == Enumeration::BehaviourState::Success) {
         IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::RetractingTroops);
-        action -> Update();
-        return Enumeration::BehaviourState::Success;
-    }*/
+    }
     return Enumeration::BehaviourState::Failure;
 }

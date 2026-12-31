@@ -114,7 +114,13 @@ bool BehaviourTree::isMissing(const std::string &building) {
 }
 
 bool BehaviourTree::readyToAttack() {
-    return (IA::Instance() -> getArmyLevel() >= attackThreshold);
+    // Only the ones that would go together
+    i32 strength = 0;
+    std::map<i32, Unit*> *troops = IA::Instance() -> getUnitManager() -> getInHallTroops();
+    for (std::map<i32, Unit*>::iterator it = troops -> begin(); it != troops -> end(); ++it) {
+        strength += it -> second -> getArmyLevel();
+    }
+    return strength >= attackThreshold;
 }
 
 /**

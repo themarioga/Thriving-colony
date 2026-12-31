@@ -335,6 +335,8 @@ void Unit::moveUnit() {
         vectorSpd = vectorDir * moveSpeed;
         vectorPos += vectorSpd;
         vectorPos = _oldPosition + (vectorPos - _oldPosition) * Window::Instance() -> getDeltaTimeVariance();
+        // The last step ends in the destination. If it went past it, it could go back and forth forever
+        if ((vectorPos - _oldPosition).dotProduct() > (vectorDes - _oldPosition).dotProduct()) vectorPos = vectorDes;
         WorldGeometry::Instance() -> updateUnitCell(_oldPosition, vectorPos, this);
         setPosition(vectorPos);
         unitSensor -> move(vectorPos);

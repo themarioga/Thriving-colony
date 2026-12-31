@@ -195,15 +195,6 @@ void Map::Init() {
 			Vector2<f32> iaPosition(element["position"]["x"], element["position"]["z"]);
 			ia -> getBuildingManager() -> createBuilding(iaPosition, element["type"].get<std::string>(), 0);
 		}
-
-		//IA Events
-		IO::Instance() -> getEventManager() -> addEvent("RetractTroopsIA", [&]() {
-			IA::Instance() -> getUnitManager() -> retractAllTroops();
-		});
-		IO::Instance() -> getEventManager() -> addEvent("DeployTroopsIA", [&]() {
-			Vector3<f32> p = IA::Instance() -> hallPosition;
-			IA::Instance() -> getUnitManager() -> deployAllTroops(Vector2<f32>(p.x, p.z));
-		});
 	}
 
 

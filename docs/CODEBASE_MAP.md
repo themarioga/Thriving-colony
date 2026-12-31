@@ -106,8 +106,8 @@ obj/, bin/            Resultado de compilar (ignorado por git)
 El árbol se monta en `src/IA.cpp`, con una función por personalidad:
 
 - Raíz (`ActiveSelector`)
-  - Defensa: desplegar, barracón de defensa y tropas de defensa
-  - Ataque: retirada y ataque al ayuntamiento humano
+  - Defensa: retirada, desplegar, barracón de defensa y tropas de defensa
+  - Ataque al ayuntamiento humano, cuando las tropas que hay en el de la IA son suficientes
   - Ciudad: servicios, recursos, casas y ejército (el orden depende de la personalidad)
   - Casa como última opción
 
@@ -246,7 +246,7 @@ Skybox, luces, terreno, `WorldGeometry` → economía y eventos → `Human` y su
 
 ### IA enemiga
 
-Tiene errores conocidos sin arreglar: no se defiende, juega siempre como `VeryHappy` y construye al instante. Se están arreglando en la rama `ia`. La lista completa, con líneas y diseño del arreglo, está en [specs/ia/spec.md](specs/ia/spec.md).
+Tiene errores conocidos sin arreglar: juega siempre como `VeryHappy` y construye al instante. Se están arreglando en la rama `ia`. La lista completa, con líneas y diseño del arreglo, está en [specs/ia/spec.md](specs/ia/spec.md).
 
 `Player::increaseBuildableRange` tiene una excepción para la IA que hay que quitar en ese trabajo.
 

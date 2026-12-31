@@ -71,6 +71,18 @@ class IA : public Player {
          * @return True if there ir any enemie troop near the AI's city and false in other case.
          */
         bool getUnderAttack();
+
+        /**
+         * @brief Get the enemy troop that is nearest to the command center.
+         * 
+         * @return Unit* nullptr if there is not any at less than DEFENSE_RANGE.
+         */
+        Unit* getAttacker();
+
+        f32 getDistanceToHall(Vector2<f32>) const;
+
+        //Distance to the command center from which an enemy troop is an attack.
+        static constexpr f32 DEFENSE_RANGE = 1000;
         
         /**
          * @brief Get the next choice of the AI.
@@ -100,14 +112,6 @@ class IA : public Player {
          */
         ActiveSelector* getRootNode();
 
-        /**
-         * @brief Checks if there are units idling.
-         * 
-         * @return true there are units idling or moving.
-         * @return false if there are units attacking.
-         */
-        bool getIdleTroops();
-        
         /**
          * @brief Get the speed at which is going to be update the next choose of the AI.
          * 

@@ -130,33 +130,26 @@ Vector2<f32> IA::determinatePositionBuilding(const Box2D& buildingHitbox) const 
 }
 
 bool IA::getUnderAttack() {
-    underAttack = false;
-    if (Human::Instance() -> getUnitManager() -> getInMapTroops() -> empty() != false) {
-
-        Vector2<f32> pos = buildings -> getBuildings() -> begin() -> second -> getPosition();
-        i32 requesterRange = 1000;
-        
-        f32 xaux = 0;
-        f32 yaux = 0;
-        f32 dist = 0;
-
-            // Get units in the map of the opposing team
-            std::map<i32, Unit*> *inMapTroops = Human::Instance() -> getUnitManager() -> getInMapTroops();
-            // Iterate through the map
-            for (std::map<i32, Unit*>::iterator it = inMapTroops -> begin(); it != inMapTroops -> end() && underAttack == false; ++it) {
-                if (it -> second != nullptr) {
-                // Calculate distance between troop requesting target and posible targets
-                    xaux = it -> second -> getPosition().x - pos.x;
-                    yaux = it -> second -> getPosition().y - pos.y;
-                    dist = sqrtf(pow(xaux, 2) - pow(yaux, 2));
-
-                if (dist <= requesterRange) {
-                    underAttack = true;
-                }
-            }
-        }
-    } 
+    underAttack = getAttacker() != nullptr;
     return underAttack;
+}
+
+Unit* IA::getAttacker() {
+    Unit *attacker = nullptr;
+    f32 nearest = DEFENSE_RANGE;
+    std::map<i32, Unit*> *enemies = Human::Instance() -> getUnitManager() -> getInMapTroops();
+    for (std::map<i32, Unit*>::iterator it = enemies -> begin(); it != enemies -> end(); ++it) {
+        const f32 distance = getDistanceToHall(it -> second -> getPosition());
+        if (distance <= nearest) {
+            attacker = it -> second;
+            nearest = distance;
+        }
+    }
+    return attacker;
+}
+
+f32 IA::getDistanceToHall(Vector2<f32> position) const {
+    return std::hypot(position.x - hallPosition.x, position.y - hallPosition.z);
 }
 
 void IA::chooseBehaviour() {
@@ -194,6 +187,7 @@ void IA::veryHappyBehaviour() {
 
     //Defend
     std::vector<Behaviour*> auxdef;
+    auxdef.push_back(new CRetreat(new ARetreat()));
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
     aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
@@ -203,7 +197,6 @@ void IA::veryHappyBehaviour() {
 
     //Attack
     std::vector<Behaviour*> auxat;
-    auxat.push_back(new CRetreat(new ARetreat()));
     auxat.push_back(new CAttack(new AAttack()));
     auxroot.push_back(new Selector(auxat));
 
@@ -263,6 +256,7 @@ void IA::happyBehaviour() {
 
     //Defend
     std::vector<Behaviour*> auxdef;
+    auxdef.push_back(new CRetreat(new ARetreat()));
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
     aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
@@ -272,7 +266,6 @@ void IA::happyBehaviour() {
 
     //Attack
     std::vector<Behaviour*> auxat;
-    auxat.push_back(new CRetreat(new ARetreat()));
     auxat.push_back(new CAttack(new AAttack()));
     auxroot.push_back(new Selector(auxat));
 
@@ -332,6 +325,7 @@ void IA::neutralBehaviour() {
 
     //Defend
     std::vector<Behaviour*> auxdef;
+    auxdef.push_back(new CRetreat(new ARetreat()));
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
     aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
@@ -341,7 +335,6 @@ void IA::neutralBehaviour() {
 
     //Attack
     std::vector<Behaviour*> auxat;
-    auxat.push_back(new CRetreat(new ARetreat()));
     auxat.push_back(new CAttack(new AAttack()));
     auxroot.push_back(new Selector(auxat));
 
@@ -401,6 +394,7 @@ void IA::unhappyBehaviour() {
 
     //Defend
     std::vector<Behaviour*> auxdef;
+    auxdef.push_back(new CRetreat(new ARetreat()));
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
     aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
@@ -410,7 +404,6 @@ void IA::unhappyBehaviour() {
 
     //Attack
     std::vector<Behaviour*> auxat;
-    auxat.push_back(new CRetreat(new ARetreat()));
     auxat.push_back(new CAttack(new AAttack()));
     auxroot.push_back(new Selector(auxat));
 
@@ -470,6 +463,7 @@ void IA::veryUnhappyBehaviour() {
 
     //Defend
     std::vector<Behaviour*> auxdef;
+    auxdef.push_back(new CRetreat(new ARetreat()));
     auxdef.push_back(new CDeployTroops(new ADeployTroops()));
     std::vector<Behaviour*> aux1;
     aux1.push_back(new CBuild(new ABuild(), "Barrack", buildings->getBuildingData("Barrack").metalCost, buildings->getBuildingData("Barrack").crystalCost, "DefenseBarrack"));
@@ -479,7 +473,6 @@ void IA::veryUnhappyBehaviour() {
 
     //Attack
     std::vector<Behaviour*> auxat;
-    auxat.push_back(new CRetreat(new ARetreat()));
     auxat.push_back(new CAttack(new AAttack()));
     auxroot.push_back(new Selector(auxat));
 
@@ -610,14 +603,4 @@ void IA::initializeChoices() {
     choices -> push_back("Build workshop");
     choices -> push_back("Build tower");
     choices -> push_back("Build wall");
-}
-
-bool IA::getIdleTroops() {
-    std::map <int, Unit*> *inMap = getUnitManager() -> getInMapTroops();
-    for (std::map<i32,Unit*>::iterator it = inMap -> begin(); it != inMap -> end(); ++it) {
-        if (it -> second -> getState() == Enumeration::UnitState::Idle) {
-            return true;
-        } 
-    }
-    return false;
 }

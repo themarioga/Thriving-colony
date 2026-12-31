@@ -19,6 +19,7 @@
 #include "AIEngine/CBuild.h"
 #include "AIEngine/CRecruit.h"
 #include "GraphicEngine/Window.h"
+#include "WorldEngine/WorldGeometry.h"
 
 static const i32 FPS = 30;
 static const f32 STEP = 1.0f / FPS;
@@ -118,6 +119,86 @@ static void setResources(i32 metal, i32 crystal, i32 citizens) {
     ia->crystalAmount = crystal;
     ia->citizens = citizens;
     ia->maxPeople = 400;
+}
+
+static void place(Unit *unit, Vector2<f32> position) {
+    WorldGeometry::Instance()->clearUnitCell(unit->getPosition(), unit);
+    unit->setPath(std::list<Vector2<f32>>());
+    unit->setUnitPosition(position);
+    unit->setUnitCell(position);
+    unit->vectorDes = position;
+    unit->switchState(Enumeration::UnitState::Idle);
+}
+
+template <class F> static bool playUntil(F condition, f32 seconds) {
+    for (i32 i = 0; i < seconds * FPS; i++) {
+        if (condition()) return true;
+        frame();
+    }
+    return condition();
+}
+
+static void checkDefense() {
+    IA *ia = IA::Instance();
+    Human *human = Human::Instance();
+    BehaviourTree *tree = ia->tree;
+    ActiveSelector *root = ia->rootNode;
+    UnitManager *units = ia->getUnitManager(), *enemies = human->getUnitManager();
+    const Vector2<f32> hall = ia->hallPosition.toVector2();
+    ia->updateFastTimer->stop();
+    ia->updateSlowTimer->stop();
+    tree->armyThreshold = 1;
+    tree->attackThreshold = 100;
+
+    human->metalAmount = 5000;
+    human->citizens = 100;
+    human->maxPeople = 400;
+    human->getBuildingManager()->createBuilding(human->hallPosition.toVector2() + Vector2<f32>(-800, 0), "Barrack", 0);
+    playUntil([] { return false; }, 1);
+    enemies->createTroop("StandardM");
+    setResources(5000, 0, 100);
+    units->createTroop("StandardM");
+    playUntil([] { return false; }, 3);
+    setResources(5000, 0, 100);
+    units->createTroop("StandardR");
+    playUntil([] { return false; }, 3);
+    enemies->deployAllTroops(human->hallPosition.toVector2() + Vector2<f32>(-400, -400));
+    const std::size_t before = units->getInHallTroops()->size();
+    check(before >= 2 && enemies->getInMapTroops()->size() == 1, "hay tropas para probar la defensa");
+
+    Unit *enemy = enemies->getInMapTroops()->begin()->second;
+    check(!ia->getUnderAttack(), "un enemigo lejos no es un ataque");
+    root->Update();
+    check(units->getInHallTroops()->size() == before, "no ataca hasta que las tropas del ayuntamiento son suficientes");
+    place(enemy, hall + Vector2<f32>(700, 1300));
+    check(!ia->getUnderAttack(), "a 1476 tampoco, aunque la resta de los cuadrados sea pequeña");
+    place(enemy, hall + Vector2<f32>(100, 900));
+    check(ia->getUnderAttack(), "a 906 sí");
+
+    // One that attacked and has nothing to do, far from the city
+    Unit *far = units->getInHallTroops()->begin()->second;
+    units->deployTroop(far, hall);
+    units->getInHallTroops()->erase(far->getID());
+    place(far, Vector2<f32>(5000, 5000));
+
+    // Saving for something that it can not pay
+    setResources(0, 0, 100);
+    tree->happinessThreshold = 1000;
+    ia->updateFastTimer->restart();
+    std::vector<i32> ready;
+    for (const auto &troop : *units->getInHallTroops()) ready.push_back(troop.first);
+    auto allOut = [&] {
+        for (i32 id : ready) {
+            if (units->getInHallTroops()->count(id)) return false;
+        }
+        return true;
+    };
+    check(playUntil(allOut, 2), "en menos de 2 s salen todas las que estaban listas, aunque esté ahorrando");
+    check(far->getState() == Enumeration::UnitState::Retract, "y vuelve la que estaba lejos sin hacer nada");
+
+    enemy->currentHP = 1;
+    check(playUntil([&] { return enemies->getInMapTroops()->empty(); }, 30), "matan al atacante");
+    check(playUntil([&] { return units->getInMapTroops()->empty(); }, 90), "y vuelven todas al ayuntamiento");
 }
 
 // The decisions are taken by hand, one by one, without letting the time pass
@@ -253,6 +334,9 @@ static void checkDecisions() {
     setResources(500, 0, 100);
     root->Update();
     check(amount("Barrack") == 1, "y lo reconstruye");
+    wait(1);
+
+    checkDefense();
 }
 
 int main(int argc, char **argv) {
@@ -288,7 +372,7 @@ int main(int argc, char **argv) {
 
     IA *ia = IA::Instance();
     const i32 frames = seconds * FPS;
-    i32 firstTroop = -1;
+    i32 firstTroop = -1, played = 0;
     bool tooManyWorkshops = false;
     for (i32 i = 0; i <= frames && !game->changePending; i++) {
         if (rich) {
@@ -298,6 +382,7 @@ int main(int argc, char **argv) {
         }
         if (i % (REPORT_SECONDS * FPS) == 0) report(i / FPS);
         frame();
+        played = i / FPS;
         if (firstTroop < 0 && ia->getUnitManager()->getTotalTroopAmount() > 0) firstTroop = i / FPS;
         BuildingManager *buildings = ia->getBuildingManager();
         if (buildings->getAmount("Workshop") + buildings->getUnfinishedAmount("Workshop") > 1) tooManyWorkshops = true;
@@ -315,8 +400,8 @@ int main(int argc, char **argv) {
     check(!tooManyWorkshops, "no ha tenido más de un taller");
     if (rich && seconds >= 60) check(units->getTotalTroopAmount() >= 10, "tiene al menos 10 tropas");
     if (!rich && seconds >= 180) check(firstTroop >= 0 && firstTroop <= 180, "ha tenido una tropa antes de 3 minutos");
-    // With less time, or if it wins before, it can have no workshop yet
-    if (!rich && seconds >= 600 && !game->changePending) {
+    // If it wins before, it can have no workshop yet
+    if (!rich && played >= 480) {
         check(groups[0] > 0 && groups[1] > 0 && groups[2] > 0, "tiene tropas de los tres grupos");
     }
     std::cout << "FIN";

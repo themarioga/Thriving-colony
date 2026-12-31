@@ -11,11 +11,8 @@ CDeployTroops::~CDeployTroops() {
 }
 
 Enumeration::BehaviourState CDeployTroops::Update() {
-    if (IA::Instance() -> getUnderAttack() == true && IA::Instance() -> getUnitManager() -> areTroopsDeployed() == false) {
-        IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::DeployingTroops);
-        action -> Update();
-        return Enumeration::BehaviourState::Success;
-    } else {
-        return Enumeration::BehaviourState::Failure;
-    }
+    if (!IA::Instance() -> getUnderAttack()) return Enumeration::BehaviourState::Failure;
+    if (action -> Update() != Enumeration::BehaviourState::Success) return Enumeration::BehaviourState::Failure;
+    IA::Instance() -> setChoiceIndex(Enumeration::IAChoices::DeployingTroops);
+    return Enumeration::BehaviourState::Success;
 }

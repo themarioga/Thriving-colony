@@ -59,6 +59,7 @@ Es una sola ejecución por caso: sirve de punto de partida, no de media.
 | D4 | `CRecruit.cpp:83` | Pregunta el coste de «DefenseStandardM», que no existe: nunca recluta para defender y, al arreglar D1, **dejaría a la IA bloqueada** (ver P1) | Leído |
 | D5 | `CAttack.cpp` | Ataca en cuanto hay una tropa en el ayuntamiento y el nivel llega al umbral, contando las que ya están fuera: las manda de una en una | Leído |
 | D6 | `CRetreat.cpp` | La condición está comentada: nunca se retira. `areTroopsDeployed()` significa «ayuntamiento vacío», no «hay tropas fuera» | Leído |
+| U1 | `Unit.cpp`, `moveUnit` | **Las tropas no llegan.** Cada paso es más largo que el margen para dar por alcanzado el destino, y se pasan de largo una y otra vez. Les pasa a los dos bandos; los fotogramas irregulares lo disimulan | Medido |
 
 ### 3.3 Decisiones
 

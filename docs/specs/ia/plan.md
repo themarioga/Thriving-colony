@@ -47,11 +47,18 @@ Para la fase 6: VeryHappy no llega a tener taller (necesita nivel 300) y gana an
 
 ## Fase 3. Defensa y ataque
 
-- [ ] Arreglar `getUnderAttack()` (D1, D2, D3).
-- [ ] Atacar en grupo (D5).
-- [ ] Recuperar la retirada y cambiar el nombre de `areTroopsDeployed` (D6).
+- [x] Arreglar `getUnderAttack()` (D1, D2, D3).
+- [x] Atacar en grupo (D5).
+- [x] Recuperar la retirada y cambiar el nombre de `areTroopsDeployed` (D6).
 
-**Comprobar:** criterio 3, con y sin prioridad pendiente.
+- [x] Que las tropas lleguen a su destino (U1).
+
+**Comprobar:** criterio 3, con y sin prioridad pendiente. Se cumple, y lo comprueba `make test` (31-12-2026).
+
+- Al defender salen hacia el atacante más cercano, y atacan a lo que encuentren por el camino.
+- Las que ya no tienen nada que hacer cerca de la ciudad vuelven al ayuntamiento cuando acaba el ataque, para salir en el siguiente grupo.
+
+Para la fase 6: VeryHappy ataca con dos soldados, porque su umbral es 10; el de las demás es 100.
 
 ## Fase 4. Construcción
 
@@ -92,6 +99,8 @@ Con `make test`: 60 s en `test_map`, la IA con Kaonov. En cada casilla, tropas v
 | 1 | Ilimitados | 2 y 55 | 2 y 57 | 2 y 57 | 2 y 57 | 5 y 54 |
 | 2 | Normales | 0 y 5 | 1 y 5 | 2 y 8 | 3 y 9 | 4 y 10 |
 | 2 | Ilimitados | 18 y 24 | 25 y 22 | 27 y 19 | 33 y 10 | 31 y 14 |
+| 3 | Normales | 0 y 5 | 1 y 5 | 2 y 8 | 3 y 9 | 4 y 10 |
+| 3 | Ilimitados | 21 y 28 | 25 y 33 | 34 y 23 | 43 y 14 | 43 y 14 |
 
 Partidas de 10 minutos con recursos normales, antes de los cambios:
 
@@ -102,3 +111,5 @@ Partidas de 10 minutos con recursos normales, antes de los cambios:
 Las mismas partidas después de la fase 1: ninguna se queda parada. Neutral y VeryUnhappy tienen cantera, establo y taller a los 5 minutos. El ejército sigue bloqueado y acumulan talleres (hasta 16), que es lo que arregla la fase 2.
 
 Después de la fase 2, a los 10 minutos: Happy tiene 12 tropas, Neutral 17, Unhappy 15 y VeryUnhappy 20, de los tres grupos y con un solo taller. VeryHappy gana a los 4 minutos, con 5. El jugador sigue sin hacer nada.
+
+Después de la fase 3, las tropas llegan a su destino y atacan en grupo: a un jugador que no hace nada, Neutral, Unhappy y VeryUnhappy le ganan entre los 8 y los 10 minutos, y VeryHappy a los 4. Happy todavía no le gana a los 10.
