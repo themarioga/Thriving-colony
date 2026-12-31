@@ -17,7 +17,7 @@ Los datos de ataque ya existen y `Building` los recibe, pero ningún código los
 
 ### Fuera de alcance
 
-- Que la IA construya torres. Ya está fuera de la [especificación de la IA](../ia/spec.md).
+- Que la IA construya torres. Ya está fuera de la [especificación de la IA](../../ia/spec.md).
 - Mejorar torres, guarnecerlas o elegir su objetivo a mano.
 - Que ataquen otros edificios.
 - Que las torres disparen a edificios enemigos.

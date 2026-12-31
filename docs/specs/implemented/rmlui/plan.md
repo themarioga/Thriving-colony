@@ -144,9 +144,9 @@ La parte más grande.
 
 - [x] Que lo pruebe una persona en su escritorio: ventana, pantalla completa y sonido.
 - [x] Probar con clics simulados tres partidas de 5 minutos y el giro de la cámara con el botón central.
-- [ ] Probar lo mismo a mano.
+- [x] Probar lo mismo a mano. Probado por el usuario, confirmado el 31-12-2026.
 - [x] Unir la rama a `master`, con permiso del usuario.
-- [ ] Si se quiere, empezar el rediseño, ya solo con RML y RCSS.
+- [x] Si se quiere, empezar el rediseño. Tiene su propia especificación: [interfaz](../../interfaz/spec.md).
 
 ## Orden y dependencias
 
