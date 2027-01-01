@@ -80,6 +80,11 @@ class CameraController {
 		*/
 		Vector3<f32> getCameraPosition();
 
+		/**
+		* @brief Check if the cursor is moving the camera from an edge of the screen.
+		*/
+		bool isMoving() const;
+
 		//Edges of the window. 
 		Vector2<f32> screenMargin;
 

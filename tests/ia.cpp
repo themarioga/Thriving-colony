@@ -711,6 +711,39 @@ static void leaveMatch() {
     frame();
 }
 
+// The steps of the tutorial: their texts, and that none of them goes on alone
+static void checkSteps() {
+    Tutorial *tutorial = Map::Instance()->tutorial;
+    check(tutorial != nullptr && tutorial->current == 0, "el tutorial empieza por el primer paso");
+    if (tutorial == nullptr) return;
+
+    nlohmann::json texts;
+    std::ifstream("media/languages/es.json") >> texts;
+    bool written = true, translated = true;
+    auto see = [&](const std::string &text) {
+        if (text.empty()) written = false;
+        if (texts.count(text)) return;
+        translated = false;
+        std::cout << "sin traducir: " << text << std::endl;
+    };
+    for (const Tutorial::Step &step : tutorial->steps) {
+        see(step.title);
+        see(step.text);
+        for (const Tutorial::Objective &objective : step.objectives) see(objective.text);
+    }
+    check(written && translated, "todos los pasos tienen título, texto y traducción");
+
+    bool still = true;
+    for (std::size_t i = 0; i < tutorial->steps.size(); i++) {
+        if (tutorial->current != i) still = false;
+        if (playUntil([&] { return tutorial->current != i; }, 30)) still = false;
+        tutorial->startStep(i + 1);
+    }
+    check(still, "ningún paso avanza en 30 s si el jugador no hace nada");
+    check(tutorial->screen == nullptr, "saltando todos los pasos, se cierra el panel");
+    frame();
+}
+
 // The map of the tutorial, whose enemy does nothing, and how the other maps are won
 static void checkTutorial() {
     Game *game = Game::Instance();
@@ -721,6 +754,7 @@ static void checkTutorial() {
     BuildingManager *buildings = ia->getBuildingManager();
     std::map<i32, Unit *> *guards = ia->getUnitManager()->getInMapTroops();
     const Vector2<f32> hall = human->hallPosition.toVector2(), enemy = ia->hallPosition.toVector2();
+    checkSteps();
 
     Building *main = buildings->getBuildings()->begin()->second;
     check(main->getType() == "MainBuilding" && main->getCurrentHP() == 600, "el ayuntamiento enemigo empieza con 600 de vida");
@@ -765,7 +799,7 @@ static void checkTutorial() {
     human->getBuildingManager()->createBuilding(human->hallPosition.toVector2() + Vector2<f32>(-800, 0), "Hospital", 0);
     playUntil([] { return false; }, 1);
     check(human->getBuildingManager()->getAmount("Hospital") == 1 && !game->changePending, "en Frozen Valley, un hospital ya no gana la partida");
-    check(ia->updateTimer->isRunning(), "y la IA juega, aunque antes se haya jugado el tutorial");
+    check(Map::Instance()->tutorial == nullptr && ia->updateTimer->isRunning(), "y la IA juega, aunque antes se haya jugado el tutorial");
     ia->getBuildingManager()->deleteBuilding(ia->getBuildingManager()->getBuildings()->begin()->first);
     frame();
     check(game->changePending && game->nextState == Enumeration::State::WinState, "y destruir el ayuntamiento enemigo, sí");

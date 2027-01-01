@@ -97,6 +97,7 @@ obj/, bin/            Resultado de compilar (ignorado por git)
 | `Sensor` | Busca enemigos cercanos para una `Unit` |
 | `CameraController` | Desplazamiento, rotación, zoom y límites |
 | `Hud` | Lo que usa el resto del juego de la interfaz de la partida: avisos en cola, temporizadores y llamadas a `HudScreen` |
+| `Tutorial`, `TutorialScreen` | Pasos del tutorial y su panel (`tutorial.rml`). Solo existe en los mapas con `"tutorial": true`. Los pasos son una tabla en `Tutorial::createSteps`, y cada objetivo mira el estado del juego |
 | `HudScreen`, `LoadingScreen` | Con RmlUi: recursos, avisos, barra de construcción y panel de la ciudad (`hud.rml`), y barra de carga (`loading.rml`). Cada 0,5 s y tras cada compra miran qué se puede pagar, con las mismas funciones que el juego. Copian los valores en un modelo de datos. Los textos y los botones de cada unidad y edificio están en `HudScreen.cpp` |
 
 ### AIEngine
@@ -284,7 +285,7 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 
 ## Trabajo previsto
 
-**Tutorial**: [specs/tutorial/](specs/tutorial/). En curso: ya tiene su mapa y su botón en el menú principal, y faltan los pasos.
+**Tutorial**: [specs/tutorial/](specs/tutorial/). En curso: tiene su mapa, su botón en el menú principal y los pasos de la cámara. Faltan los de la ciudad y las tropas.
 
 **IA enemiga**: [specs/implemented/ia/](specs/implemented/ia/). Implementado: se defiende, ataca en grupo, construye con las reglas del jugador y cambia de personalidad en cada partida. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo. También juega tres partidas seguidas y comprueba decisiones sueltas ([tests/ia.cpp](../tests/ia.cpp)).
 

@@ -31,6 +31,7 @@ Map::Map() {
     human = Human::Instance();
     ia = IA::Instance();
     hud = Hud::Instance();
+    tutorial = nullptr;
 }
 
 Map::~Map() {
@@ -253,6 +254,9 @@ void Map::Init() {
 
     loadProgress(100);
 	hud->showProgressBar(false);
+
+	// The last one, because it looks at all the rest
+	if (j.value("tutorial", false)) tutorial = new Tutorial();
 }
 
 void Map::Input() {
@@ -411,6 +415,7 @@ void Map::Update() {
 	//Update human and IA status
 	human -> Update();
 	if (iaEnabled) ia -> Update();
+	if (tutorial != nullptr) tutorial -> Update();
 
 	// Each time, because it can grow, and the building can be destroyed
 	Building *selected = human -> getBuildingManager() -> getBuilding(selectedBuilding);
@@ -430,6 +435,8 @@ void Map::Render() {
 }
 
 void Map::CleanUp() {
+    delete tutorial;
+    tutorial = nullptr;
     human -> CleanUp();
     if (iaEnabled) ia -> CleanUp();
 	

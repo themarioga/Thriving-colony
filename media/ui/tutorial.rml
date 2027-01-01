@@ -1,0 +1,70 @@
+<rml>
+<head>
+    <title>Tutorial</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <style>
+        /* Under the resources. The messages, the panel of the city and the buildings are out of it */
+        #tutorial {
+            left: 14dp;
+            top: 72dp;
+            width: 330dp;
+            padding: 18dp 22dp 20dp 22dp;
+        }
+        #number {
+            font-size: 13dp;
+            color: #c3cfcf;
+        }
+        #tutorial h1 { margin-bottom: 8dp; }
+        #text {
+            font-size: 15dp;
+            line-height: 21dp;
+        }
+        #text em {
+            font-weight: bold;
+            color: #ffd27a;
+        }
+
+        #objectives { margin-top: 12dp; }
+        .objective {
+            display: flex;
+            align-items: center;
+            min-height: 26dp;
+            font-size: 15dp;
+        }
+        .objective .mark {
+            flex: 0 0 auto;
+            width: 10dp;
+            height: 10dp;
+            margin-right: 10dp;
+            border: 2dp #5c6666;
+            background: #060808;
+        }
+        .objective .what { flex: 1 1 0; }
+        .objective.done { color: #5feaf0; }
+        .objective.done .mark {
+            border-color: #5feaf0;
+            background: #27cfd7;
+        }
+
+        #tutorial button {
+            display: block;
+            width: 100%;
+            margin-top: 14dp;
+        }
+    </style>
+</head>
+<body>
+    <div data-model="tutorial">
+        <div id="tutorial" class="panel grain">
+            <p id="number">{{ number }}</p>
+            <h1>{{ title }}</h1>
+            <div id="text" data-rml="text"></div>
+            <div id="objectives" data-if="objectives.size > 0">
+                <div class="objective" data-for="objective : objectives" data-class-done="objective.done"><div class="mark"></div><div class="what">{{ objective.text }}</div></div>
+            </div>
+            <button id="skip" data-if="objectives.size > 0" data-event-click="next()">Skip step</button>
+            <button id="continue" class="on" data-if="objectives.size == 0" data-event-click="next()">Continue</button>
+        </div>
+    </div>
+</body>
+</rml>

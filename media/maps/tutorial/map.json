@@ -1,4 +1,5 @@
 {
+	"tutorial": true,
 	"map": {
 		"heightmap": "media/maps/tutorial/tutorial_heightmap.bmp",
 		"texture": "media/maps/tutorial/tutorial_texture.bmp",
@@ -50,7 +51,7 @@
 		"zoom": {
 			"min": 400,
 			"max": 3000,
-			"initialDistanceFromTarget": 750
+			"initialDistanceFromTarget": 1200
 		},
 		"rotation": {
 			"min_inclination": 200,

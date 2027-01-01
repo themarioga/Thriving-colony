@@ -5,6 +5,7 @@
 #include "Human.h"
 #include "IA.h"
 #include "Hud.h"
+#include "Tutorial.h"
 
 #include <GraphicEngine/Terrain.h>
 #include <GraphicEngine/Light.h>
@@ -192,6 +193,9 @@ class Map {
 
         //Pointer to the hud that will be used.
         Hud *hud;
+
+        //Steps of the tutorial. nullptr in the normal matches.
+        Tutorial *tutorial;
 
         //Pointer to the terrain.
         Terrain *terrain;

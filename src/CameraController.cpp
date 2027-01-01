@@ -323,3 +323,7 @@ Vector3<f32> CameraController::getTargetPosition() {
 Vector3<f32> CameraController::getCameraPosition() {
 	return camPos;
 }
+
+bool CameraController::isMoving() const {
+	return movementMode;
+}

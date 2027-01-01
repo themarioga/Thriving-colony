@@ -1,6 +1,6 @@
 # Tutorial: plan
 
-Estado: **en curso**, con la fase 1 terminada. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
+Estado: **en curso**, con las fases 1 y 2 terminadas. Falta que el usuario vea la captura del panel antes de la 3. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
 ## Reglas
 
@@ -28,10 +28,10 @@ Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
 
 ## Fase 2. Motor de pasos y cámara
 
-- [ ] Clase `Tutorial`: tabla de pasos, condiciones, objetivos que se marcan y se desmarcan, saltar y continuar.
-- [ ] `TutorialScreen` y `tutorial.rml`.
-- [ ] Pasos 1 a 5.
-- [ ] Prueba en `tests/` que recorra la tabla: todos los pasos tienen título, texto y traducción.
+- [x] Clase `Tutorial`: tabla de pasos, condiciones, objetivos que se marcan y se desmarcan, saltar y continuar.
+- [x] `TutorialScreen` y `tutorial.rml`.
+- [x] Pasos 1 a 5.
+- [x] Prueba en `tests/` que recorra la tabla: todos los pasos tienen título, texto y traducción.
 
 **Comprobar:** los pasos 1 a 5 con el ratón y el teclado simulados, y que ninguno avanza sin hacer nada durante 30 s. **Enseñar al usuario una captura del panel antes de seguir**, porque las demás fases lo llenan de texto.
 
@@ -78,3 +78,12 @@ Se apuntan aquí al terminar cada fase.
 - Los cuatro botones caben en el menú sin cambiar medidas.
 - `make test` lo repite: `tests/ia.cpp`, con `ia tutorial`.
 - De momento salen todos los edificios en la barra, hasta que haya pasos (fase 3).
+
+### Fase 2 (1-1-2027)
+
+- `Tutorial` y `TutorialScreen`, con los pasos 1 a 5 hechos con ratón, rueda y teclado simulados, a las dos resoluciones y en los dos idiomas.
+- Lo que se hace con la cámara cuenta desde que empieza cada paso, y no desde antes: al moverla es fácil girar o hacer zoom sin querer, y el paso pasaría sin leerse. En los de construir y entrenar, lo hecho antes sí contará.
+- Con los objetivos cumplidos, el paso se queda 1 s para que se vean marcados.
+- Los controles van entre `<em>` y `</em>` en los textos, también en la traducción.
+- La cámara empieza a 1200 en vez de a 750, para que se vea algo más que el ayuntamiento.
+- El total de pasos sale de la tabla: de momento pone «de 5», y tras el último se cierra el panel.
