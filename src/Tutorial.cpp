@@ -70,9 +70,7 @@ void Tutorial::createSteps() {
         {"Build a home", "Choose the <em>home</em> in the bar below, and click on the ground. <em>R</em> turns it, and the <em>right button</em> cancels. If it is blue, it can not be built there.", {
             {"Place a home", Build, "House", nullptr},
         }, {"House"}},
-        {"The resources", "They are at the top. To build, you need <em>metal</em>, and sometimes <em>crystal</em>. Each home has room for 5 <em>denizens</em>, and the <em>citizens</em> arrive little by little. The blue bar over the home shows how much is left.", {
-            {"Wait until the home is finished", Finish, "House", nullptr},
-        }, {}},
+        {"The resources", "They are at the top. To build, you need <em>metal</em>, and sometimes <em>crystal</em>. Each home has room for 5 <em>denizens</em>, and the <em>citizens</em> arrive little by little. The blue bar over the home shows how much is left.", {}, {}},
         {"A place to train", "Your troops are trained in the barrack. Choose <em>Infantry</em> in the bar, and leave some room around your town hall.", {
             {"Place a barrack", Build, "Barrack", nullptr},
         }, {"Barrack"}},

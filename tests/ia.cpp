@@ -789,7 +789,8 @@ static void checkCitySteps() {
     const i32 metal = human->metalAmount;
     check(playUntil([&] { return tutorial->current == home + 1; }, 2), "con la casa en obras, pasa al siguiente");
     check(human->metalAmount == metal, "y no da metal para lo que ya está hecho");
-    check(!playUntil([&] { return tutorial->current != home + 1; }, 20), "el de los recursos espera a la casa");
+    check(!playUntil([&] { return tutorial->current != home + 1; }, 20), "el de los recursos espera a que el jugador lo lea");
+    tutorial->skip();
     check(playUntil([&] { return tutorial->current == home + 3; }, 10), "el del cuartel se completa solo si ya se había encargado");
     frame();
     check(visible() == Names({"House", "Barrack", "Siderurgy"}) && highlight == "Siderurgy", "ya están los tres edificios, y late la siderurgia");
@@ -897,6 +898,7 @@ static void checkTroopSteps() {
     buildings->createBuilding(hall + Vector2<f32>(-600, 40), "Barrack", 0);
     wait(0.2f);
     check(highlight == "panel" || highlight == "tab-Barrack", "con él, toca entrenar");
+    human->maxPeople = 10;
     units->createTroop("StandardR");
     i32 fewest = 0;
     playUntil([&] { fewest = std::min(fewest, human->getCitizens()); return false; }, 6);
@@ -1001,6 +1003,38 @@ static void checkClosedCity() {
     check(AStar(world->getValidCell(hall, enemy, cell), world->getValidCell(enemy, hall, cell)).Search(), "y vuelve a haber camino");
 }
 
+// What the player waits for: the buildings, and the citizens for more troops
+static void checkWaits() {
+    Human *human = Human::Instance();
+    BuildingManager *buildings = human->getBuildingManager();
+    UnitManager *units = human->getUnitManager();
+    auto measure = [](auto condition) {
+        i32 frames = 0;
+        playUntil([&] { frames++; return condition(); }, 120);
+        return frames / (f32)FPS;
+    };
+    human->metalAmount = 20000;
+    const std::pair<const char *, Vector2<f32>> places[] = {{"House", {0, 600}}, {"Barrack", {-600, 40}}, {"Tower", {600, 0}}};
+    f32 longest = 0;
+    for (const auto &[type, gap] : places) {
+        buildings->createBuilding(human->hallPosition.toVector2() + gap, type, -1);
+        const f32 seconds = measure([&, type = type] { return buildings->getAmount(type) > 0; });
+        std::cout << type << ": " << seconds << " s" << std::endl;
+        longest = std::max(longest, seconds);
+    }
+    check(longest <= 16, "en el tutorial, ninguna obra pasa de 16 s");
+
+    units->giveTroop("StandardM");
+    units->giveTroop("StandardR");
+    human->citizens = 0;
+    const f32 seconds = measure([&] {
+        units->createTroop("StandardM");
+        return units->getInHallTroops()->size() >= 5;
+    });
+    std::cout << "de dos tropas a cinco: " << seconds << " s" << std::endl;
+    check(seconds <= 25, "y para la batalla final se llega de dos tropas a cinco en menos de 25 s");
+}
+
 static void checkSkippingSteps() {
     Tutorial *tutorial = Map::Instance()->tutorial;
     Human *human = Human::Instance();
@@ -1090,6 +1124,9 @@ static void checkTutorial() {
     checkClosedCity();
     leaveMatch();
     startMap("tutorial", "Drorania", "Kaonov");
+    checkWaits();
+    leaveMatch();
+    startMap("tutorial", "Drorania", "Kaonov");
     checkSkippingSteps();
     leaveMatch();
 
@@ -1097,6 +1134,7 @@ static void checkTutorial() {
     human->getBuildingManager()->createBuilding(human->hallPosition.toVector2() + Vector2<f32>(-800, 0), "Hospital", 0);
     playUntil([] { return false; }, 1);
     check(human->getBuildingManager()->getAmount("Hospital") == 1 && !game->changePending, "en Frozen Valley, un hospital ya no gana la partida");
+    check(human->getBuildingManager()->getBuildingData("House").buildingTime == 25 && human->getMaxPeople() == 5 && Map::Instance()->getCitizenIncrement() == 1, "las partidas normales tardan lo de siempre");
     check(Map::Instance()->tutorial == nullptr && !Map::Instance()->isTutorial() && ia->updateTimer->isRunning(), "y la IA juega, aunque antes se haya jugado el tutorial");
     ia->getBuildingManager()->deleteBuilding(ia->getBuildingManager()->getBuildings()->begin()->first);
     frame();

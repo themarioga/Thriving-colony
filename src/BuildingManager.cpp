@@ -85,6 +85,10 @@ bool BuildingManager::setBuildingMode(std::string type) {
 	return false;
 }
 
+void BuildingManager::scaleBuildingTime(f32 factor) {
+	for (auto &building : baseBuildings) building.second.buildingTime *= factor;
+}
+
 bool BuildingManager::isBuilding() const {
 	return buildingMode;
 }

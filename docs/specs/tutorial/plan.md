@@ -115,3 +115,15 @@ Se apuntan aquí al terminar cada fase.
 - **Textos:** medidos los 17 pasos en los dos idiomas y a las dos resoluciones, con el panel de la ciudad abierto, la barra, los avisos más largos y los controles al construir. Nada se sale del panel y el panel no tapa nada. El más alto es el 13, en español: 343 px de 720.
 - **Partidas seguidas:** tras ganar, el segundo tutorial empieza de cero. Después, en Grim Hollow con Kaonov, están los 12 botones de la barra, la IA construye y no queda nada del tutorial.
 - **Coste del panel:** menos de 0,01 ms por fotograma a 1920x1080 en la RTX 4060 Ti (0,34 ms con él y sin él), y 0,0004 ms el `Tutorial::Update`. Medido en una ventana oculta.
+
+**Lo que ha dicho el usuario al jugarlo:** las obras son lentas y se tarda demasiado en tener ciudadanos para las tropas de la batalla final. Cambios, solo en el mapa del tutorial:
+
+| | Antes | Ahora |
+|---|---|---|
+| Casa / cuartel / torre | 25 / 35 / 50 s | 7,5 / 10,5 / 15 s (`game.building_time`: 0,3) |
+| Ciudadanos | 1 cada 5 s | 6 cada 5 s (`game.citizen_increment`) |
+| Sitio para habitantes, con una casa | 10 | 35 (`player.initial_people`: 25) |
+| De dos tropas a cinco | nunca, sin más casas | 13 s |
+| Tutorial entero, con clics instantáneos | 3 min 30 s | 2 min 10 s |
+
+Con sitio para 10, las dos tropas (12 guerreros) ya lo llenaban y no llegaba nadie más. El paso 7 pasa a ser informativo, con «Continuar»: la casa se terminaba antes de poder leerlo.

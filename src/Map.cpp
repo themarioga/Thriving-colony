@@ -174,6 +174,10 @@ void Map::Init() {
     human -> metalAmount = j["player"]["initial_metal"].get<i32>();
     human -> crystalAmount = j["player"]["initial_crystal"].get<i32>();
     human -> buildableRange = j["player"]["building_radius"].get<f32>();
+    // Room for more people than the one of the buildings
+    human -> modifyMaxPeople(j["player"].value("initial_people", 0));
+    const f32 buildingTime = j["game"].value("building_time", 1.0f);
+    human -> getBuildingManager() -> scaleBuildingTime(buildingTime);
 
     Vector2<f32> humanPosition(j["player"]["mainBuilding"]["position"]["x"], j["player"]["mainBuilding"]["position"]["z"]);
     human -> getBuildingManager() -> createBuilding(humanPosition, "MainBuilding", 0);
@@ -203,6 +207,7 @@ void Map::Init() {
 		ia -> metalAmount = j["IA"]["initial_metal"].get<i32>();
 		ia -> crystalAmount = j["IA"]["initial_crystal"].get<i32>();
 		ia -> buildableRange = j["IA"]["building_radius"].get<f32>();
+		ia -> getBuildingManager() -> scaleBuildingTime(buildingTime);
 
 		Vector2<f32> iaPosition(j["IA"]["mainBuilding"]["position"]["x"], j["IA"]["mainBuilding"]["position"]["z"]);
 		ia -> getBuildingManager() -> createBuilding(iaPosition, "MainBuilding", 0);

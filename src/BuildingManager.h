@@ -60,6 +60,13 @@ class BuildingManager {
 		bool isBuilding() const;
 
 		/**
+		 * @brief Change how long all the buildings take from now on.
+		 *
+		 * @param f32 part of their usual time.
+		 */
+		void scaleBuildingTime(f32);
+
+		/**
 		 * @brief Stop choosing where to place a building, and delete the ones that have not been built.
 		 */
 		void leaveBuildingMode();

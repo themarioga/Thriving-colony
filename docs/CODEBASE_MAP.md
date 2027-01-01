@@ -227,7 +227,7 @@ Skybox, luces, terreno, `WorldGeometry` → economía y eventos → `Human` y su
 | `media/gameConfig/BuildingData/<Raza>Buildings.json` | `BuildingManager.cpp` |
 | `media/gameConfig/AudioData/AudioConfig.json` | `SoundSystem.cpp` |
 | `media/maps/maplist.json` | `StartMenu.cpp` |
-| `media/maps/*/map.json` | `Map.cpp`. `tutorial` (opcional): la partida lleva los pasos del tutorial, que usan las posiciones de los dos ayuntamientos. En `IA`, opcionales: `behaviours`, `passive` (no decide nada), `troops` (tropas ya en el mapa) y `mainBuilding.hp` (vida inicial) |
+| `media/maps/*/map.json` | `Map.cpp`. `tutorial` (opcional): la partida lleva los pasos del tutorial, que usan las posiciones de los dos ayuntamientos. También opcionales: `game.building_time` (parte de lo que tardan las obras) y `player.initial_people` (sitio de más para habitantes). En `IA`, opcionales: `behaviours`, `passive` (no decide nada), `troops` (tropas ya en el mapa) y `mainBuilding.hp` (vida inicial) |
 | `media/languages/<código>.json` (`{texto en inglés: traducción}`) | `Language.cpp` |
 | `media/animations/<Raza>/Units/*/*.json` | `Animation.cpp` |
 | `media/gameConfig/config.json` | **Nadie.** La cámara usa valores fijos de `CameraController.cpp` |

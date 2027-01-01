@@ -50,7 +50,7 @@ Los edificios aparecen en la barra a medida que se explican.
 | 4 | Zoom | Rueda del ratón | Ha acercado y ha alejado |
 | 5 | Volver a casa | **Espacio** centra la cámara en el ayuntamiento, o en la tropa elegida | La cámara está sobre el ayuntamiento tras pulsarlo |
 | 6 | Construir una casa | Elegir en la barra, colocar con clic izquierdo, girar con **R**, cancelar con clic derecho. Azul significa que ahí no se puede | La casa está en obras |
-| 7 | Los recursos | Metal, cristal, habitantes y ciudadanos. La barra azul es el progreso de la obra | La casa está terminada |
+| 7 | Los recursos | Metal, cristal, habitantes y ciudadanos. La barra azul es el progreso de la obra | Pulsa «Continuar» |
 | 8 | Construir un cuartel | Sirve para entrenar tropas | El cuartel está en obras |
 | 9 | Ganar metal | La siderurgia da metal cada segundo; la cantera, cristal | La siderurgia está en obras y el cuartel, terminado |
 | 10 | Entrenar una tropa | Clic en el cuartel, o «Abrir panel» y su pestaña | Hay una tropa en el ayuntamiento |
@@ -62,14 +62,14 @@ Los edificios aparecen en la barra a medida que se explican.
 | 16 | Retirarse | **R**, o clic derecho en el ayuntamiento, devuelve la tropa elegida. El panel las retira o las despliega todas | Hay al menos una tropa de vuelta |
 | 17 | La batalla final | Ganar es destruir el ayuntamiento enemigo | El ayuntamiento enemigo ha caído |
 
-Las obras tardan lo de siempre: casa 25 s, cuartel y siderurgia 35, torre 50, muralla 10. Por eso los pasos 7, 9, 13 y 14 enseñan algo mientras se espera: las murallas se levantan mientras se termina la torre.
+En este mapa las obras tardan un 30 % de lo normal: casa 7,5 s, cuartel y siderurgia 10,5, torre 15, muralla 3. También llegan más ciudadanos y caben más, para poder entrenar tropas antes de la batalla final. Los pasos 7, 9, 13 y 14 enseñan algo mientras se espera: las murallas se levantan mientras se termina la torre.
 
 ## 5. Que nadie se atasque
 
 | Situación | Qué hace el tutorial |
 |---|---|
 | Falta metal para lo que pide el paso | Lo completa hasta el coste al empezar el paso, y otra vez si se gasta en otra cosa |
-| Faltan ciudadanos | Igual. En Drorania una tropa a pie cuesta 6, y se empieza con sitio para 5 |
+| Faltan ciudadanos | Igual. En Drorania una tropa a pie cuesta 6 |
 | Mueren sus tropas y el paso las necesita | Llega otra al ayuntamiento, y un aviso lo dice. En la batalla final, hasta tener dos |
 | Destruyen la torre, las murallas o el cuartel y el paso los necesita | El objetivo se desmarca y se pueden construir otra vez |
 | Cierra su ciudad con murallas: sus tropas no podrían salir, las murallas no se pueden demoler y este enemigo no las ataca | Si no queda camino entre los dos ayuntamientos, quita la última muralla construida, devuelve su coste y un aviso lo dice |
