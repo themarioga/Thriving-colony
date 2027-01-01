@@ -70,6 +70,7 @@ HudScreen::HudScreen() {
         model.Bind("warriors", &warriors);
         model.Bind("happiness", &happiness);
         model.Bind("toast", &toast);
+        model.Bind("hint", &hint);
 
         if (auto button = model.RegisterStruct<Button>()) {
             button.RegisterMember("type", &Button::type);
@@ -235,6 +236,10 @@ void HudScreen::updateButtons() {
 
 void HudScreen::setToast(const std::string &text) {
     setData("toast", toast, text);
+}
+
+void HudScreen::setHint(const std::string &text) {
+    setData("hint", hint, text);
 }
 
 void HudScreen::setButtonVisible(const std::string &type, bool visible) {

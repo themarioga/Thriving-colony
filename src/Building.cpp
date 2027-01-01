@@ -255,6 +255,14 @@ void Building::searchTarget() {
     if (!inRangeOfAttack()) changeTarget(nullptr);
 }
 
+void Building::rotate() {
+    const f32 degrees = model -> getRotation().y + 90;
+    model -> setRotation(Vector3<f32>(0, degrees >= 360 ? 0 : degrees, 0));
+
+    const Vector2<f32> half((hitBox.Bottom() - hitBox.Top()) / 2, (hitBox.Right() - hitBox.Left()) / 2);
+    hitBox = Box2D(vectorPos - half, vectorPos + half);
+}
+
 void Building::setCantBuildColor() {
 	model -> setColor(Color(0, 0, 1, 1));
 }

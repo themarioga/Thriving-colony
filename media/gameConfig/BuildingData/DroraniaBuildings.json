@@ -13,8 +13,8 @@
 			"bbOffset": 200,
 			"buildingTime": 50,
 			"cityLevel": 15,
-			"cellsX": 2,
-			"cellsY": 2,
+			"cellsX": 6,
+			"cellsY": 3,
 			"modelPath": "media/models/Drorania/Buildings/drorania_barn/drorania_barn.obj"
 		},
 		{
@@ -193,8 +193,8 @@
 			"bbOffset": 240,
 			"buildingTime": 10,
 			"cityLevel": 1,
-			"cellsX": 2,
-			"cellsY": 1,
+			"cellsX": 4,
+			"cellsY": 2,
 			"modelPath": "media/models/Drorania/Buildings/drorania_wall/drorania_wall.obj"
 		},
 		{

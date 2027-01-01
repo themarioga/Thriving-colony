@@ -94,7 +94,13 @@ void Hud::removeTroopFromQueue(i32 idTroop) {
 }
 
 void Hud::addToastToQueue(std::string s) {
+	// A row of walls is finished at the same time: once is enough
+	if (!notificationQueue.empty() && notificationQueue.back() == s) return;
 	notificationQueue.push(s);
+}
+
+void Hud::setBuildingHint(const std::string &s) {
+	screen -> setHint(s);
 }
 
 void Hud::setProgressBar(f32 a){

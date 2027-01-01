@@ -62,6 +62,11 @@ class Building : public Entity {
         void revertCityStats();
 
         /**
+         * @brief Turn the building 90 degrees: the model, and also the cells that it takes up.
+         */
+        void rotate();
+
+        /**
          * @brief Set the Cant Build Mat object
          */
         void setCantBuildColor();

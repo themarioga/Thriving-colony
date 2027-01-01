@@ -116,7 +116,7 @@ El árbol se monta en `IA::createRootNode`, y se evalúa una vez por segundo. `I
 - `WorldGeometry` (singleton): rejilla de celdas de 80 unidades, 128×128 en los mapas actuales, y un quadtree de profundidad 4.
 - Los edificios bloquean celdas; las unidades no.
 - `closeSteepTerrain` cierra al cargar el mapa las celdas con más de 40° de pendiente (`MAX_SLOPE` en `Map.cpp`) y las que solo se alcanzan cruzándolas, como la cumbre de Grim Hollow: ni tropas ni edificios. Mide la inclinación media de la celda, así que un bache pequeño no la cierra. `isTerrainClosed()` no cambia en toda la partida; `isBlocked()` incluye también los edificios.
-- `checkHitBoxCollision` devuelve **true si la zona está libre**.
+- `checkHitBoxCollision` devuelve **true si la zona está libre**. Entre dos edificios siempre queda una celda libre, menos entre murallas (`checkWallCollision`), que se pueden tocar. Así que el jugador puede cerrar su ciudad.
 - `PathManager::createPathTo`: `getValidCell` elige la celda libre más cercana, `AStar` busca y después se suaviza por línea de visión.
 - No hay nodos de recursos en el mapa: producen las Siderurgy y las Quarry.
 
@@ -207,7 +207,7 @@ sequenceDiagram
 
 ### Construir, reclutar y desplegar
 
-1. Botón del HUD → `setBuildingMode` (coste y silueta) → `drawBuilding` cada fotograma (R rota, clic derecho cancela) → clic izquierdo → `buildBuilding` → timer → edificio terminado.
+1. Botón del HUD → `setBuildingMode` (coste y silueta) → `drawBuilding` cada fotograma (R gira el modelo y su huella, clic derecho cancela) → clic izquierdo → `buildBuilding` → timer → edificio terminado. Las murallas se construyen al soltar el botón: al arrastrar, `placeRow` coloca una fila recta y solo se construyen las que caben y se pueden pagar.
 2. Pestaña del HUD → `createTroop` → `inQueueTroops` → timer → `inHallTroops` → botón Deploy y clic derecho en el suelo → `inMapTroops`. La cola admite tantas tropas como edificios terminados de ese tipo.
 
 ### Economía
@@ -254,7 +254,8 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 - `damageModifier` se calcula, pero no se aplica. Con los valores actuales anularía el daño de muchas tropas de una ciudad infeliz.
 - Una tropa parada no responde a quien le dispara desde más lejos de lo que ve, sea una torre o una tropa de largo alcance.
 - `Entity.cpp`: el tamaño de la barra de vida tiene mal los paréntesis. Se ve bien; al corregirlo cambia de tamaño y de orientación.
-- Una tropa que persigue a un enemigo encerrado espera lo más cerca posible y busca ruta cada 0,5 s.
+- Una tropa que persigue a un enemigo encerrado va lo más cerca posible y ataca el edificio que tenga más cerca (`Unit::attackObstacle`). Si no hay ninguno a la vista, espera y busca ruta cada 0,5 s.
+- La huella de la torre (`cellsX` y `cellsY`) es menor que su modelo: es de 80×80 y el modelo mide unos 188×188. Dos torres con una sola celda libre entre ellas se solapan un poco.
 
 ### Comportamientos que sorprenden
 

@@ -216,6 +216,18 @@ bool WorldGeometry::checkHitBoxCollision(const Box2D& hitBox, bool amplifyBox) c
     }
 }
 
+bool WorldGeometry::checkWallCollision(const Box2D& hitBox) const{
+    if (hitBox.Left() < 0 || hitBox.Top() < 0 || hitBox.Right() > mapAxis.x || hitBox.Bottom() > mapAxis.y) return false;
+    if (!quadTree->checkCollision(hitBox, true)) return false;
+
+    const Box2D around = hitBox.getAmplifiedBox(cellSize / 2.0f);
+    for (std::size_t i = 0; i < mCells.size(); i++) {
+        Building *neighbor = mCells[i]->getInhabitingBuilding();
+        if (neighbor != nullptr && neighbor->getType() != "Wall" && mCells[i]->getHitbox().isOverlappedWith(around)) return false;
+    }
+    return true;
+}
+
 Vector2<f32> WorldGeometry::correctBuildingPosition(Vector2<f32> targetPos, const Box2D& hitbox) const{
     const Box2D& cell = positionToCell(targetPos)->getHitbox();
     // With an even number of cells the center of the building is between two of them.

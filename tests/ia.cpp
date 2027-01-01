@@ -21,6 +21,7 @@
 #include "Human.h"
 #include "IA.h"
 #include "Map.h"
+#include "AIEngine/AAttack.h"
 #include "AIEngine/ABuild.h"
 #include "PathPlanner/AStar.h"
 #include "AIEngine/CBuild.h"
@@ -302,6 +303,181 @@ static void checkTowers() {
     root->setPriority(nullptr);
 }
 
+// What the player places with the mouse: turning, rows of walls and what can touch what
+static void checkPlacing() {
+    Human *human = Human::Instance();
+    BuildingManager *buildings = human->getBuildingManager();
+    WorldGeometry *world = WorldGeometry::Instance();
+    Enumeration::ioStatesENUM &button = IO::Instance()->getMouse()->mouseButtonState[GLFW_MOUSE_BUTTON_LEFT];
+    IA::Instance()->updateTimer->stop();
+    human->buildableRange = 6000;
+
+    auto walls = [&] {
+        std::vector<Building *> result;
+        for (const auto &building : *buildings->getBuildings()) {
+            if (building.second->getType() == "Wall") result.push_back(building.second);
+        }
+        return result;
+    };
+    auto clear = [&] {
+        for (Building *wall : walls()) buildings->deleteBuilding(wall->getID());
+    };
+    auto drag = [&](Vector2<f32> from, Vector2<f32> to) {
+        const std::size_t before = walls().size();
+        if (!buildings->isBuilding()) buildings->setBuildingMode("Wall");
+        button = Enumeration::DOWN;
+        buildings->drawWalls(true, from);
+        buildings->drawWalls(true, to);
+        button = Enumeration::UP;
+        buildings->drawWalls(true, to);
+        return walls().size() - before;
+    };
+    // Each cell is of one building, and each building has all of its cells
+    auto apart = [&] {
+        std::map<Building *, i32> cells;
+        for (const Cell *cell : world->getCells()) cells[cell->getInhabitingBuilding()]++;
+        for (Building *wall : walls()) {
+            if (cells[wall] != 8) return false;
+        }
+        return true;
+    };
+
+    // A flat and free place for everything that is built here
+    const Box2D area(Vector2<f32>(0, 0), Vector2<f32>(24 * cSize, 16 * cSize));
+    const Vector2<f32> hall = human->hallPosition.toVector2();
+    Cell *free = world->getValidCell(hall, hall, area, true);
+    check(free != nullptr, "hay un sitio libre para construir murallas");
+    if (free == nullptr) return;
+    const Vector2<f32> place = world->correctBuildingPosition(free->getPosition(), area);
+
+    buildings->setBuildingMode("Market");
+    Building *market = buildings->tempBuilding;
+    market->setPosition(place);
+    market->rotate();
+    check(market->getHitbox().getCellsX() == 4 && market->getHitbox().getCellsY() == 3 && market->getHitbox().Center().x == place.x,
+          "al girar un edificio, también giran las celdas que ocupa");
+    for (i32 i = 0; i < 3; i++) market->rotate();
+    check(market->getHitbox().getCellsX() == 3 && market->getModel()->getRotation().y == 0, "y a la cuarta vuelve a como estaba");
+    buildings->leaveBuildingMode();
+
+    human->metalAmount = 1000;
+    check(drag(place, place) == 1 && human->metalAmount == 925 && !buildings->isBuilding(), "un clic construye una muralla");
+    human->metalAmount = 1000;
+    check(drag(place, place) == 0 && human->metalAmount == 1000 && buildings->isBuilding(), "no se puede construir una dentro de otra");
+    check(drag(place + Vector2<f32>(cSize, 0), place + Vector2<f32>(cSize, 0)) == 0, "ni a medias");
+    buildings->tempBuilding->rotate();
+    buildings->wallTurned = true;
+    check(drag(place, place) == 0, "ni girada");
+    check(drag(place + Vector2<f32>(3 * cSize, cSize), place + Vector2<f32>(3 * cSize, cSize)) == 1 && apart(), "girada, sí que puede tocar a otra");
+    clear();
+
+    human->metalAmount = 1000;
+    check(drag(place, place + Vector2<f32>(2 * 320, 50)) == 3 && human->metalAmount == 775 && apart(), "arrastrando se construyen tres seguidas");
+    check(drag(place - Vector2<f32>(320, 0), place + Vector2<f32>(3 * 320, 0)) == 2 && apart(), "sobre otra fila, solo se construye lo que falta");
+    clear();
+    check(drag(place, place + Vector2<f32>(50, -320)) == 2 && walls()[0]->getHitbox().getCellsX() == 2 && apart(), "hacia arriba, se giran solas");
+    clear();
+    human->metalAmount = 160;
+    check(drag(place, place + Vector2<f32>(3 * 320, 0)) == 2 && human->metalAmount == 10, "solo se construyen las que se pueden pagar");
+    clear();
+
+    human->metalAmount = 1000;
+    buildings->createBuilding(place, "House", 0);
+    Building *house = nullptr;
+    for (const auto &building : *buildings->getBuildings()) {
+        if (building.second->getType() == "House" && building.second->getHitbox().isOverlappedWith(place)) house = building.second;
+    }
+    check(drag(place + Vector2<f32>(0, 2 * cSize), place + Vector2<f32>(0, 2 * cSize)) == 0, "entre una casa y una muralla tiene que quedar paso");
+    buildings->leaveBuildingMode();
+    if (house != nullptr) buildings->deleteBuilding(house->getID());
+}
+
+// A city without any way in: the troops of the AI have to make one
+static void checkWalledCity() {
+    Human *human = Human::Instance();
+    IA *ia = IA::Instance();
+    BuildingManager *buildings = human->getBuildingManager();
+    WorldGeometry *world = WorldGeometry::Instance();
+    const Vector2<f32> hall = human->hallPosition.toVector2();
+    const Box2D cell(Vector2<f32>(0, 0), Vector2<f32>(cSize, cSize));
+    ia->updateTimer->stop();
+
+    // 4 walls of 4 cells in each side, around everything that there is
+    const Vector2<f32> center = world->correctBuildingPosition(hall, Box2D(Vector2<f32>(0, 0), Vector2<f32>(2 * cSize, 2 * cSize)));
+    std::vector<i32> other;
+    for (const auto &building : *buildings->getBuildings()) {
+        if (building.second->getType() != "MainBuilding") other.push_back(building.first);
+    }
+    for (i32 id : other) buildings->deleteBuilding(id);
+    human->metalAmount = 20000;
+    const f32 side = 9 * cSize;
+    auto wall = [&](Vector2<f32> position, bool turned) {
+        buildings->setBuildingMode("Wall");
+        if (turned) buildings->tempBuilding->rotate();
+        buildings->buildBuilding(position);
+        buildings->leaveBuildingMode();
+    };
+    for (i32 i = 0; i < 4; i++) {
+        const f32 along = -6 * cSize + i * 320;
+        wall(center + Vector2<f32>(along, -side), false);
+        wall(center + Vector2<f32>(along, side), false);
+        wall(center + Vector2<f32>(-side, along), true);
+        wall(center + Vector2<f32>(side, along), true);
+    }
+    for (i32 x : {-1, 1}) for (i32 y : {-1, 1}) wall(center + Vector2<f32>(x * 10 * cSize, y * side), false);
+    Cell *from = world->getValidCell(ia->hallPosition.toVector2(), hall, cell), *to = world->getValidCell(hall, hall, cell);
+    check(!AStar(from, to).Search(), "las murallas cierran la ciudad");
+
+    for (i32 i = 0; i < 4; i++) {
+        setResources(20000, 20000, 100);
+        ia->getUnitManager()->createTroop(i % 2 ? "StandardR" : "StandardM");
+        playUntil([] { return false; }, 4);
+    }
+    check(ia->getUnitManager()->getInHallTroops()->size() >= 2, "la IA tiene tropas para atacarla");
+    UnitManager *troops = ia->getUnitManager();
+    // A defender behind the walls: the troops prefer it to the buildings, but they can not reach it
+    human->citizens = 100;
+    human->maxPeople = 400;
+    buildings->createBuilding(hall + Vector2<f32>(0, 400), "Barrack", 0);
+    playUntil([] { return false; }, 1);
+    human->getUnitManager()->createTroop("StandardM");
+    playUntil([] { return false; }, 4);
+    human->getUnitManager()->deployAllTroops(hall + Vector2<f32>(-520, 0));
+    check(playUntil([&] { return human->getUnitManager()->getInMapTroops()->size() == 1; }, 1), "el jugador tiene un defensor dentro");
+    Unit *defender = human->getUnitManager()->getInMapTroops()->begin()->second;
+    place(defender, center + Vector2<f32>(-side + 160, 0));
+    const std::size_t before = buildings->getBuildings()->size();
+    Unit *attacker = nullptr;
+    for (const auto &troop : *troops->getInHallTroops()) {
+        if (troop.second->getType() == "StandardM") attacker = troop.second;
+    }
+    troops->deployTroop(attacker, hall);
+    troops->getInHallTroops()->erase(attacker->getID());
+    place(attacker, center + Vector2<f32>(-side - 160, 0));
+    attacker->setTarget(defender);
+    // The defender does not fight
+    check(playUntil([&] {
+        defender->currentHP = defender->getMaxHP();
+        defender->switchState(Enumeration::UnitState::Move);
+        return buildings->getBuildings()->size() < before;
+    }, 60), "si persiguen a un defensor al que no pueden llegar, atacan la muralla");
+
+    // The next attacks of the AI, when nobody has had anything to do for a while
+    Building *main = buildings->getBuildings()->begin()->second;
+    const i32 life = main->getCurrentHP();
+    AAttack attack;
+    i32 idle = 0;
+    check(playUntil([&] {
+        idle++;
+        for (const auto &troop : *troops->getInMapTroops()) {
+            if (troop.second->getState() != Enumeration::UnitState::Idle) idle = 0;
+        }
+        if (idle == 2 * FPS) attack.Update();
+        return Game::Instance()->changePending || main->getCurrentHP() < life;
+    }, 400), "las tropas de la IA abren paso y llegan al ayuntamiento");
+    std::cout << "quedan " << buildings->getBuildings()->size() - 2 << " murallas de 20" << std::endl;
+}
+
 // The decisions are taken by hand, one by one, without letting the time pass
 static void checkDecisions() {
     IA *ia = IA::Instance();
@@ -491,6 +667,8 @@ static void checkDecisions() {
 
     checkTowers();
     checkDefense();
+    checkPlacing();
+    checkWalledCity();
 }
 
 // Each match starts and ends as in the game, so the sanitizers see what one leaves to the next one

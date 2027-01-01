@@ -1,5 +1,8 @@
 #include "BuildingManager.h"
+#include <algorithm>
+#include <cmath>
 #include "Game.h"
+#include "Language.h"
 #include <WorldEngine/WorldGeometry.h>
 #include <GraphicEngine/Window.h>
 #include <OBDEngine/ResourceManager/ResourceJSON.h>
@@ -11,6 +14,8 @@ BuildingManager::BuildingManager(Enumeration::Team t, std::string b) {
 	nextBuildingId = 1;
     buildingMode = false;
     rotateKeyHeld = false;
+	dragging = false;
+	wallTurned = false;
 
 	buildingLayer = new SceneNode();
 	currentCollisionID = -1;
@@ -45,6 +50,7 @@ BuildingManager::BuildingManager(Enumeration::Team t, std::string b) {
 
 BuildingManager::~BuildingManager() {
 	delete tempBuilding;
+	for (Building *wall : row) delete wall;
 	for (std::map<i32,Building*>::iterator it = inMapBuildings -> begin(); it != inMapBuildings -> end(); ++it) {
 		delete it -> second;
     }
@@ -70,6 +76,8 @@ bool BuildingManager::setBuildingMode(std::string type) {
 	if (it != baseBuildings.end() && checkCanPay(type)) {
 		if (!buildingMode) {
 			buildingMode = true;
+			dragging = false;
+			wallTurned = false;
 			tempBuilding = new Building(buildingLayer, nextBuildingId++, team, it -> second, this);
 			return true;
 		}
@@ -81,65 +89,153 @@ bool BuildingManager::isBuilding() const {
 	return buildingMode;
 }
 
-/* ToDo: optimize, to much shit inside */
+void BuildingManager::leaveBuildingMode() {
+	buildingMode = false;
+	dragging = false;
+	delete tempBuilding;
+	tempBuilding = nullptr;
+	for (Building *wall : row) delete wall;
+	row.clear();
+	Hud::Instance() -> setBuildingHint("");
+}
+
+bool BuildingManager::canBePlaced(Building *building) const {
+	const Vector2<f32> gap = building -> getPosition() - Human::Instance() -> hallPosition.toVector2();
+	if (std::hypot(gap.x, gap.y) > Human::Instance() -> buildableRange) return false;
+
+	if (building -> getType() == "Wall") return WorldGeometry::Instance() -> checkWallCollision(building -> getHitbox());
+	return WorldGeometry::Instance() -> checkHitBoxCollision(building -> getHitbox(), true);
+}
+
 void BuildingManager::drawBuilding() {
-    if (buildingMode && tempBuilding != nullptr) {
-		//Get position where the cursor is pointing to the terrain
-		// Out of the terrain it stays in its last position, and it can not be built
-		Vector3<f32> collisionPoint;
-		bool canBuild = Map::Instance() -> getTerrain() -> getPointCollision(IO::Instance() -> getMouse() -> getPosition(), collisionPoint);
-		Vector2<f32> dummy;
+	if (!buildingMode || tempBuilding == nullptr) return;
 
-		if (canBuild) {
-			// Change 2nd parameter
-			dummy = WorldGeometry::Instance()->correctBuildingPosition(collisionPoint.toVector2(), tempBuilding->getHitbox());
-			tempBuilding -> setPosition(dummy);
+	//Pressing the right mouse button cancels the building
+	if (IO::Instance() -> getMouse() -> rightMouseDown()) {
+		leaveBuildingMode();
+		return;
+	}
 
-			if (team == Enumeration::Team::Human) {
-				Vector3<f32> tmp = Human::Instance()->hallPosition;
-				f32 distance = std::sqrt(std::pow(tmp.x - dummy.x, 2) + std::pow(tmp.z - dummy.y, 2));
-				if (Human::Instance()->buildableRange < distance) {
-					canBuild = false;
-				}
-				else {
-					canBuild = WorldGeometry::Instance()->checkHitBoxCollision(tempBuilding->getHitbox(), true);
-				}
-			}
-		}
+	const bool isWall = tempBuilding -> getType() == "Wall";
 
-		//Pressing the right mouse button cancels the building
-		if (IO::Instance() -> getMouse() -> rightMouseDown()) {
-			buildingMode = false;
-			delete tempBuilding;	
-			/* ToDo: comprobar que esto esta bien comentado, sin comentar da error */	
-			tempBuilding = nullptr;
-			return;
-		}
+	// Once each time that the key is pressed, even if it is held
+	const bool rotateKey = IO::Instance() -> getKeyboard() -> keyPressed(GLFW_KEY_R);
+	if (rotateKey && !rotateKeyHeld && !dragging) {
+		tempBuilding -> rotate();
+		wallTurned = !wallTurned;
+	}
+	rotateKeyHeld = rotateKey;
 
-		// Once each time that the key is pressed, even if it is held
-		bool rotateKey = IO::Instance() -> getKeyboard() -> keyPressed(GLFW_KEY_R);
-		if (rotateKey && !rotateKeyHeld) {
-			f32 rot = tempBuilding -> getModel() -> getRotation() . y;
-			rot += 90;
-			if (rot >= 360) rot = 0;
-			tempBuilding -> getModel() -> setRotation(Vector3<f32>(0, rot, 0));
+	//Get position where the cursor is pointing to the terrain
+	// Out of the terrain it stays in its last position, and it can not be built
+	Vector3<f32> collisionPoint;
+	const bool onTerrain = Map::Instance() -> getTerrain() -> getPointCollision(IO::Instance() -> getMouse() -> getPosition(), collisionPoint);
+
+	if (isWall) {
+		drawWalls(onTerrain, collisionPoint.toVector2());
+		return;
+	}
+
+	Hud::Instance() -> setBuildingHint(tr("R: rotate") + "  ·  " + tr("Right click: cancel"));
+	if (onTerrain) {
+		tempBuilding -> setPosition(WorldGeometry::Instance() -> correctBuildingPosition(collisionPoint.toVector2(), tempBuilding -> getHitbox()));
+	}
+
+	const bool click = IO::Instance() -> getMouse() -> leftMouseDown();
+	if (onTerrain && canBePlaced(tempBuilding)) {
+		tempBuilding -> setBaseColor();
+		//If there is no collision and the player press left button of the mouse, build the building
+		if (click) {
+			buildBuilding(tempBuilding -> getPosition());
+			leaveBuildingMode();
 		}
-		rotateKeyHeld = rotateKey;
-		
-		if (!canBuild) {
-			tempBuilding->setCantBuildColor();
-			if (IO::Instance() -> getMouse() -> leftMouseDown()) {
-				SoundSystem::Instance() -> playVoiceEvent("cantBuild01");
-			}
-		} else {
-			tempBuilding->setBaseColor();
-			//If there is no collision and the player press left button of the mouse, build the building
-			if (IO::Instance() -> getMouse() -> leftMouseDown()) {
-				buildingMode = false;
-				buildBuilding(dummy);
-			}
+	} else {
+		tempBuilding -> setCantBuildColor();
+		if (click) SoundSystem::Instance() -> playVoiceEvent("cantBuild01");
+	}
+}
+
+void BuildingManager::drawWalls(bool onTerrain, Vector2<f32> point) {
+	const bool pressed = IO::Instance() -> getMouse() -> leftMouseDown();
+	if (pressed && !dragging && onTerrain) {
+		dragging = true;
+		dragStart = point;
+	}
+	if (onTerrain) {
+		if (!dragging) dragStart = point;
+		// When the button is released, what is built is what was being shown
+		if (pressed || !dragging) placeRow(point);
+	}
+
+	// The ones that do not fit, or that can not be paid, are left out
+	std::vector<Building*> walls(1, tempBuilding);
+	walls.insert(walls.end(), row.begin(), row.end());
+	std::vector<Building*> valid;
+	for (Building *wall : walls) {
+		const i32 amount = valid.size() + 1;
+		const bool paid = Human::Instance() -> isSolvent(amount * wall -> getMetalCost(), amount * wall -> getCrystalCost(), 0);
+		if ((onTerrain || dragging) && paid && canBePlaced(wall)) {
+			wall -> setBaseColor();
+			valid.push_back(wall);
 		}
-    }
+		else wall -> setCantBuildColor();
+	}
+
+	std::string hint = tr("Drag: several in a row") + "  ·  " + tr("R: rotate");
+	if (dragging) {
+		hint = tr("Wall") + " ×" + std::to_string(valid.size()) + "  ·  " + tr("Metal") + " " + std::to_string(valid.size() * tempBuilding -> getMetalCost());
+	}
+	Hud::Instance() -> setBuildingHint(hint + "  ·  " + tr("Right click: cancel"));
+
+	if (!dragging || pressed) return;
+
+	dragging = false;
+	if (valid.empty()) {
+		SoundSystem::Instance() -> playVoiceEvent("cantBuild01");
+		return;
+	}
+	// buildBuilding takes them from tempBuilding. The rest are deleted
+	row.clear();
+	for (Building *wall : walls) {
+		if (std::find(valid.begin(), valid.end(), wall) == valid.end()) row.push_back(wall);
+	}
+	for (Building *wall : valid) {
+		tempBuilding = wall;
+		buildBuilding(wall -> getPosition());
+	}
+	leaveBuildingMode();
+}
+
+void BuildingManager::placeRow(Vector2<f32> end) {
+	const Box2D &box = tempBuilding -> getHitbox();
+	const f32 length = std::max(box.Right() - box.Left(), box.Bottom() - box.Top());
+	const Vector2<f32> distance = end - dragStart;
+	const bool vertical = std::abs(distance.y) > std::abs(distance.x);
+	const f32 along = vertical ? distance.y : distance.x;
+	const std::size_t amount = std::round(std::abs(along) / length);
+
+	while (row.size() > amount) {
+		delete row.back();
+		row.pop_back();
+	}
+	while (row.size() < amount) {
+		row.push_back(new Building(buildingLayer, nextBuildingId++, team, baseBuildings.at(tempBuilding -> getType()), this));
+	}
+
+	// Only one wall keeps the direction that the player has chosen
+	const bool turned = amount > 0 ? vertical : wallTurned;
+	auto turn = [turned](Building *wall) {
+		const Box2D &box = wall -> getHitbox();
+		if ((box.Bottom() - box.Top() > box.Right() - box.Left()) != turned) wall -> rotate();
+	};
+	turn(tempBuilding);
+	const Vector2<f32> first = WorldGeometry::Instance() -> correctBuildingPosition(dragStart, tempBuilding -> getHitbox());
+	tempBuilding -> setPosition(first);
+	const f32 step = along < 0 ? -length : length;
+	for (std::size_t i = 0; i < row.size(); i++) {
+		turn(row[i]);
+		row[i] -> setPosition(first + Vector2<f32>(vertical ? 0 : step * (i + 1), vertical ? step * (i + 1) : 0));
+	}
 }
 
 void BuildingManager::createBuilding(Vector2<f32> pos, std::string type, i32 buildTime) {

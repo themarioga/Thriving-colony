@@ -73,6 +73,14 @@ class WorldGeometry{
          */
         bool checkHitBoxCollision(const Box2D& hitBox, bool amplifyBox = false) const;
         /**
+         * @brief Check the terrain to build a wall. It can touch other walls and the steep terrain, to leave no
+         * gaps, but the rest of the buildings need a free cell around them, as always.
+         *
+         * @param hitBox The hitbox of the wall
+         * @return true if it can be built there
+         */
+        bool checkWallCollision(const Box2D& hitBox) const;
+        /**
          * @brief Returns a correct position to construct in
          * 
          * @param targetPos The position where the mouse is clicked

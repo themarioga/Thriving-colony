@@ -129,6 +129,11 @@ class Hud {
 		void addToastToQueue(std::string);
 
 		/**
+		 * @brief Show what can be done while the player places a building. It is hidden if it is empty.
+		 */
+		void setBuildingHint(const std::string &);
+
+		/**
 		 * @brief Change the progress of the loading bar, from 0 to 1.
 		 */
 		void setProgressBar(f32);

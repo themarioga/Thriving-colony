@@ -2,6 +2,7 @@
 #define BUILDING_MANAGER_H
 
 #include <map>
+#include <vector>
 #include <Types.h>
 #include <Enumeration.h>
 #include <Building.h>
@@ -49,6 +50,7 @@ class BuildingManager {
 
 		/**
 		 * @brief Create a new building at the point where the mouse is if it is not occupied and the left botton of the mouse is pressed. If the right botton of the mouse is pressed, delete the tempBuilding variable and set it to MULL. Set buildingMode to false.
+		 * The walls are built when the left button is released: dragging the mouse places several in a row.
 		 */
 		void drawBuilding();
 
@@ -148,6 +150,29 @@ class BuildingManager {
 		const BuildingData& getBuildingData(std::string) const;
 
 	private:
+		/**
+		 * @brief Stop choosing where to place a building, and delete the ones that have not been built.
+		 */
+		void leaveBuildingMode();
+
+		/**
+		 * @brief Check if the player can build there: inside of the limits of the city and without anything in the way.
+		 */
+		bool canBePlaced(Building *) const;
+
+		/**
+		 * @brief The part of drawBuilding() of the walls.
+		 *
+		 * @param bool is true if the mouse is over the terrain.
+		 * @param Vector2<f32> is the point of the terrain where the mouse is.
+		 */
+		void drawWalls(bool, Vector2<f32>);
+
+		/**
+		 * @brief Place the row of walls from dragStart to a point, along the axis in which they are further apart.
+		 */
+		void placeRow(Vector2<f32>);
+
 		//Player's team: Enumeration::Team::Human or Enumeration::Team::IA.
 		Enumeration::Team team;
 
@@ -168,6 +193,18 @@ class BuildingManager {
 		
 		//Temporary building that is used when a building is selected to be built.
 		Building *tempBuilding;
+
+		//Walls that are placed after tempBuilding while the mouse is dragged.
+		std::vector<Building*> row;
+
+		//True since the left button is pressed to place walls until it is released.
+		bool dragging;
+
+		//Point where the left button was pressed.
+		Vector2<f32> dragStart;
+
+		//True if the player has turned the wall. The rows choose their own direction.
+		bool wallTurned;
 
 		//List of buildings.
 		std::map<std::string, BuildingData> baseBuildings;

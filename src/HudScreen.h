@@ -26,6 +26,11 @@ class HudScreen : public UIScreen {
         void setToast(const std::string &);
 
         /**
+         * @brief Show the controls of the building that is being placed. It is hidden if it is empty.
+         */
+        void setHint(const std::string &);
+
+        /**
          * @brief Show or hide a button of the buildings, and what is empty or not because of it.
          *
          * @param std::string type of the building, or "expandableTerrain".
@@ -119,6 +124,7 @@ class HudScreen : public UIScreen {
 
         i32 metal, crystal, people, citizens, warriors, happiness;
         std::string toast;
+        std::string hint;
 
         std::vector<Group> groups;
         bool anyGroup;

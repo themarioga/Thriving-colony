@@ -67,6 +67,11 @@ class Unit : public Entity {
         void attackMoveState();
         void attackState();
         void chaseState();
+
+        /**
+         * @brief Attack the nearest building of the enemy, like a wall, because it does not let the unit reach its target.
+         */
+        void attackObstacle();
         void retractState();
         void moveUnit();
         
@@ -104,6 +109,8 @@ class Unit : public Entity {
         Vector2<f32> vectorDir;
         Vector2<f32> vectorFinalDestiny;
         bool readyToEnter;
+        //True if there is not any way to the target that the unit is chasing.
+        bool wayClosed;
         const std::string attackEvent;
         const std::string moveEvent;
         const std::string selectEvent;

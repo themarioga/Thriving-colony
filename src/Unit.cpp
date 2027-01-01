@@ -53,6 +53,7 @@ Unit::Unit(SceneNode* _layer,
                                     vectorDes(0,0),
                                     vectorSpd(0,0),
                                     readyToEnter(false),
+                                    wayClosed(false),
                                     attackEvent(baseData.attackEvent),
                                     moveEvent(baseData.moveEvent),
                                     selectEvent(baseData.selectEvent),
@@ -88,7 +89,7 @@ Unit::Unit(SceneNode* _layer,
     chaseTimer = new Timer(0.5, true, false);
     chaseTimer -> setCallback([&]() {
         if (target != nullptr) {
-            setPathToTarget(target -> getPosition());
+            wayClosed = !setPathToTarget(target -> getPosition());
         }
     });
 
@@ -274,7 +275,7 @@ void Unit::attackState() {
         }
         else {
             switchState(Enumeration::UnitState::Chase);
-            setPathToTarget(target -> getPosition());
+            wayClosed = !setPathToTarget(target -> getPosition());
             moveUnit();
         }
     }
@@ -291,10 +292,32 @@ void Unit::chaseState() {
         if (inRangeOfAttack()) {
             switchState(Enumeration::UnitState::Attack);
         }
+        else if (wayClosed && hasArrived() && pathFollow.empty()) {
+            attackObstacle();
+        }
         else {
             moveUnit();
         }
     }
+}
+
+void Unit::attackObstacle() {
+    // Only once for each path that is searched
+    wayClosed = false;
+
+    Player *enemy = target -> getTeam() == Enumeration::Team::Human ? (Player*)Human::Instance() : (Player*)IA::Instance();
+    Building *nearest = nullptr;
+    f32 nearestDistance = viewRadius;
+    for (const auto &building : *enemy -> getBuildingManager() -> getBuildings()) {
+        // To its edge: the center of a wall can be further than the one of a house that is behind it
+        const Box2D &box = building.second -> getHitbox();
+        const f32 x = std::max({box.Left() - vectorPos.x, vectorPos.x - box.Right(), 0.0f});
+        const f32 y = std::max({box.Top() - vectorPos.y, vectorPos.y - box.Bottom(), 0.0f});
+        if (building.second == target || std::hypot(x, y) >= nearestDistance) continue;
+        nearest = building.second;
+        nearestDistance = std::hypot(x, y);
+    }
+    if (nearest != nullptr) setTarget(nearest);
 }
 
 void Unit::retractState() {

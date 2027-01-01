@@ -55,7 +55,15 @@
             display: flex;
             justify-content: center;
         }
-        #toast {
+        #hint {
+            position: absolute;
+            left: 0;
+            bottom: 156dp;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        #toast, #hint div {
             flex: 0 0 auto;
             height: 36dp;
             padding: 0 24dp;
@@ -428,6 +436,7 @@
             </div>
         </div>
         <div id="messages"><div id="toast" data-if="toast != ''">{{ toast }}</div></div>
+        <div id="hint" data-if="hint != ''"><div>{{ hint }}</div></div>
     </div>
 </body>
 </rml>
