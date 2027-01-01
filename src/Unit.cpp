@@ -20,6 +20,12 @@
 
 // Flag of the selected troop: seconds that it takes to go up, how much it does and its size.
 // The height is the one of the models
+// Distance between the places where two troops stop, and the one that makes one of them move away
+static const f32 TROOP_GAP = 120, TROOP_NEAR = 95;
+
+// Distance between two flags, that is a bit more than the width of their health bars, and how much more the
+// selected one needs. And which part of their distance they come back each second when there is room
+static const f32 FLAG_GAP = 90, FLAG_SELECTED_GAP = 35, FLAG_RETURN = 6;
 static const f32 FLAG_TIME = 0.3f, FLAG_LIFT = 45, FLAG_SCALE = 1.9f, FLAG_HEIGHT = 98;
 
 Unit::Unit(SceneNode* _layer, 
@@ -59,6 +65,7 @@ Unit::Unit(SceneNode* _layer,
                                     readyToEnter(false),
                                     flagRaised(0),
                                     selectedFlagColor(baseData.selectedFlagColor),
+                                    fighterRadius(baseData.troops >= 6 ? 16 : baseData.troops > 1 ? 24 : 40),
                                     wayClosed(false),
                                     attackEvent(baseData.attackEvent),
                                     moveEvent(baseData.moveEvent),
@@ -85,6 +92,7 @@ Unit::Unit(SceneNode* _layer,
     enemySensorTimer -> setCallback([&]() {
         if (state != Enumeration::UnitState::InHome && state != Enumeration::UnitState::Recruiting) {
             unitSensor->update();
+            makeRoom();
         }
     });
     attackTimer = new Timer(attackSpeed, false, false);
@@ -156,6 +164,93 @@ void Unit::updateFlag() {
     baseColor = Color(1 + (selectedFlagColor.r - 1) * flagRaised, 1 + (selectedFlagColor.g - 1) * flagRaised, 1 + (selectedFlagColor.b - 1) * flagRaised, 1);
     // If it is red because of an attack, it changes when it ends
     if (!tookDamageTimer -> isRunning()) setBaseColor();
+}
+
+void Unit::separateFlags(const std::vector<Unit*> &units, Vector3<f32> view) {
+    const f32 flat = std::hypot(view.x, view.z);
+    if (units.empty() || flat <= 0) return;
+    const Vector2<f32> front(view.x / flat, view.z / flat), side(front.y, -front.x);
+    // What is further is seen higher, but the lower the camera is, the less it is. With a limit, or they would go too far
+    const f32 depth = std::max(0.6f, std::abs(view.y) / std::hypot(flat, view.y));
+
+    // As the camera sees them. They start where they were, so they do not jump from one side to the other
+    auto toView = [&](Vector2<f32> place) {
+        return Vector2<f32>(place.x * side.x + place.y * side.y, (place.x * front.x + place.y * front.y) * depth);
+    };
+    auto getGap = [&](std::size_t i, std::size_t j) {
+        return FLAG_GAP + FLAG_SELECTED_GAP * std::max(units[i] -> flagRaised, units[j] -> flagRaised);
+    };
+    std::vector< Vector2<f32> > flags;
+    for (Unit *unit : units) flags.push_back(toView(unit -> vectorPos + unit -> modelOffset));
+
+    // Each pair is moved away, and it can get near to others: a few times are enough, because it goes on in the next frame
+    bool moved = true;
+    for (i32 times = 0; times < 8 && moved; times++) {
+        moved = false;
+        for (std::size_t i = 0; i < units.size(); i++) for (std::size_t j = i + 1; j < units.size(); j++) {
+            const f32 gap = getGap(i, j);
+            Vector2<f32> way = flags[j] - flags[i];
+            f32 distance = std::hypot(way.x, way.y);
+            if (distance >= gap - 0.5f) continue;
+            if (distance < 0.01f) {
+                // In the same place: each pair towards a different side
+                way = Vector2<f32>(std::cos(2.4f * (i + j)), std::sin(2.4f * (i + j)));
+                distance = 0;
+            } else way = way / distance;
+            const Vector2<f32> push = way * ((gap - distance) / 2);
+            flags[i] -= push;
+            flags[j] += push;
+            moved = true;
+        }
+    }
+
+    // They go back to their troops only if there is room, or they would be pushing each other all the time
+    const f32 back = std::min(1.0f, FLAG_RETURN * Window::Instance() -> getDeltaTime());
+    for (std::size_t i = 0; i < units.size(); i++) {
+        const Vector2<f32> nearer = flags[i] + (toView(units[i] -> vectorPos) - flags[i]) * back;
+        bool room = true;
+        for (std::size_t j = 0; j < units.size() && room; j++) {
+            room = j == i || std::hypot(flags[j].x - nearer.x, flags[j].y - nearer.y) >= getGap(i, j);
+        }
+        if (room) flags[i] = nearer;
+    }
+
+    for (std::size_t i = 0; i < units.size(); i++) {
+        const f32 along = flags[i].y / depth;
+        const Vector2<f32> offset = Vector2<f32>(side.x * flags[i].x + front.x * along, side.y * flags[i].x + front.y * along) - units[i] -> vectorPos;
+        const Vector2<f32> change = offset - units[i] -> modelOffset;
+        if (std::hypot(change.x, change.y) < 0.01f) continue;
+        units[i] -> modelOffset = offset;
+        units[i] -> setPosition(units[i] -> vectorPos);
+    }
+}
+
+void Unit::separateFighters(const std::vector<Unit*> &units) {
+    for (std::size_t a = 0; a < units.size(); a++) for (std::size_t b = a; b < units.size(); b++) {
+        Unit *first = units[a], *second = units[b];
+        const Vector2<f32> between = second -> vectorPos - first -> vectorPos;
+        // The soldiers can be a bit far from their troop, but not so much
+        if (std::hypot(between.x, between.y) > 400) continue;
+
+        f32 gap = first -> fighterRadius + second -> fighterRadius;
+        // The enemies have to reach each other
+        if (first -> team != second -> team) gap = std::min(gap, 0.8f * std::min(first -> attackRange, second -> attackRange));
+
+        for (std::size_t i = 0; i < first -> unitFighters.size(); i++) {
+            for (std::size_t j = a == b ? i + 1 : 0; j < second -> unitFighters.size(); j++) {
+                UnitFighter *one = first -> unitFighters[i], *other = second -> unitFighters[j];
+                Vector2<f32> way = other -> getVectorPosition() - one -> getVectorPosition();
+                const f32 distance = std::hypot(way.x, way.y);
+                if (distance >= gap - 0.5f) continue;
+                // In the same place: each pair towards a different side
+                const f32 angle = 2.4f * (i + 7 * j + a);
+                way = distance < 0.01f ? Vector2<f32>(std::cos(angle), std::sin(angle)) : way / distance;
+                const Vector2<f32> half = way * ((gap - distance) / 2);
+                one -> push(half * -1);
+                other -> push(half);
+            }
+        }
+    }
 }
 
 void Unit::update() {
@@ -442,7 +537,57 @@ void Unit::setPath(const std::list< Vector2<f32> >& path) {
     pathFollow = path;
 }
 
+Vector2<f32> Unit::getRestPlace() const {
+    if (state == Enumeration::UnitState::Idle || state == Enumeration::UnitState::Attack) return vectorPos;
+    return pathFollow.empty() ? vectorDes : pathFollow.back();
+}
+
+Vector2<f32> Unit::findFreePlace(Vector2<f32> target) const {
+    WorldGeometry *world = WorldGeometry::Instance();
+    target = world -> clampToMap(target);
+    // Next to a building, or on it, the path already looks for the nearest place
+    if (world -> positionToCell(target) -> isBlocked()) return target;
+
+    std::vector< Vector2<f32> > others;
+    for (const auto &troop : *unitManager -> getInMapTroops()) {
+        if (troop.second != this && troop.second -> state != Enumeration::UnitState::Retract) others.push_back(troop.second -> getRestPlace());
+    }
+    // In rings around it, from the nearest one
+    for (i32 ring = 0; ring <= 5; ring++) {
+        const i32 places = std::max(1, 6 * ring);
+        for (i32 i = 0; i < places; i++) {
+            const f32 angle = 2 * (f32)M_PI * i / places;
+            Vector2<f32> place = target + Vector2<f32>(std::cos(angle), std::sin(angle)) * (TROOP_GAP * 1.05f * ring);
+            if (place != world -> clampToMap(place) || world -> positionToCell(place) -> isBlocked()) continue;
+            const bool free = std::none_of(others.begin(), others.end(), [&](const Vector2<f32> &other) {
+                return std::hypot(other.x - place.x, other.y - place.y) < TROOP_GAP;
+            });
+            // Not at the other side of a wall
+            if (free && (ring == 0 || !world -> checkLineCollision(target, place))) return place;
+        }
+    }
+    return target;
+}
+
+void Unit::makeRoom() {
+    if (state != Enumeration::UnitState::Idle || target != nullptr) return;
+    for (const auto &troop : *unitManager -> getInMapTroops()) {
+        // Only one of the two, and the other one stays
+        const Unit *other = troop.second;
+        if (other -> getID() >= getID() || other -> state != Enumeration::UnitState::Idle) continue;
+        const Vector2<f32> gap = other -> vectorPos - vectorPos;
+        if (std::hypot(gap.x, gap.y) >= TROOP_NEAR) continue;
+        Vector2<f32> place = findFreePlace(vectorPos);
+        if (place == vectorPos) return;
+        // Looking for enemies while it goes
+        switchState(Enumeration::UnitState::AttackMove);
+        setPathToTarget(place);
+        return;
+    }
+}
+
 bool Unit::setPathToTarget(Vector2<f32> vectorData) {
+    if (state == Enumeration::UnitState::Move || state == Enumeration::UnitState::AttackMove) vectorData = findFreePlace(vectorData);
     bool reachable = pathManager -> createPathTo(vectorData);
     if (!pathFollow.empty()) {
         setUnitDestination(pathFollow.front());
@@ -461,6 +606,7 @@ void Unit::retract(Vector2<f32> hallPosition) {
 }
 
 void Unit::setVisible(bool visible) {
+    if (!visible) modelOffset = Vector2<f32>(0, 0);
     getModel() -> setActive(visible);
     bar -> setActive(visible);
     for (std::size_t i = 0; i < unitFighters.size(); i++) {

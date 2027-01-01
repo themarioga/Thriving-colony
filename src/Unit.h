@@ -40,6 +40,19 @@ class Unit : public Entity {
         bool setPathToTarget(Vector2<f32>);
         // Goes back to the hall and enters
         void retract(Vector2<f32> hallPosition);
+        /**
+         * @brief Move the flags of the troops that are together, with their health bars, so that none of them
+         * covers another one. The troops stay where they are.
+         *
+         * @param units All the ones that are in the map
+         * @param view From the camera to what it looks at
+         */
+        static void separateFlags(const std::vector<Unit*> &units, Vector3<f32> view);
+        /**
+         * @brief Move the soldiers that are too near, of the same troop or of different ones, so that they do not go
+         * through each other. It is only how they are seen: the combat is between the troops.
+         */
+        static void separateFighters(const std::vector<Unit*> &units);
         // Shows or hides the flag, the soldiers and the health bar
         void setVisible(bool);
         void setRecruitedCallback(std::function<void(Unit*)>);
@@ -76,6 +89,12 @@ class Unit : public Entity {
         void attackObstacle();
         void retractState();
         void moveUnit();
+        // Where it is going to stop, or where it is
+        Vector2<f32> getRestPlace() const;
+        // The nearest place where no other troop of its team is or goes to. If there is none, the same one
+        Vector2<f32> findFreePlace(Vector2<f32>) const;
+        // If it has stopped too near another troop, it goes to a free place
+        void makeRoom();
         // The flag of the selected troop goes up, and it is bigger and brighter
         void updateFlag();
         
@@ -116,6 +135,8 @@ class Unit : public Entity {
         // How much the flag is raised, from 0 to 1
         f32 flagRaised;
         const Color selectedFlagColor;
+        // Of the space of each soldier
+        const f32 fighterRadius;
         //True if there is not any way to the target that the unit is chasing.
         bool wayClosed;
         const std::string attackEvent;

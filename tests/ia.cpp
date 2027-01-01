@@ -304,6 +304,67 @@ static void checkTowers() {
     root->setPriority(nullptr);
 }
 
+// The troops, their soldiers and their flags do not cover each other, even if they are sent to the same place
+static void checkCrowd() {
+    Human *human = Human::Instance();
+    UnitManager *units = human->getUnitManager();
+    const Vector2<f32> place = human->hallPosition.toVector2() + Vector2<f32>(700, 300);
+    std::vector<Unit*> crowd;
+    for (const char *type : {"StandardM", "StandardM", "StandardR", "AdvancedM", "StandardM"}) units->giveTroop(type);
+    for (const auto &troop : *units->getInHallTroops()) crowd.push_back(troop.second);
+    units->deployAllTroops(place);
+
+    auto isIdle = [&] { return std::all_of(crowd.begin(), crowd.end(), [](Unit *unit) { return unit->getState() == Enumeration::UnitState::Idle; }); };
+    // The smallest distances between troops, soldiers and flags
+    struct Gaps { f32 troops = 1e9, soldiers = 1e9, flags = 1e9; };
+    auto measure = [&] {
+        Gaps gaps;
+        for (std::size_t i = 0; i < crowd.size(); i++) for (std::size_t j = i + 1; j < crowd.size(); j++) {
+            const Vector2<f32> troops = crowd[i]->getPosition() - crowd[j]->getPosition();
+            const Vector3<f32> flags = crowd[i]->getModel()->getPosition() - crowd[j]->getModel()->getPosition();
+            gaps.troops = std::min(gaps.troops, std::hypot(troops.x, troops.y));
+            gaps.flags = std::min(gaps.flags, std::hypot(flags.x, flags.z));
+            for (Vector2<f32> a : crowd[i]->getInnerComponentsPosition()) for (Vector2<f32> b : crowd[j]->getInnerComponentsPosition()) {
+                gaps.soldiers = std::min(gaps.soldiers, std::hypot(a.x - b.x, a.y - b.y));
+            }
+        }
+        return gaps;
+    };
+    auto report = [](const char *when, Gaps gaps) {
+        std::cout << when << ": " << gaps.troops << " entre tropas, " << gaps.soldiers << " entre soldados, " << gaps.flags << " entre banderas" << std::endl;
+        return gaps;
+    };
+
+    // All of them come out of the hall at the same time
+    playUntil([] { return false; }, 1);
+    Gaps walking;
+    playUntil([&] {
+        const Gaps now = measure();
+        walking.soldiers = std::min(walking.soldiers, now.soldiers);
+        walking.flags = std::min(walking.flags, now.flags);
+        walking.troops = std::min(walking.troops, now.troops);
+        return isIdle();
+    }, 30);
+    report("andando juntas", walking);
+    check(walking.soldiers > 15 && walking.flags > 80, "al andar juntas, ni los soldados ni las banderas se tapan");
+    playUntil([] { return false; }, 2);
+    Gaps gaps = report("al llegar", measure());
+    check(isIdle() && gaps.troops > 90 && gaps.soldiers > 28 && gaps.flags > 80, "enviadas al mismo punto, cada tropa se queda en su sitio");
+
+    for (Unit *unit : crowd) {
+        WorldGeometry::Instance()->clearUnitCell(unit->getPosition(), unit);
+        unit->setUnitPosition(place);
+        unit->setUnitCell(place);
+    }
+    playUntil([] { return false; }, 1);
+    playUntil(isIdle, 30);
+    playUntil([] { return false; }, 2);
+    gaps = report("tras estar en el mismo sitio", measure());
+    check(isIdle() && gaps.troops > 90 && gaps.soldiers > 28 && gaps.flags > 80, "y si acaban en el mismo sitio, se apartan y se quedan quietas");
+
+    for (Unit *unit : crowd) units->deleteUnit(unit->getID());
+}
+
 // Nobody can be next to the edges of the map, where the mountains are
 static void checkEdges() {
     WorldGeometry *world = WorldGeometry::Instance();
@@ -1187,6 +1248,7 @@ static void checkTutorial() {
     leaveMatch();
     startMap("tutorial", "Drorania", "Kaonov");
     checkScenery();
+    checkCrowd();
     checkEdges();
     checkWaits();
     leaveMatch();

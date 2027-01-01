@@ -5,6 +5,12 @@
 #include "IOEngine/Timer.h"
 #include "IOEngine/IO.h"
 #include "Entity.h"
+#include <WorldEngine/WorldGeometry.h>
+#include <WorldEngine/Cell.h>
+#include <cmath>
+
+// How much further than its range can attack a soldier that is stopped by the others. It is only its animation
+static const f32 CROWD_DISTANCE = 80;
 
 UnitFighter::UnitFighter(SceneNode* _parent, 
                         Unit* _unitLeader, 
@@ -161,7 +167,11 @@ void UnitFighter::ufIdleState() {
 
 /* Yeah, hit hards the CPU */
 void UnitFighter::ufConfrontState() {
-    if(inRange()){
+    // If the others do not let it get nearer, it attacks from there
+    const Vector2<f32> gap = vectorDestiny - vectorPosition;
+    const bool crowded = pushed && std::hypot(gap.x, gap.y) < attackRange + CROWD_DISTANCE;
+    pushed = false;
+    if(inRange() || crowded){
         switchState(Enumeration::UnitFighterState::ufAttack);
     }
     else{
@@ -199,6 +209,12 @@ void UnitFighter::ufConfrontState() {
             move();
         }
     }
+}
+
+void UnitFighter::push(Vector2<f32> way) {
+    const Vector2<f32> place = vectorPosition + way;
+    pushed = true;
+    if (!WorldGeometry::Instance()->positionToCell(place)->isBlocked()) setPosition(place);
 }
 
 void UnitFighter::setNearFighters(std::vector<UnitFighter*>& _nearFighters) {

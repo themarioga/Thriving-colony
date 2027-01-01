@@ -20,6 +20,8 @@ class UnitFighter{
         void setDestiny(Vector2<f32> _dest);
         void move();
         void update();
+        // Moves it a bit because another one is too near. It does not enter in the buildings
+        void push(Vector2<f32>);
         void setNearFighters(std::vector<UnitFighter*>& _nearFighters);
         void setActive(bool _active);
 		void switchState(Enumeration::UnitFighterState _state);
@@ -30,6 +32,8 @@ class UnitFighter{
         Vector2<f32> getVectorDestiny() const;
         const f32 getSpeed() const;
     private:
+        // It has been moved since the last update
+        bool pushed = false;
         /* Private functions */
         void ufAttackState();
         void ufMoveState();

@@ -262,6 +262,9 @@ class Entity {
         f32 modelLift = 0;
         f32 barLift = 0;
 
+        //How far the model and the health bar are from the position of the entity.
+        Vector2<f32> modelOffset = Vector2<f32>(0, 0);
+
         //Color of the model when it is not being damaged.
         Color baseColor = Color(1, 1, 1, 1);
 

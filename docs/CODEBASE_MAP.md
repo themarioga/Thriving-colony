@@ -267,6 +267,8 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 - `Vector2::dotProduct()` devuelve la longitud del vector, no un producto escalar.
 - Fuera del mapa no hay terreno: lo que se ve son las montañas de `GraphicEngine/Mountains`, que se generan al cargar. Son solo una imagen, con el material del terreno. Su sombra y su bruma están en `drawDistance`, en `fragmentShader.glsl`. Dan por hecho un mapa de 10240 con escala 40.
 - Nadie puede estar a menos de `MAP_EDGE` (800, en `Map.cpp`) del límite del mapa: `closeSteepTerrain` cierra esas casillas.
+- La bandera y la barra de una tropa pueden no estar en su posición: `Unit::separateFlags` las aparta (`modelOffset`) para que no se tapen entre ellas. La posición que vale es la de la tropa.
+- Con `Move` y `AttackMove`, una tropa no va siempre al punto que se le pide: si otra de su equipo está o va a estar ahí, `Unit::findFreePlace` le da un hueco al lado. Si se paran juntas, `makeRoom` aparta a una. Los soldados son solo imagen, y `Unit::separateFighters` evita que se atraviesen.
 - Solo hay un círculo en el terreno (`Terrain::showRange`): mientras el tutorial marca una zona, no se ve el alcance del edificio elegido.
 - En pausa se paran todos los `Timer` (`IO::setTimersPaused`).
 - El objetivo de una entidad se cambia con `Entity::changeTarget`, que mantiene al día la lista de atacantes.

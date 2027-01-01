@@ -441,6 +441,14 @@ void Map::Update() {
 	if (iaEnabled) ia -> Update();
 	if (tutorial != nullptr) tutorial -> Update();
 
+	std::vector<Unit*> units;
+	for (const auto &troop : *human -> getUnitManager() -> getInMapTroops()) units.push_back(troop.second);
+	if (iaEnabled) {
+		for (const auto &troop : *ia -> getUnitManager() -> getInMapTroops()) units.push_back(troop.second);
+	}
+	Unit::separateFighters(units);
+	Unit::separateFlags(units, camera -> getTargetPosition() - camera -> getCameraPosition());
+
 	// There is only one circle, and the one of the tutorial goes first. The rest is done each time,
 	// because the range can grow, and the building can be destroyed
 	Building *selected = human -> getBuildingManager() -> getBuilding(selectedBuilding);

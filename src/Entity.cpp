@@ -136,9 +136,11 @@ void Entity::setID(i32 id) {
 void Entity::setPosition(Vector2<f32> vectorData) {
     vectorPos = vectorData;
 
-    model -> setPosition(Vector3<f32>(vectorData.x, Map::Instance() -> getTerrain() -> getY(vectorData.x, vectorData.y) + modelLift, vectorData.y));
+    const Vector2<f32> place = vectorData + modelOffset;
+    const f32 y = Map::Instance() -> getTerrain() -> getY(place.x, place.y);
+    model -> setPosition(Vector3<f32>(place.x, y + modelLift, place.y));
 	//std::cout << vectorData.x << " " << Map::Instance() -> getTerrain() -> getY(vectorData.x, vectorData.y) << " " << vectorData.y << std::endl;
-    bar -> setPosition(Vector3<f32>(vectorData.x, Map::Instance() -> getTerrain() -> getY(vectorData.x, vectorData.y) + bbOffset + barLift, vectorData.y));
+    bar -> setPosition(Vector3<f32>(place.x, y + bbOffset + barLift, place.y));
 
     hitBox.moveHitbox(vectorData);
 }
