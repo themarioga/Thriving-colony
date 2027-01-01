@@ -43,7 +43,8 @@ void Player::Init() {
 	citizenTimer -> setCallback([&]() {
    		citizens += (Map::Instance()->getCitizenIncrement() + citizensByHappiness);
 		if (citizens + units->getUnitFighters() > maxPeople) {
-			citizens = maxPeople - units->getUnitFighters();
+			// With less than 0 nothing could be paid
+			citizens = std::max(0, maxPeople - units->getUnitFighters());
             limitReached = true;
 		} else {
             limitReached = false;

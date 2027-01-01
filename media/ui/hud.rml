@@ -415,7 +415,7 @@
                 </button>
             </div>
             <div id="tab" data-class-closed="!bar_open">
-                <button data-class-pulse="!bar_open && highlight != ''" data-event-click="bar_open = !bar_open">
+                <button data-class-pulse="highlight == 'bar'" data-event-click="bar_open = !bar_open">
                     <div class="ring"></div>
                     <span data-if="bar_open"><img src="images/down.tga"/>Hide menu</span>
                     <span data-if="!bar_open"><img src="images/up.tga"/>Build</span>
@@ -426,7 +426,7 @@
             <h1>Building viewer</h1>
             <button id="close-city" tooltip="Close popup" data-event-click="city('close')"><img src="images/close.tga"/></button>
             <div id="tabs">
-                <button class="slot" data-class-on="tab == 0" data-event-click="tab = 0"><img data-attr-src="hall_icon"/><span>Main</span></button>
+                <button class="slot" data-class-on="tab == 0" data-class-pulse="highlight == 'tab-main'" data-event-click="tab = 0"><div class="ring"></div><img data-attr-src="hall_icon"/><span>Main</span></button>
                 <button class="slot" data-for="trainer, i : trainers" data-class-on="tab == i + 1" data-class-pulse="highlight == 'tab-' + trainer.type" data-event-click="tab = i + 1"><div class="ring"></div><img data-attr-src="trainer.icon"/><span>{{ trainer.name }}</span></button>
             </div>
             <div class="page" data-if="tab == 0">
@@ -434,7 +434,7 @@
                 <div id="hall">
                     <div data-for="troop : hall"><button class="slot" data-class-on="troop.id == chosen_troop" data-event-click="chosen_troop = troop.id"><img data-attr-src="troop.icon"/><span>{{ troop.name }}</span></button></div>
                 </div>
-                <button class="order" tooltip="Deploy your selected unit onto the map" data-event-click="city('deploy')">Deploy selected troop</button>
+                <button class="order" data-class-pulse="highlight == 'deploy'" tooltip="Deploy your selected unit onto the map" data-event-click="city('deploy')"><div class="ring"></div>Deploy selected troop</button>
                 <button class="order" tooltip="Deploy all your units onto the map" data-event-click="city('deploy_all')">Deploy all troops</button>
                 <button class="order" tooltip="Retract your units back into your town hall" data-event-click="city('retract')">Retract all troops</button>
             </div>

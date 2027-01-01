@@ -105,6 +105,11 @@ class Map {
          */
         CameraController* getCamera();
 
+        /**
+         * @brief Check if the last match that has been played is the tutorial. It is still known when it has ended.
+         */
+        bool isTutorial() const;
+
 		/**
 		 * @brief Get the Map Margin
 		 * 
@@ -196,6 +201,9 @@ class Map {
 
         //Steps of the tutorial. nullptr in the normal matches.
         Tutorial *tutorial;
+
+        //True if the last map that has been loaded is the one of the tutorial.
+        bool tutorialMap;
 
         //Pointer to the terrain.
         Terrain *terrain;

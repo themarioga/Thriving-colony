@@ -247,10 +247,14 @@ void HudScreen::setHint(const std::string &text) {
 void HudScreen::setHighlight(const std::string &type) {
     std::string button = type;
     const UnitTexts *unit = findUnit(type);
-    if (unit != nullptr) {
+    const bool inCity = unit != nullptr || type == "deploy";
+    if (inCity) {
+        const std::string wanted = unit != nullptr ? unit -> trainer : "main";
+        const std::string shown = tab == 0 ? "main" : trainers[tab - 1].type;
         if (!cityOpen) button = "panel";
-        else if (tab == 0 || trainers[tab - 1].type != unit -> trainer) button = std::string("tab-") + unit -> trainer;
+        else if (shown != wanted) button = "tab-" + wanted;
     }
+    if (!button.empty() && !barOpen && !(inCity && cityOpen)) button = "bar";
     setData("highlight", highlight, button);
 }
 

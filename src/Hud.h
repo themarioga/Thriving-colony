@@ -136,7 +136,7 @@ class Hud {
 		/**
 		 * @brief Make a button beat, to show the player what to press.
 		 *
-		 * @param std::string type of a building or of a troop. None if it is empty.
+		 * @param std::string type of a building or of a troop, or "deploy". None if it is empty.
 		 */
 		void setHighlight(const std::string &);
 

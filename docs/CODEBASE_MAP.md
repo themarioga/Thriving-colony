@@ -285,7 +285,7 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 
 ## Trabajo previsto
 
-**Tutorial**: [specs/tutorial/](specs/tutorial/). En curso: tiene su mapa, su botón en el menú principal y los pasos de la cámara y la ciudad. Faltan los de las tropas.
+**Tutorial**: [specs/tutorial/](specs/tutorial/). En curso: están los 17 pasos, y falta la fase de cierre.
 
 **IA enemiga**: [specs/implemented/ia/](specs/implemented/ia/). Implementado: se defiende, ataca en grupo, construye con las reglas del jugador y cambia de personalidad en cada partida. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo. También juega tres partidas seguidas y comprueba decisiones sueltas ([tests/ia.cpp](../tests/ia.cpp)).
 

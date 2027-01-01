@@ -16,6 +16,7 @@ static const f32 MAX_SLOPE = 40;
 
 static const Color BUILD_RANGE_COLOR(0.3f, 0.85f, 1.0f, 1.0f);
 static const Color ATTACK_RANGE_COLOR(1.0f, 0.45f, 0.15f, 1.0f);
+static const Color ZONE_COLOR(1.0f, 0.82f, 0.3f, 1.0f);
 
 Map* Map::pinstance = 0;
 
@@ -32,6 +33,7 @@ Map::Map() {
     ia = IA::Instance();
     hud = Hud::Instance();
     tutorial = nullptr;
+    tutorialMap = false;
 }
 
 Map::~Map() {
@@ -256,7 +258,8 @@ void Map::Init() {
 	hud->showProgressBar(false);
 
 	// The last one, because it looks at all the rest
-	if (j.value("tutorial", false)) tutorial = new Tutorial();
+	tutorialMap = j.value("tutorial", false);
+	if (tutorialMap) tutorial = new Tutorial();
 }
 
 void Map::Input() {
@@ -417,9 +420,12 @@ void Map::Update() {
 	if (iaEnabled) ia -> Update();
 	if (tutorial != nullptr) tutorial -> Update();
 
-	// Each time, because it can grow, and the building can be destroyed
+	// There is only one circle, and the one of the tutorial goes first. The rest is done each time,
+	// because the range can grow, and the building can be destroyed
 	Building *selected = human -> getBuildingManager() -> getBuilding(selectedBuilding);
-	if (selected != nullptr && selected -> getRange() > 0) {
+	if (tutorial != nullptr && tutorial -> getZoneRadius() > 0) {
+		terrain -> showRange(tutorial -> getZone(), tutorial -> getZoneRadius(), ZONE_COLOR);
+	} else if (selected != nullptr && selected -> getRange() > 0) {
 		terrain -> showRange(selected -> getPosition(), selected -> getRange(), selected -> getArmed() ? ATTACK_RANGE_COLOR : BUILD_RANGE_COLOR);
 	} else {
 		terrain -> hideRange();
@@ -453,6 +459,10 @@ void Map::CleanUp() {
 
 	// After the players: the buildings and the units leave their cells when they are deleted
 	WorldGeometry::Instance() -> Clear();
+}
+
+bool Map::isTutorial() const {
+	return tutorialMap;
 }
 
 void Map::setMap(std::string l){

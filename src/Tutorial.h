@@ -2,6 +2,7 @@
 #define TUTORIAL_H
 
 #include <functional>
+#include <set>
 #include <string>
 #include <vector>
 #include <Types.h>
@@ -23,6 +24,12 @@ class Tutorial {
          */
         void Update();
 
+        /**
+         * @brief Get the circle that is marked in the terrain. Without any, its radius is 0.
+         */
+        Vector2<f32> getZone() const;
+        f32 getZoneRadius() const;
+
     private:
         Tutorial(const Tutorial &) = delete;
         Tutorial &operator = (const Tutorial &) = delete;
@@ -33,8 +40,10 @@ class Tutorial {
             // To order a building, and to have it finished
             Build,
             Finish,
-            // To have a troop, in the town hall or in the map
-            Train
+            // To have troops, in the town hall or in the map
+            Train,
+            // To have them in the map
+            Deploy
         };
 
         // They are checked in each frame, so they can also stop being done
@@ -45,6 +54,8 @@ class Tutorial {
             std::string type;
             // Only for Do
             std::function<bool()> done;
+            // For Build, Train and Deploy
+            i32 amount = 1;
         };
 
         // The texts are in English. The controls go between <em> and </em>
@@ -55,6 +66,12 @@ class Tutorial {
             std::vector<Objective> objectives;
             // Types of the buildings that can be built from this step on
             std::vector<std::string> buildings;
+            // What else is done when it starts, like marking a zone
+            std::function<void()> start;
+            // If the player has less troops than these, others come to the town hall
+            i32 troops = 0;
+            // If the player has none in the map, one comes there
+            bool needsTroopOutside = false;
         };
 
         // What the camera has done since the step started
@@ -70,6 +87,18 @@ class Tutorial {
         void createSteps();
         void startStep(std::size_t);
         void watchCamera();
+        void watchTroops();
+        // If the walls leave no way between the town halls, the last ones are taken away
+        void openWalls();
+        // Mark the circle where the city is defended
+        void markFront(f32);
+        bool isTroopInZone() const;
+        // True if a troop that has been in the map is in the town hall
+        bool hasRetreated() const;
+        // To retreat there has to be a troop in the map: one that came to the town hall would be enough without doing anything
+        void bringOutside();
+        // Send an enemy troop near the city, but out of the reach of its towers
+        void sendPatrol();
 
         bool isDone(const Objective &) const;
         // Done, or on the way without the player doing anything else
@@ -91,6 +120,15 @@ class Tutorial {
         Vector2<f32> lastTarget;
         Vector2<f32> lastRotation;
         f32 lastZoom;
+
+        Vector2<f32> zone;
+        f32 zoneRadius;
+        // All the troops of the player that have been in the map, by their id
+        std::set<i32> deployed;
+        // Id of the last wall for which the way has been checked
+        i32 lastWall;
+        // Id of the enemy troop, or -1
+        i32 patrol;
 
         // nullptr when it has ended
         TutorialScreen *screen;

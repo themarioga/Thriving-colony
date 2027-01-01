@@ -200,8 +200,9 @@ bool UnitManager::createTroop(std::string type) {
 
 //Update all troops
 void UnitManager::updateUnitManager() {
-    // Retractear una sola unidad
-    if (selectedTroop != nullptr && IO::Instance() -> getKeyboard() -> keyPressed(GLFW_KEY_R)) { //ToDo: fachada
+    // Retractear una sola unidad. While a building is being placed, the same key turns it
+    Player *player = team == Enumeration::Team::Human ? (Player*)Human::Instance() : (Player*)IA::Instance();
+    if (selectedTroop != nullptr && !player -> getBuildingManager() -> isBuilding() && IO::Instance() -> getKeyboard() -> keyPressed(GLFW_KEY_R)) { //ToDo: fachada
         retractSelectedTroop();
     }
 
@@ -233,6 +234,8 @@ void UnitManager::startDeployingTroop(i32 troopID) {
     if (!deployingTroop) {
         deployingTroop = true;
         currentDeployingTroop = troopID;
+        // Or the click on the ground would move it, and the other one would never come out
+        unSelectTroop();
     }
 }
 
@@ -240,6 +243,7 @@ void UnitManager::startDeployingAllTroops() {
     if (!deployingTroop) {
         deployingTroop = true;
         currentDeployingTroop = 0;
+        unSelectTroop();
     }
 } 
 

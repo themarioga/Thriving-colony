@@ -813,6 +813,194 @@ static void checkCitySteps() {
     check(playUntil([&] { return tutorial->current == home + 5; }, 5), "vale cualquier tropa");
 }
 
+// Play the last step with the troops that the tutorial gives, until the match ends. True if it takes less than 4 minutes
+static bool fightFinal(bool guardFirst) {
+    Game *game = Game::Instance();
+    UnitManager *units = Human::Instance()->getUnitManager();
+    Building *main = IA::Instance()->getBuildingManager()->getBuildings()->begin()->second;
+    i32 frames = 0;
+    const bool won = playUntil([&] {
+        if (game->changePending) return true;
+        frames++;
+        // Together, or the guard meets them one by one
+        if (units->getInHallTroops()->size() >= 2 || (units->getInHallTroops()->size() == 1 && units->getInMapTroops()->size() > 0)) {
+            units->deployAllTroops(Map::Instance()->tutorial->zone, Enumeration::UnitState::AttackMove);
+        }
+        for (const auto &troop : *units->getInMapTroops()) {
+            if (troop.second->getTarget() == main) continue;
+            if (!guardFirst || (troop.second->getState() == Enumeration::UnitState::Idle && troop.second->getTarget() == nullptr)) troop.second->setTarget(main);
+        }
+        return false;
+    }, 240);
+    std::cout << "batalla final" << (guardFirst ? "" : ", sin hacer caso a la guardia") << ": " << frames / FPS << " s" << std::endl;
+    return won;
+}
+
+// The steps of the troops, until the match is won
+static void checkTroopSteps() {
+    Game *game = Game::Instance();
+    Tutorial *tutorial = Map::Instance()->tutorial;
+    Human *human = Human::Instance();
+    BuildingManager *buildings = human->getBuildingManager();
+    UnitManager *units = human->getUnitManager(), *enemies = IA::Instance()->getUnitManager();
+    const Vector2<f32> hall = human->hallPosition.toVector2();
+    const std::string &highlight = Hud::Instance()->screen->highlight;
+    auto is = [&](const char *title) { return tutorial->current < tutorial->steps.size() && tutorial->steps[tutorial->current].title == title; };
+    auto wait = [](f32 seconds) { playUntil([] { return false; }, seconds); };
+    auto remove = [&](const std::string &type) {
+        for (const auto &building : *buildings->getBuildings()) {
+            if (building.second->getType() != type) continue;
+            buildings->deleteBuilding(building.first);
+            return;
+        }
+    };
+    auto killAll = [&] {
+        while (!units->getInMapTroops()->empty()) units->deleteUnit(units->getInMapTroops()->begin()->first);
+    };
+
+    while (!is("Deploy your troop")) tutorial->skip();
+    wait(0.2f);
+    check(highlight == "panel" && tutorial->zoneRadius == 0, "para desplegar, late el botón del panel");
+    Hud::Instance()->showPopup("Barrack");
+    frame();
+    check(highlight == "tab-main", "luego la pestaña principal");
+    Hud::Instance()->showPopup("MainBuilding");
+    frame();
+    check(highlight == "deploy", "y luego el botón de desplegar");
+    Hud::Instance()->screen->pressCity("deploy");
+    frame();
+    check(highlight.empty() && units->isDeployingTroop(), "hasta que solo falta el clic en el terreno");
+    units->deploySelectedTroop(hall + Vector2<f32>(500, 0));
+    check(playUntil([&] { return is("Move your troop"); }, 3), "con la tropa en el mapa, pasa a moverla");
+
+    const Vector2<f32> front = tutorial->zone;
+    i32 closed = 0;
+    for (const Cell *cell : WorldGeometry::Instance()->getCells()) {
+        const Vector2<f32> gap = cell->getPosition() - front;
+        if (std::hypot(gap.x, gap.y) < 500 && cell->isTerrainClosed()) closed++;
+    }
+    std::cout << "celdas del frente con ladera: " << closed << std::endl;
+    check(tutorial->zoneRadius > 0 && closed == 0, "la zona marcada es llana");
+    killAll();
+    wait(0.2f);
+    check(units->getInHallTroops()->size() == 1 && units->getInMapTroops()->empty(), "si muere su tropa, llega otra al ayuntamiento, y solo una");
+    units->deployAllTroops(front);
+    check(playUntil([&] { return is("Defend your city"); }, 15), "al llegar a la zona, pasa a defenderse");
+
+    frame();
+    check(highlight == "Tower", "late la torre");
+    buildings->createBuilding(WorldGeometry::Instance()->correctBuildingPosition(front + Vector2<f32>(200, -200), Box2D(Vector2<f32>(0, 0), Vector2<f32>(cSize, cSize))), "Tower", 50);
+    remove("Barrack");
+    human->metalAmount = 0;
+    frame();
+    check(highlight == "Barrack" && human->metalAmount == 500, "sin cuartel, late el cuartel y hay metal para él");
+    buildings->createBuilding(hall + Vector2<f32>(-600, 40), "Barrack", 0);
+    wait(0.2f);
+    check(highlight == "panel" || highlight == "tab-Barrack", "con él, toca entrenar");
+    units->createTroop("StandardR");
+    i32 fewest = 0;
+    playUntil([&] { fewest = std::min(fewest, human->getCitizens()); return false; }, 6);
+    check(units->getUnitFighters() == 12 && human->getMaxPeople() == 10 && fewest == 0 && human->isSolvent(0, 0, 0), "con más guerreros que sitio, los ciudadanos no bajan de 0");
+    check(is("Defend your city"), "falta desplegarla");
+    units->selectTroop(units->getInMapTroops()->begin()->first);
+    Hud::Instance()->screen->pressCity("deploy_all");
+    frame();
+    check(units->isDeployingTroop() && !units->isTroopSelected(), "al desplegar se suelta la tropa elegida, que se llevaría el clic");
+    units->deployAllTroops(front);
+    check(playUntil([&] { return is("Build walls"); }, 3), "con la torre en obras y dos tropas fuera, pasa a las murallas");
+
+    frame();
+    check(highlight == "Wall" && human->metalAmount >= 225, "late la muralla, y hay metal para tres");
+    for (i32 i = 0; i < 3; i++) buildings->createBuilding(WorldGeometry::Instance()->correctBuildingPosition(front + Vector2<f32>(-320 + 320 * i, 320), Box2D(Vector2<f32>(0, 0), Vector2<f32>(4 * cSize, 2 * cSize))), "Wall", 10);
+    check(!playUntil([&] { return !is("Build walls"); }, 20), "con tres murallas, espera a la torre");
+    remove("Tower");
+    frame();
+    check(highlight == "Tower" && !tutorial->screen->objectives[1].done && human->metalAmount >= 300, "si la destruyen, toca construirla otra vez");
+    buildings->createBuilding(WorldGeometry::Instance()->correctBuildingPosition(front + Vector2<f32>(200, -200), Box2D(Vector2<f32>(0, 0), Vector2<f32>(cSize, cSize))), "Tower", 1);
+    check(playUntil([&] { return is("Attack"); }, 5), "con la torre terminada, llega la patrulla");
+
+    check(enemies->getInMapTroops()->count(tutorial->patrol) == 1, "es una tropa enemiga");
+    bool inZone = false;
+    check(!playUntil([&] { inZone = inZone || [&] {
+        auto it = enemies->getInMapTroops()->find(tutorial->patrol);
+        if (it == enemies->getInMapTroops()->end()) return false;
+        const Vector2<f32> gap = it->second->getPosition() - tutorial->zone;
+        return std::hypot(gap.x, gap.y) < tutorial->zoneRadius;
+    }(); return !is("Attack"); }, 60), "ni la torre ni las tropas la matan solas en un minuto");
+    check(inZone, "y espera en la zona marcada");
+    for (const auto &troop : *units->getInMapTroops()) troop.second->setTarget(enemies->getUnit(tutorial->patrol));
+    check(playUntil([&] { return is("Retreat"); }, 40), "al matarla, pasa a retirarse");
+
+    killAll();
+    frame();
+    check(units->getInMapTroops()->size() == 1 && units->getInHallTroops()->empty(), "sin tropas, llega una al mapa");
+    check(!playUntil([&] { return !is("Retreat"); }, 10), "y no cuenta como retirada");
+    Unit *troop = units->getInMapTroops()->begin()->second;
+    units->selectTroop(troop->getID());
+    Enumeration::ioStatesENUM &key = IO::Instance()->getKeyboard()->keyState[GLFW_KEY_R];
+    human->metalAmount = 1000;
+    buildings->setBuildingMode("House");
+    buildings->rotateKeyHeld = false;
+    const f32 angle = buildings->tempBuilding->getModel()->getRotation().y;
+    key = Enumeration::DOWN;
+    frame();
+    check(buildings->tempBuilding->getModel()->getRotation().y != angle && troop->getState() != Enumeration::UnitState::Retract, "mientras se coloca un edificio, la R lo gira y no retira a la tropa");
+    key = Enumeration::UP;
+    buildings->leaveBuildingMode();
+    frame();
+    key = Enumeration::DOWN;
+    frame();
+    check(troop->getState() == Enumeration::UnitState::Retract, "sin edificio, la retira");
+    key = Enumeration::UP;
+    check(playUntil([&] { return is("The final battle"); }, 20), "con la tropa de vuelta, pasa a la batalla final");
+
+    frame();
+    check(units->getTotalTroopAmount() >= 2, "para la batalla final hay al menos dos tropas");
+    check(fightFinal(true), "atacando primero a la guardia, se destruye el ayuntamiento enemigo");
+    check(game->nextState == Enumeration::State::WinState, "y se gana");
+    frame();
+    check(Map::Instance()->isTutorial() && Map::Instance()->tutorial == nullptr, "la pantalla final sabe que era el tutorial");
+}
+
+// The player can not close the city, because the walls can not be demolished
+static void checkClosedCity() {
+    Tutorial *tutorial = Map::Instance()->tutorial;
+    Human *human = Human::Instance();
+    BuildingManager *buildings = human->getBuildingManager();
+    WorldGeometry *world = WorldGeometry::Instance();
+    const Vector2<f32> hall = human->hallPosition.toVector2(), enemy = IA::Instance()->hallPosition.toVector2();
+    for (std::size_t i = 0; i < tutorial->steps.size(); i++) if (tutorial->steps[i].title == "Build walls") tutorial->startStep(i);
+
+    // As in checkWalledCity: 4 walls in each side, and the corners
+    const Vector2<f32> center = world->correctBuildingPosition(hall, Box2D(Vector2<f32>(0, 0), Vector2<f32>(2 * cSize, 2 * cSize)));
+    const f32 side = 9 * cSize;
+    human->metalAmount = 20000;
+    i32 built = 0;
+    bool early = false;
+    auto wall = [&](Vector2<f32> position, bool turned) {
+        if (buildings->getUnfinishedAmount("Wall") + buildings->getAmount("Wall") != built) early = true;
+        buildings->setBuildingMode("Wall");
+        if (turned) buildings->tempBuilding->rotate();
+        buildings->buildBuilding(position);
+        buildings->leaveBuildingMode();
+        built++;
+        frame();
+    };
+    for (i32 x : {-1, 1}) for (i32 y : {-1, 1}) wall(center + Vector2<f32>(x * 10 * cSize, y * side), false);
+    for (i32 i = 0; i < 4; i++) {
+        const f32 along = -6 * cSize + i * 320;
+        wall(center + Vector2<f32>(along, -side), false);
+        wall(center + Vector2<f32>(along, side), false);
+        wall(center + Vector2<f32>(-side, along), true);
+        if (i == 3) human->metalAmount = 1000;
+        wall(center + Vector2<f32>(side, along), true);
+    }
+    check(!early, "mientras quede salida, no se quita ninguna muralla");
+    check(buildings->getUnfinishedAmount("Wall") + buildings->getAmount("Wall") == built - 1 && human->metalAmount == 1000, "al cerrar la ciudad, se quita solo la última y se devuelve su coste");
+    const Box2D cell(Vector2<f32>(0, 0), Vector2<f32>(cSize, cSize));
+    check(AStar(world->getValidCell(hall, enemy, cell), world->getValidCell(enemy, hall, cell)).Search(), "y vuelve a haber camino");
+}
+
 static void checkSkippingSteps() {
     Tutorial *tutorial = Map::Instance()->tutorial;
     Human *human = Human::Instance();
@@ -821,27 +1009,31 @@ static void checkSkippingSteps() {
     buildings->createBuilding(human->hallPosition.toVector2() + Vector2<f32>(-600, 40), "Barrack", 35);
     human->metalAmount = metal;
     bool given = true;
-    while (tutorial->current < tutorial->steps.size()) {
+    // All of them but the last one
+    while (tutorial->current < tutorial->steps.size() - 1) {
         const auto objectives = tutorial->steps[tutorial->current].objectives;
         // Skipping while the player is placing something
         buildings->setBuildingMode("House");
         tutorial->skip();
         playUntil([] { return false; }, 0.2f);
         for (const auto &objective : objectives) {
-            if (objective.kind != Tutorial::Do && !tutorial->isDone(objective)) given = false;
+            if (objective.kind != Tutorial::Do && objective.type != "Wall" && !tutorial->isDone(objective)) given = false;
         }
     }
     check(given, "al saltar un paso, da hecho lo que pedía");
-    check(buildings->getAmount("House") == 1 && buildings->getAmount("Barrack") == 1 && buildings->getAmount("Siderurgy") == 1, "un edificio de cada, también el que estaba en obras");
+    check(buildings->getAmount("House") == 1 && buildings->getAmount("Barrack") == 1 && buildings->getAmount("Siderurgy") == 1 && buildings->getAmount("Tower") == 1, "un edificio de cada, también el que estaba en obras");
     check(human->metalAmount >= metal, "sin cobrarlos");
-    check(human->getUnitManager()->getInHallTroops()->size() == 1, "y una tropa en el ayuntamiento");
-    human->getUnitManager()->deployAllTroops(human->hallPosition.toVector2() + Vector2<f32>(0, 800));
-    check(human->getUnitManager()->getInMapTroops()->size() == 1, "que se puede desplegar");
+    check(human->getUnitManager()->getInMapTroops()->size() == 2, "y dos tropas en el mapa");
+    check(IA::Instance()->getUnitManager()->getInMapTroops()->size() == 1, "sin la patrulla, que estorbaría en la batalla final");
+    check(fightFinal(false) && Game::Instance()->nextState == Enumeration::State::WinState, "jugando solo el último paso, y sin hacer caso a la guardia, se gana");
 }
 
 // The map of the tutorial, whose enemy does nothing, and how the other maps are won
 static void checkTutorial() {
     Game *game = Game::Instance();
+    startMap("tutorial", "Drorania", "Kaonov");
+    checkSteps();
+    leaveMatch();
     startMap("tutorial", "Drorania", "Kaonov");
     IA *ia = IA::Instance();
     Human *human = Human::Instance();
@@ -849,8 +1041,6 @@ static void checkTutorial() {
     BuildingManager *buildings = ia->getBuildingManager();
     std::map<i32, Unit *> *guards = ia->getUnitManager()->getInMapTroops();
     const Vector2<f32> hall = human->hallPosition.toVector2(), enemy = ia->hallPosition.toVector2();
-    checkSteps();
-
     Building *main = buildings->getBuildings()->begin()->second;
     check(main->getType() == "MainBuilding" && main->getCurrentHP() == 600, "el ayuntamiento enemigo empieza con 600 de vida");
     check(guards->size() == 1, "tiene una tropa de guardia");
@@ -894,6 +1084,12 @@ static void checkTutorial() {
     checkCitySteps();
     leaveMatch();
     startMap("tutorial", "Drorania", "Kaonov");
+    checkTroopSteps();
+    leaveMatch();
+    startMap("tutorial", "Drorania", "Kaonov");
+    checkClosedCity();
+    leaveMatch();
+    startMap("tutorial", "Drorania", "Kaonov");
     checkSkippingSteps();
     leaveMatch();
 
@@ -901,7 +1097,7 @@ static void checkTutorial() {
     human->getBuildingManager()->createBuilding(human->hallPosition.toVector2() + Vector2<f32>(-800, 0), "Hospital", 0);
     playUntil([] { return false; }, 1);
     check(human->getBuildingManager()->getAmount("Hospital") == 1 && !game->changePending, "en Frozen Valley, un hospital ya no gana la partida");
-    check(Map::Instance()->tutorial == nullptr && ia->updateTimer->isRunning(), "y la IA juega, aunque antes se haya jugado el tutorial");
+    check(Map::Instance()->tutorial == nullptr && !Map::Instance()->isTutorial() && ia->updateTimer->isRunning(), "y la IA juega, aunque antes se haya jugado el tutorial");
     ia->getBuildingManager()->deleteBuilding(ia->getBuildingManager()->getBuildings()->begin()->first);
     frame();
     check(game->changePending && game->nextState == Enumeration::State::WinState, "y destruir el ayuntamiento enemigo, sí");

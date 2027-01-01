@@ -70,7 +70,7 @@ Las obras tardan lo de siempre: casa 25 s, cuartel y siderurgia 35, torre 50, mu
 |---|---|
 | Falta metal para lo que pide el paso | Lo completa hasta el coste al empezar el paso, y otra vez si se gasta en otra cosa |
 | Faltan ciudadanos | Igual. En Drorania una tropa a pie cuesta 6, y se empieza con sitio para 5 |
-| Mueren sus tropas y el paso las necesita | Llega otra al ayuntamiento, y un aviso lo dice |
+| Mueren sus tropas y el paso las necesita | Llega otra al ayuntamiento, y un aviso lo dice. En la batalla final, hasta tener dos |
 | Destruyen la torre, las murallas o el cuartel y el paso los necesita | El objetivo se desmarca y se pueden construir otra vez |
 | Cierra su ciudad con murallas: sus tropas no podrían salir, las murallas no se pueden demoler y este enemigo no las ataca | Si no queda camino entre los dos ayuntamientos, quita la última muralla construida, devuelve su coste y un aviso lo dice |
 | Ya ha hecho lo que se pide, por ejemplo entrenar dos tropas antes de tiempo | El paso se completa solo |

@@ -1,6 +1,6 @@
 # Tutorial: plan
 
-Estado: **en curso**, con las fases 1, 2 y 3 terminadas. El usuario ha visto el panel y le vale. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
+Estado: **en curso**, con las fases 1 a 4 terminadas. Falta el cierre (fase 5). El usuario ha visto el panel y le vale. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
 ## Reglas
 
@@ -46,12 +46,12 @@ Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
 
 ## Fase 4. Tropas y final
 
-- [ ] Zona marcada en el terreno.
-- [ ] Corregir la R que gira y retira a la vez.
-- [ ] Patrulla enemiga del paso 15, lanzada por el tutorial.
-- [ ] Refuerzos si mueren las tropas.
-- [ ] Quitar la última muralla si el jugador se encierra.
-- [ ] Pasos 11 a 17, y el título propio de la pantalla final.
+- [x] Zona marcada en el terreno.
+- [x] Corregir la R que gira y retira a la vez.
+- [x] Patrulla enemiga del paso 15, lanzada por el tutorial.
+- [x] Refuerzos si mueren las tropas.
+- [x] Quitar la última muralla si el jugador se encierra.
+- [x] Pasos 11 a 17, y el título propio de la pantalla final.
 
 **Comprobar:** criterios 2, 3, 5 y 6. La R, con una tropa elegida y colocando la torre. Las murallas, arrastrando con el ratón simulado: una fila, una a una con clics sueltos, y cerrando la ciudad entera.
 
@@ -96,3 +96,16 @@ Se apuntan aquí al terminar cada fase.
 - Late una sola cosa a la vez: la primera que el jugador no ha encargado. Si la barra está cerrada, late «Construir»; con las tropas, el botón del panel, la pestaña y la tropa, en ese orden. Mientras se coloca un edificio no late nada.
 - El metal se completa solo hasta el coste de lo que late, con un aviso.
 - Al saltar un paso, lo que pedía se da hecho y gratis: el edificio, terminado, y la tropa, en el ayuntamiento (`UnitManager::giveTroop`).
+
+### Fase 4 (1-1-2027)
+
+- Los 17 pasos, completados con ratón y teclado simulados sin saltar ninguno, en español a 1280x720 y en inglés a 1920x1080: 3 minutos y medio, con los clics instantáneos. También saltando todos menos el último.
+- **Espera más larga: 42 s**, la de la torre, si el resto se hace al instante. Pasa por poco del límite de 40 (criterio 6), pero solo para un robot: lo que una persona tarde en entrenar, desplegar y levantar las murallas se descuenta.
+- El círculo está a 1000 unidades del ayuntamiento, hacia el enemigo. La patrulla espera en el suyo, a más de 750 de cualquier torre o tropa, para que no muera sola antes de que el jugador aprenda a atacar.
+- El paso 16 no cuenta una tropa que acaba de llegar al ayuntamiento: tiene que haber estado en el mapa. Si no queda ninguna fuera, la nueva llega al mapa.
+- En el paso 17 hay siempre dos tropas como mínimo. Con una, quien ataca el ayuntamiento sin hacer caso a la guardia necesitaba unas diez rondas; con dos tarda 94 s, y 45 si ataca antes a la guardia.
+- Saltar el paso de las murallas no las construye: nada más las necesita. Saltar el último cierra el panel, sin ganar.
+- Errores del juego corregidos, que también pasaban en las partidas normales:
+  - la R giraba el edificio y retiraba la tropa elegida;
+  - con una tropa elegida, «Desplegar» y el clic derecho movían esa tropa, y la nueva no salía;
+  - con más guerreros que sitio, los ciudadanos bajaban de 0 y no se podía construir nada.
