@@ -46,9 +46,10 @@ class WorldGeometry{
          * 
          * @param terrain The terrain, with its final size
          * @param maxSlope In degrees, the steepest slope that the troops can climb
+         * @param edge The cells that are nearer than this to the edges of the map are also closed
          * @param starts Positions that have to be reachable from the rest of the open cells
          */
-        void closeSteepTerrain(Terrain *terrain, f32 maxSlope, const std::vector< Vector2<f32> > &starts);
+        void closeSteepTerrain(Terrain *terrain, f32 maxSlope, f32 edge, const std::vector< Vector2<f32> > &starts);
         /**
          * @brief Check if going from a cell to one of its neighbors would climb through the corner of a closed terrain
          */

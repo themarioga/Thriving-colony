@@ -265,6 +265,8 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 - **Coordenadas**: el juego usa +z y el motor -z. La conversión no es uniforme: unas clases niegan siempre, otras solo si z>0, y `Light` nunca.
 - `keyPressed` significa «mantenida»: para una sola pulsación hay que detectar el flanco, como hacen `GameState` y `BuildingManager`.
 - `Vector2::dotProduct()` devuelve la longitud del vector, no un producto escalar.
+- Fuera del mapa no hay terreno: lo que se ve son las montañas de `GraphicEngine/Mountains`, que se generan al cargar. Son solo una imagen, con el material del terreno. Su sombra y su bruma están en `drawDistance`, en `fragmentShader.glsl`. Dan por hecho un mapa de 10240 con escala 40.
+- Nadie puede estar a menos de `MAP_EDGE` (800, en `Map.cpp`) del límite del mapa: `closeSteepTerrain` cierra esas casillas.
 - Solo hay un círculo en el terreno (`Terrain::showRange`): mientras el tutorial marca una zona, no se ve el alcance del edificio elegido.
 - En pausa se paran todos los `Timer` (`IO::setTimersPaused`).
 - El objetivo de una entidad se cambia con `Entity::changeTarget`, que mantiene al día la lista de atacantes.

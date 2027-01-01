@@ -14,6 +14,9 @@
 // Degrees of the steepest slope where there can be troops and buildings
 static const f32 MAX_SLOPE = 40;
 
+// Nobody can go nearer than this to the edges of the map, where the mountains start
+static const f32 MAP_EDGE = 800;
+
 static const Color BUILD_RANGE_COLOR(0.3f, 0.85f, 1.0f, 1.0f);
 static const Color ATTACK_RANGE_COLOR(1.0f, 0.45f, 0.15f, 1.0f);
 static const Color ZONE_COLOR(1.0f, 0.82f, 0.3f, 1.0f);
@@ -74,6 +77,7 @@ void Map::Init() {
     terrain = new Terrain(j["map"]["heightmap"].get<std::string>().c_str());
     terrain -> setTexture(new Texture(j["map"]["texture"].get<std::string>().c_str()), new Texture(j["map"]["detail_texture"].get<std::string>().c_str(), OBDEnums::TextureTypes::TEXTURE_OCLUSIONS));
     terrain -> setSize(Vector3<f32>(j["map"]["scale"]["x"].get<int>(), j["map"]["scale"]["y"].get<int>(), j["map"]["scale"]["z"].get<int>()));
+    mountains = new Mountains(terrain);
 	mapMargins = new Margins();
 	mapMargins->top = j["map"]["margins"]["top"].get<int>();
 	mapMargins->right = j["map"]["margins"]["right"].get<int>();
@@ -86,7 +90,7 @@ void Map::Init() {
 		const auto &hall = j[side]["mainBuilding"]["position"];
 		halls.push_back(Vector2<f32>(hall["x"].get<f32>(), hall["z"].get<f32>()));
 	}
-	WorldGeometry::Instance() -> closeSteepTerrain(terrain, MAX_SLOPE, halls);
+	WorldGeometry::Instance() -> closeSteepTerrain(terrain, MAX_SLOPE, MAP_EDGE, halls);
 
 	// Each one closes the cell where it is. They have to leave room between them, so that they do not close the way
 	for (auto& element : j["map"].value("scenery", json::array())) {
@@ -470,6 +474,8 @@ void Map::CleanUp() {
     lights.clear();
     for (Model *model : scenery) delete model;
     scenery.clear();
+    delete mountains;
+    mountains = nullptr;
     delete terrain;
     delete camera;
 	delete skybox;

@@ -304,6 +304,32 @@ static void checkTowers() {
     root->setPriority(nullptr);
 }
 
+// Nobody can be next to the edges of the map, where the mountains are
+static void checkEdges() {
+    WorldGeometry *world = WorldGeometry::Instance();
+    const f32 edge = 800;
+    i32 open = 0;
+    for (Cell *cell : world->mCells) {
+        const Vector2<f32> p = cell->getPosition();
+        open += !cell->isTerrainClosed() && std::min({p.x, p.y, world->mapAxis.x - p.x, world->mapAxis.y - p.y}) < edge;
+    }
+    check(open == 0, "los bordes del mapa están cerrados");
+
+    Human *human = Human::Instance();
+    const Vector2<f32> hall = human->hallPosition.toVector2(), corner(5, 5);
+    check(!world->positionToCell(hall)->isTerrainClosed() && !world->positionToCell(IA::Instance()->hallPosition.toVector2())->isTerrainClosed(), "y los ayuntamientos quedan dentro");
+    human->getUnitManager()->giveTroop("StandardM");
+    Unit *troop = human->getUnitManager()->getInHallTroops()->rbegin()->second;
+    const i32 id = troop->getID();
+    human->getUnitManager()->startDeployingTroop(id);
+    human->getUnitManager()->deploySelectedTroop(corner);
+    f32 nearest = world->mapAxis.x;
+    // It is the same as in the match, but without waiting for it to walk
+    for (const Vector2<f32> &p : troop->getPath()) nearest = std::min({nearest, p.x, p.y});
+    check(nearest >= edge && !troop->getPath().empty() && human->getUnitManager()->getUnit(id) != nullptr, "una tropa enviada a la esquina se queda antes del borde");
+    human->getUnitManager()->deleteUnit(id);
+}
+
 // What the player places with the mouse: turning, rows of walls and what can touch what
 static void checkPlacing() {
     Human *human = Human::Instance();
@@ -683,6 +709,7 @@ static void playSeries() {
         frame();
         IA *ia = IA::Instance();
         std::cout << "partida en " << map << " con " << ia->getBehaviourName() << std::endl;
+        checkEdges();
         for (i32 i = 0; i < 180 * FPS && !game->changePending; i++) {
             ia->metalAmount = ia->crystalAmount = 20000;
             frame();
@@ -1160,6 +1187,7 @@ static void checkTutorial() {
     leaveMatch();
     startMap("tutorial", "Drorania", "Kaonov");
     checkScenery();
+    checkEdges();
     checkWaits();
     leaveMatch();
     startMap("tutorial", "Drorania", "Kaonov");

@@ -160,6 +160,22 @@ vec3 Phong(myLight light, vec4 spot, vec3 ambientColor, vec3 surfaceColor, vec3 
     return Ambient + (Diffuse + Specular) * attenuation;  
 } 
 
+// Side of the maps, that start in 0. In the engine, their z is negative
+#define MAP_SIZE 10240.0
+
+// The mountains that are out of the map. The light of the maps is almost the same everywhere, so without this they
+// would have no shape. And the further they are, the more they look like the sky that is behind
+vec3 drawDistance(vec3 color) {
+    vec2 place = vec2(vertexPosition_out.x, -vertexPosition_out.z);
+    vec2 away = max(max(-place, place - MAP_SIZE), 0.0);
+    float outside = length(away);
+    if (outside <= 0.0) return color;
+
+    float light = 0.45 + 0.75 * max(0.0, dot(normalize(vertexNormal_out), normalize(vec3(-0.6, 0.7, 0.4))));
+    color *= mix(1.0, light, smoothstep(0.0, 1200.0, outside));
+    return mix(color, vec3(0.22, 0.21, 0.34), 0.85 * smoothstep(1500.0, 16000.0, outside));
+}
+
 // Only over the floor: it would climb the walls of what the circle goes through
 vec3 drawRange(vec3 color) {
     float fromCenter = length(vertexPosition_out.xz - rangeCircle.xy);
@@ -221,6 +237,6 @@ void main(){
 	}
 	finalColor.a *= material.opacity;
 
-    finalColor.rgb = drawRange(finalColor.rgb);
+    finalColor.rgb = drawRange(drawDistance(finalColor.rgb));
     FragColor = finalColor;
 }

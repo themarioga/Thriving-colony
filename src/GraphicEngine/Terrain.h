@@ -20,6 +20,9 @@ class Terrain{
 
         void setSize(Vector3<f32>);
 
+        // With its textures. It belongs to the terrain
+        OBDMaterial *getMaterial();
+
         // Point of the terrain under the cursor. If there is none it returns false, and point does not change
         bool getPointCollision(Vector2<i32> cursor, Vector3<f32> &point);
 

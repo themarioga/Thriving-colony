@@ -117,7 +117,7 @@ void WorldGeometry::Init(i32 _cellSize, i32 _mapX, i32 _mapY, i32 _quadDepth) {
     }
 }
 
-void WorldGeometry::closeSteepTerrain(Terrain *terrain, f32 maxSlope, const std::vector< Vector2<f32> > &starts) {
+void WorldGeometry::closeSteepTerrain(Terrain *terrain, f32 maxSlope, f32 edge, const std::vector< Vector2<f32> > &starts) {
     // Heights in the corners of the cells, in the middle of their sides and in their centers
     const i32 width = 2 * maxCellsX + 1, height = 2 * maxCellsY + 1;
     const f32 step = cellSize / 2.0f;
@@ -140,7 +140,9 @@ void WorldGeometry::closeSteepTerrain(Terrain *terrain, f32 maxSlope, const std:
             x += heights[corner + j * width + 2] - heights[corner + j * width];
             y += heights[corner + 2 * width + j] - heights[corner + j];
         }
-        steep[i] = std::hypot(x, y) / (3 * cellSize) > maxGradient;
+        const Vector2<f32> center = mCells[i]->getPosition();
+        const f32 toEdge = std::min({center.x, center.y, mapAxis.x - center.x, mapAxis.y - center.y});
+        steep[i] = toEdge < edge || std::hypot(x, y) / (3 * cellSize) > maxGradient;
         if (steep[i]) mCells[i]->closeTerrain();
     }
 

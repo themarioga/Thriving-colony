@@ -8,6 +8,7 @@
 #include "Tutorial.h"
 
 #include <GraphicEngine/Terrain.h>
+#include <GraphicEngine/Mountains.h>
 #include <GraphicEngine/Light.h>
 #include <GraphicEngine/Model.h>
 #include <GraphicEngine/Skybox.h>
@@ -215,6 +216,7 @@ class Map {
         //List of lights.
         std::vector<Light*> lights;
         std::vector<Model*> scenery;
+        Mountains *mountains = nullptr;
 
         //Position of the human player's command center.
         Vector2<f32> humanStartPos;

@@ -25,13 +25,17 @@ void Terrain::setTexture(Texture* terrainTexture, Texture* detailTexture) {
 	if (detailTexture->getTexture() == nullptr) return;
 	t->setTexture(detailTexture->getTexture());
 	// This is how the shader knows that it is the detail of the ground, and not ambient oclusions
-	t->getTerrainMesh()->getMaterial()->setDiffuseColor(OBDColor(1, 1, 1, 0));
+	getMaterial()->setDiffuseColor(OBDColor(1, 1, 1, 0));
 }
 
 void Terrain::setSize(Vector3<f32> s) {
 	t->setScale(glm::vec3(s.x, s.y, s.z));
 	// The engine does not scale the position
 	t->setPosition(glm::vec3(256 * s.x, 0, 0));
+}
+
+OBDMaterial *Terrain::getMaterial() {
+	return t->getTerrainMesh()->getMaterial();
 }
 
 bool Terrain::getPointCollision(Vector2<i32> cursor, Vector3<f32> &point) {
