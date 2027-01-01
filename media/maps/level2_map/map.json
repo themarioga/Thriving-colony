@@ -3,6 +3,7 @@
 		"heightmap": "media/maps/level2_map/level2_map_heightmap.bmp",
 		"texture": "media/maps/level2_map/level2_map_texture.bmp",
 		"detail_texture": "",
+		"texture_brightness": 2.75,
 		"skybox_textures": [
 			"media/maps/level2_map/bluefreeze_rt.tga",
 			"media/maps/level2_map/bluefreeze_lf.tga",

@@ -20,6 +20,9 @@ class Terrain{
 
         void setSize(Vector3<f32>);
 
+        // How light its texture is: 1 is the one of the image. After setTexture
+        void setBrightness(f32);
+
         // With its textures. It belongs to the terrain
         OBDMaterial *getMaterial();
 

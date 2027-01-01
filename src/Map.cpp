@@ -77,6 +77,7 @@ void Map::Init() {
     terrain = new Terrain(j["map"]["heightmap"].get<std::string>().c_str());
     terrain -> setTexture(new Texture(j["map"]["texture"].get<std::string>().c_str()), new Texture(j["map"]["detail_texture"].get<std::string>().c_str(), OBDEnums::TextureTypes::TEXTURE_OCLUSIONS));
     terrain -> setSize(Vector3<f32>(j["map"]["scale"]["x"].get<int>(), j["map"]["scale"]["y"].get<int>(), j["map"]["scale"]["z"].get<int>()));
+    terrain -> setBrightness(j["map"].value("texture_brightness", 1.0f));
     mountains = new Mountains(terrain);
 	mapMargins = new Margins();
 	mapMargins->top = j["map"]["margins"]["top"].get<int>();

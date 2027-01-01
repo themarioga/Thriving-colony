@@ -34,6 +34,12 @@ void Terrain::setSize(Vector3<f32> s) {
 	t->setPosition(glm::vec3(256 * s.x, 0, 0));
 }
 
+void Terrain::setBrightness(f32 brightness) {
+	// The alpha says if it has detail
+	const f32 alpha = getMaterial()->getDiffuseColor().getRGBA().a;
+	getMaterial()->setDiffuseColor(OBDColor(brightness, brightness, brightness, alpha));
+}
+
 OBDMaterial *Terrain::getMaterial() {
 	return t->getTerrainMesh()->getMaterial();
 }
