@@ -14,6 +14,13 @@
 static const f32 SHOT_HEIGHT = 90.0f;
 static const f32 TARGET_HEIGHT = 25.0f;
 
+// The smallest buildings also need a bar that can be seen from far away
+static const f32 PROGRESS_MIN_WIDTH = 140.0f;
+static const f32 PROGRESS_HEIGHT = 18.0f;
+static const Color CONSTRUCTION_COLOR(0, 1, 0, 1);
+static const Color PROGRESS_BACK(0.05f, 0.07f, 0.09f, 1.0f);
+static const Color PROGRESS_FRONT(0.3f, 0.85f, 1.0f, 1.0f);
+
 Building::Building(
 	SceneNode *_layer,
 	i32 _id, 
@@ -43,6 +50,7 @@ Building::Building(
 		buildingType(baseData.type),
 		buildingTime(baseData.buildingTime),
 		finished(false),
+		progressBar(nullptr),
 		callback(nullptr),
 		buildingManager(_buildingManager),
 		isArmed(baseData.attackDamage > 0 && baseData.attackRange > 0),
@@ -65,6 +73,8 @@ Building::Building(
     buildTimer = new Timer(baseData.buildingTime, false, false);
     buildTimer -> setCallback([&]{
         finished = true;
+        delete progressBar;
+        progressBar = nullptr;
         adjustCityStats();
 		setBaseColor();
         if(team == Enumeration::Team::Human){
@@ -77,6 +87,7 @@ Building::Building(
 
 Building::~Building() {
     WorldGeometry::Instance() -> clearBuildingCell(this);
+    delete progressBar;
     delete buildTimer;
     buildTimer = nullptr;
     delete attackTimer;
@@ -86,8 +97,35 @@ Building::~Building() {
 
 void Building::startBuilding() {
     taxPlayer();
-	model -> setColor(Color(0, 1, 0, 1));
+	model -> setColor(CONSTRUCTION_COLOR);
+    // Damage and its end change the color, and it still has to be seen that it is not finished
+    tookDamageTimer -> setCallback([&]{
+        if (finished) setBaseColor();
+        else model -> setColor(CONSTRUCTION_COLOR);
+    });
+    if (buildTimer -> getMaxDuration() > 0) {
+        const Vector2<f32> size(std::max(hitBox.Right() - hitBox.Left(), PROGRESS_MIN_WIDTH), PROGRESS_HEIGHT);
+        progressBar = new Billboard(nullptr, Vector3<f32>(0, 0, 0), size, PROGRESS_BACK, PROGRESS_FRONT);
+        updateProgressBar();
+    }
     buildTimer -> start();
+}
+
+void Building::updateProgressBar() {
+    progressBar -> setFrontWidth(std::min(buildTimer -> getElapsedTime() / buildTimer -> getMaxDuration(), 1.0f));
+
+    // Towards the top of the screen. From above, more height would not separate it from the life
+    CameraController *camera = Map::Instance() -> getCamera();
+    const Vector3<f32> from = camera -> getCameraPosition(), to = camera -> getTargetPosition();
+    const f32 x = to.x - from.x, y = to.y - from.y, z = to.z - from.z;
+    const f32 flat = std::hypot(x, z), length = std::hypot(flat, y);
+    Vector3<f32> up(0, 1, 0);
+    if (flat > 0) up = Vector3<f32>(-y * x / (flat * length), flat / length, -y * z / (flat * length));
+
+    const f32 lifeHeight = (hitBox.Bottom() - hitBox.Top()) * 0.1f;
+    const f32 gap = (lifeHeight + PROGRESS_HEIGHT) / 2 + PROGRESS_HEIGHT / 2;
+    const f32 ground = Map::Instance() -> getTerrain() -> getY(vectorPos.x, vectorPos.y);
+    progressBar -> setPosition(Vector3<f32>(vectorPos.x + up.x * gap, ground + bbOffset + up.y * gap, vectorPos.y + up.z * gap));
 }
 
 void Building::taxPlayer() {
@@ -175,6 +213,7 @@ void Building::setTarget(Entity *newTarget) {
 }
 
 void Building::update() {
+    if (progressBar != nullptr) updateProgressBar();
     if (!isArmed || !finished) return;
 
     projectile -> update();

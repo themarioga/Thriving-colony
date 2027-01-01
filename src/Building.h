@@ -116,6 +116,11 @@ class Building : public Entity {
 
     private:
         /**
+         * @brief Fills the bar of the construction, and keeps it above the one of the life from any point of view.
+         */
+        void updateProgressBar();
+
+        /**
          * @brief Subtract the metal and crystal cost of the building to the metal and crystal available of the player (Human or IA) and add the city level that provided by the building to the player's city level (Human or IA).
          */
         void taxPlayer();
@@ -149,6 +154,9 @@ class Building : public Entity {
 
         //True once the building has been built.
         bool finished;
+
+        //How much of the building is built. nullptr if it is not being built.
+        Billboard* progressBar;
 
         //Finish the building.
         std::function<void(Building*)> callback;
