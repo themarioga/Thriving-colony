@@ -10,7 +10,7 @@ RTS en C++17 para Linux: el jugador construye una ciudad, recluta escuadrones y 
 
 ## Specs pendientes
 
-- **Tutorial**: [docs/specs/tutorial/](docs/specs/tutorial/). En curso: los 17 pasos están terminados y falta la fase 5 (cierre).
+- **Tutorial**: [docs/specs/tutorial/](docs/specs/tutorial/). En curso: los 17 pasos están terminados. Falta que lo juegue el usuario, ajustar lo que diga y cerrar la fase 5.
 
 Los terminados están en [docs/specs/implemented/](docs/specs/implemented/).
 

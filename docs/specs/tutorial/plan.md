@@ -1,6 +1,6 @@
 # Tutorial: plan
 
-Estado: **en curso**, con las fases 1 a 4 terminadas. Falta el cierre (fase 5). El usuario ha visto el panel y le vale. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
+Estado: **en curso**, con las fases 1 a 4 terminadas. De la fase 5 solo falta que lo juegue el usuario, ajustar lo que diga y mover la carpeta. El usuario ha visto el panel y le vale. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
 ## Reglas
 
@@ -57,12 +57,12 @@ Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
 
 ## Fase 5. Cierre
 
-- [ ] Repasar los textos en los dos idiomas, a 1280x720 y 1920x1080 (criterios 7 y 8).
-- [ ] Una partida normal después del tutorial, y dos tutoriales seguidos (criterio 9).
-- [ ] `make -j test` y las pruebas del juego completas (criterio 10).
-- [ ] Coste por fotograma del panel. El límite es 0,5 ms a Full HD, el mismo que tuvo la interfaz.
+- [x] Repasar los textos en los dos idiomas, a 1280x720 y 1920x1080 (criterios 7 y 8).
+- [x] Una partida normal después del tutorial, y dos tutoriales seguidos (criterio 9).
+- [x] `make -j test` y las pruebas del juego completas (criterio 10).
+- [x] Coste por fotograma del panel. El límite es 0,5 ms a Full HD, el mismo que tuvo la interfaz.
 - [ ] Que lo juegue el usuario, y ajustar textos y ritmo con lo que diga.
-- [ ] Actualizar `docs/CODEBASE_MAP.md`: clase nueva, claves del JSON del mapa y cómo añadir un paso.
+- [x] Actualizar `docs/CODEBASE_MAP.md`: clase nueva, claves del JSON del mapa y cómo añadir un paso.
 - [ ] Mover la carpeta a `docs/specs/implemented/` y actualizar `CLAUDE.md`.
 
 ## Resultados
@@ -109,3 +109,9 @@ Se apuntan aquí al terminar cada fase.
   - la R giraba el edificio y retiraba la tropa elegida;
   - con una tropa elegida, «Desplegar» y el clic derecho movían esa tropa, y la nueva no salía;
   - con más guerreros que sitio, los ciudadanos bajaban de 0 y no se podía construir nada.
+
+### Fase 5 (1-1-2027, sin terminar)
+
+- **Textos:** medidos los 17 pasos en los dos idiomas y a las dos resoluciones, con el panel de la ciudad abierto, la barra, los avisos más largos y los controles al construir. Nada se sale del panel y el panel no tapa nada. El más alto es el 13, en español: 343 px de 720.
+- **Partidas seguidas:** tras ganar, el segundo tutorial empieza de cero. Después, en Grim Hollow con Kaonov, están los 12 botones de la barra, la IA construye y no queda nada del tutorial.
+- **Coste del panel:** menos de 0,01 ms por fotograma a 1920x1080 en la RTX 4060 Ti (0,34 ms con él y sin él), y 0,0004 ms el `Tutorial::Update`. Medido en una ventana oculta.

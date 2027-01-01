@@ -227,7 +227,7 @@ Skybox, luces, terreno, `WorldGeometry` → economía y eventos → `Human` y su
 | `media/gameConfig/BuildingData/<Raza>Buildings.json` | `BuildingManager.cpp` |
 | `media/gameConfig/AudioData/AudioConfig.json` | `SoundSystem.cpp` |
 | `media/maps/maplist.json` | `StartMenu.cpp` |
-| `media/maps/*/map.json` | `Map.cpp`. En `IA`, opcionales: `behaviours`, `passive` (no decide nada), `troops` (tropas ya en el mapa) y `mainBuilding.hp` (vida inicial) |
+| `media/maps/*/map.json` | `Map.cpp`. `tutorial` (opcional): la partida lleva los pasos del tutorial, que usan las posiciones de los dos ayuntamientos. En `IA`, opcionales: `behaviours`, `passive` (no decide nada), `troops` (tropas ya en el mapa) y `mainBuilding.hp` (vida inicial) |
 | `media/languages/<código>.json` (`{texto en inglés: traducción}`) | `Language.cpp` |
 | `media/animations/<Raza>/Units/*/*.json` | `Animation.cpp` |
 | `media/gameConfig/config.json` | **Nadie.** La cámara usa valores fijos de `CameraController.cpp` |
@@ -263,6 +263,7 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 - **Coordenadas**: el juego usa +z y el motor -z. La conversión no es uniforme: unas clases niegan siempre, otras solo si z>0, y `Light` nunca.
 - `keyPressed` significa «mantenida»: para una sola pulsación hay que detectar el flanco, como hacen `GameState` y `BuildingManager`.
 - `Vector2::dotProduct()` devuelve la longitud del vector, no un producto escalar.
+- Solo hay un círculo en el terreno (`Terrain::showRange`): mientras el tutorial marca una zona, no se ve el alcance del edificio elegido.
 - En pausa se paran todos los `Timer` (`IO::setTimersPaused`).
 - El objetivo de una entidad se cambia con `Entity::changeTarget`, que mantiene al día la lista de atacantes.
 - Un clic o la rueda sobre la interfaz no llegan al mapa (`Mouse.cpp`).
@@ -285,7 +286,7 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 
 ## Trabajo previsto
 
-**Tutorial**: [specs/tutorial/](specs/tutorial/). En curso: están los 17 pasos, y falta la fase de cierre.
+**Tutorial**: [specs/tutorial/](specs/tutorial/). En curso: están los 17 pasos, comprobados. Falta que lo juegue el usuario y cerrar el spec.
 
 **IA enemiga**: [specs/implemented/ia/](specs/implemented/ia/). Implementado: se defiende, ataca en grupo, construye con las reglas del jugador y cambia de personalidad en cada partida. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo. También juega tres partidas seguidas y comprueba decisiones sueltas ([tests/ia.cpp](../tests/ia.cpp)).
 
@@ -304,6 +305,7 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 | Añadir un edificio | Ambos `*Buildings.json`, `buildables` de cada `map.json`, `createButtons` en `HudScreen.cpp`, sus iconos (`make -C extras/iconGenerator run`, las dos razas), `buildBuilding` en `BuildingManager.cpp` si entrena tropas, `IA.cpp`, `CBuild`, `ABuild` |
 | Hacer que un edificio ataque | `attackDamage`, `attackRange` y `attackSpeed` (segundos entre disparos) en ambos `*Buildings.json`. El código está en `Building::update`, y lo que se ve, en `Projectile`. El disparo sale a la altura de una torre (`SHOT_HEIGHT`) |
 | Añadir un mapa | `media/maps/<nombre>/` y `maplist.json`. Entre los dos ayuntamientos tiene que haber un camino sin laderas de más de 40° |
+| Añadir o cambiar un paso del tutorial | La tabla de `Tutorial::createSteps` y `media/languages/es.json`. Un objetivo `Build`, `Finish`, `Train` o `Deploy` ya completa los recursos, hace latir su botón y se da hecho al saltarlo; uno `Do` solo lleva su condición. Los edificios que enseñe van en `buildings`, porque el mapa empieza sin ninguno. `make -j test` comprueba que tenga traducción y que no avance solo |
 | Añadir un texto | `tr("...")` y `media/languages/es.json` |
 | Añadir un idioma | `LANGUAGES` en `Language.cpp` y `media/languages/<código>.json` |
 | Añadir un ajuste | `loadSetting`/`saveSetting` `StartMenu` y `media/ui/start.rml` |
