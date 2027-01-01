@@ -1,6 +1,6 @@
 # Tutorial: plan
 
-Estado: **en curso**, con las fases 1 a 4 terminadas. De la fase 5 solo falta que lo juegue el usuario, ajustar lo que diga y mover la carpeta. El usuario ha visto el panel y le vale. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
+Estado: terminado y unido a `master` el 1-1-2027. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
 ## Reglas
 
@@ -61,9 +61,9 @@ Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
 - [x] Una partida normal después del tutorial, y dos tutoriales seguidos (criterio 9).
 - [x] `make -j test` y las pruebas del juego completas (criterio 10).
 - [x] Coste por fotograma del panel. El límite es 0,5 ms a Full HD, el mismo que tuvo la interfaz.
-- [ ] Que lo juegue el usuario, y ajustar textos y ritmo con lo que diga.
+- [x] Que lo juegue el usuario, y ajustar textos y ritmo con lo que diga.
 - [x] Actualizar `docs/CODEBASE_MAP.md`: clase nueva, claves del JSON del mapa y cómo añadir un paso.
-- [ ] Mover la carpeta a `docs/specs/implemented/` y actualizar `CLAUDE.md`.
+- [x] Mover la carpeta a `docs/specs/implemented/` y actualizar `CLAUDE.md`.
 
 ## Resultados
 
@@ -110,7 +110,7 @@ Se apuntan aquí al terminar cada fase.
   - con una tropa elegida, «Desplegar» y el clic derecho movían esa tropa, y la nueva no salía;
   - con más guerreros que sitio, los ciudadanos bajaban de 0 y no se podía construir nada.
 
-### Fase 5 (1-1-2027, sin terminar)
+### Fase 5 (1-1-2027)
 
 - **Textos:** medidos los 17 pasos en los dos idiomas y a las dos resoluciones, con el panel de la ciudad abierto, la barra, los avisos más largos y los controles al construir. Nada se sale del panel y el panel no tapa nada. El más alto es el 13, en español: 343 px de 720.
 - **Partidas seguidas:** tras ganar, el segundo tutorial empieza de cero. Después, en Grim Hollow con Kaonov, están los 12 botones de la barra, la IA construye y no queda nada del tutorial.
@@ -127,3 +127,5 @@ Se apuntan aquí al terminar cada fase.
 | Tutorial entero, con clics instantáneos | 3 min 30 s | 2 min 10 s |
 
 Con sitio para 10, las dos tropas (12 guerreros) ya lo llenaban y no llegaba nadie más. El paso 7 pasa a ser informativo, con «Continuar»: la casa se terminaba antes de poder leerlo.
+
+**Lo que se ha añadido después, a petición del usuario:** roca con relieve en el suelo del mapa (`map.detail_texture`), 52 árboles secos en el borde (`map.scenery`) y la bandera de la tropa elegida, que se levanta, crece y cambia de color en todas las partidas. El usuario lo ha jugado y lo ha dado por bueno.

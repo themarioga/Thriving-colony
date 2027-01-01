@@ -1,6 +1,6 @@
 # Tutorial: especificación
 
-Estado: **en curso**, 1-1-2027. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
+Estado: terminado y unido a `master` el 1-1-2027. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
 
 ## 1. Por qué
 
