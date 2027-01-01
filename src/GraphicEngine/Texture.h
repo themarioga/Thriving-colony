@@ -7,7 +7,7 @@
 class Texture {
 
     public:
-        Texture(const char *path);
+        Texture(const char *path, OBDEnums::TextureTypes type = OBDEnums::TextureTypes::TEXTURE_DIFFUSE);
         ~Texture();
         
         OBDTexture *getTexture();

@@ -22,6 +22,10 @@ void Terrain::setTexture(Texture* terrainTexture, Texture* detailTexture) {
 	terrainTex = terrainTexture;
 	detailTex = detailTexture;
 	t->setTexture(terrainTexture->getTexture());
+	if (detailTexture->getTexture() == nullptr) return;
+	t->setTexture(detailTexture->getTexture());
+	// This is how the shader knows that it is the detail of the ground, and not ambient oclusions
+	t->getTerrainMesh()->getMaterial()->setDiffuseColor(OBDColor(1, 1, 1, 0));
 }
 
 void Terrain::setSize(Vector3<f32> s) {

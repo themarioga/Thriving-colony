@@ -14,6 +14,8 @@ class Terrain{
         Terrain(const char* heightMap);
         ~Terrain();
 
+        // The detail is optional: a piece of ground of extras/groundGenerator, that is repeated. It has to be of
+        // the type TEXTURE_OCLUSIONS, because the engine has no type for it
         void setTexture(Texture* terrainTexture, Texture* detailTexture);
 
         void setSize(Vector3<f32>);

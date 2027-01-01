@@ -1003,6 +1003,32 @@ static void checkClosedCity() {
     check(AStar(world->getValidCell(hall, enemy, cell), world->getValidCell(enemy, hall, cell)).Search(), "y vuelve a haber camino");
 }
 
+// The trees are obstacles, but they do not leave any part of the map alone
+static void checkScenery() {
+    WorldGeometry *world = WorldGeometry::Instance();
+    const auto &scenery = Map::Instance()->scenery;
+    bool closed = !scenery.empty();
+    for (Model *model : scenery) {
+        const Vector3<f32> position = model->getPosition();
+        closed = closed && world->positionToCell(Vector2<f32>(position.x, position.z))->isTerrainClosed();
+    }
+    check(closed, "nadie puede atravesar los árboles del tutorial");
+
+    std::set<Cell*> reached = {world->positionToCell(Human::Instance()->hallPosition.toVector2())};
+    std::vector<Cell*> pending(reached.begin(), reached.end());
+    while (!pending.empty()) {
+        Cell *cell = pending.back();
+        pending.pop_back();
+        for (Cell *next : cell->getNeighbors()) {
+            if (next->isTerrainClosed() || world->isCornerClosed(cell, next) || !reached.insert(next).second) continue;
+            pending.push_back(next);
+        }
+    }
+    i32 alone = 0;
+    for (Cell *cell : world->mCells) alone += !cell->isTerrainClosed() && !reached.count(cell);
+    check(alone == 0, "y se puede llegar a todo el mapa rodeándolos");
+}
+
 // What the player waits for: the buildings, and the citizens for more troops
 static void checkWaits() {
     Human *human = Human::Instance();
@@ -1124,6 +1150,7 @@ static void checkTutorial() {
     checkClosedCity();
     leaveMatch();
     startMap("tutorial", "Drorania", "Kaonov");
+    checkScenery();
     checkWaits();
     leaveMatch();
     startMap("tutorial", "Drorania", "Kaonov");

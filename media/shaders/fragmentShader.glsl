@@ -73,6 +73,53 @@ uniform sampler2D textureOclusions;
 uniform sampler2D textureSpecular;
 uniform sampler2D textureAlpha;
 
+// Of the point that is being drawn
+vec3 normal;
+
+// Size in the map of the piece of ground that is repeated
+#define GROUND_SIZE 1100.0
+
+// The terrain of the maps with a detail texture, that Terrain marks with this alpha
+bool isGround() {
+    return material.diffuseColor.a < 0.5 && tex.haveAmbientOclusionsTexture == 1;
+}
+
+// From -1 to 1, without repeating itself
+float wave(vec2 p) {
+    return (sin(dot(p, vec2(1.3, 0.7))) + sin(dot(p, vec2(-0.8, 1.9)) + 1.0) + sin(dot(p, vec2(2.3, -1.1)) + 2.0)) / 3.0;
+}
+
+// Rock with the colors of the map. The detail has the slope in red and green, the light in blue and the
+// crystal in alpha. It is in textureOclusions, because the engine has no other place for it
+void drawGround(out vec3 color, out vec3 specular, out vec3 glow) {
+    vec2 place = vertexPosition_out.xz / GROUND_SIZE;
+    const mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
+    vec4 detail = texture(textureOclusions, place);
+    vec4 turned = texture(textureOclusions, turn * place + 0.37);
+    vec2 slope = detail.rg * 2.0 - 1.0;
+
+    // So that it is not noticed that it is repeated, some zones have it turned, and others have no crystals
+    float other = smoothstep(-0.15, 0.15, wave(place * 1.7));
+    slope = mix(slope, (turned.rg * 2.0 - 1.0) * turn, other);
+    detail = mix(detail, turned, other);
+    detail.a *= smoothstep(0.0, 0.25, wave(place.yx * 2.3 + 5.0));
+    // And there are lighter and darker ones
+    float patches = texture(textureOclusions, turn * place * 0.23).b;
+
+    normal = normalize(normal + vec3(slope.x, 0.0, slope.y) * 1.1);
+
+    // Only the zones of color of the map: its drawings are too small for being seen from near
+    vec3 zone = textureLod(textureDiffuse, vertexUV_out, 4.5).rgb;
+    color = zone * 1.5 * (2.0 * detail.b) * (0.5 + patches);
+
+    vec3 crystal = mix(vec3(0.10, 0.45, 0.60), vec3(0.25, 0.75, 0.75), patches) * (0.3 + detail.b);
+    color = mix(color, crystal, detail.a);
+    // The lights of the maps come from above, and they would leave it flat
+    color *= max(0.25, 1.0 + 0.9 * dot(slope, vec2(-0.6, -0.8)));
+    specular = mix(vec3(0.06), vec3(0.8), detail.a);
+    glow = crystal * detail.a * 0.25;
+}
+
 // FUNCION QUE CALCULA EL MODELO DE REFLEXION DE PHONG
 vec3 Phong(myLight light, vec4 spot, vec3 ambientColor, vec3 surfaceColor, vec3 specularColor) {
     vec3 Ambient;
@@ -92,9 +139,6 @@ vec3 Phong(myLight light, vec4 spot, vec3 ambientColor, vec3 surfaceColor, vec3 
 
     vec3 surfaceToLight = normalize(dist);
     vec3 surfaceToCamera = normalize(cameraPosition - vertexPosition_out);
-
-    // Interpolar entre vertices acorta la normal
-    vec3 normal = normalize(vertexNormal_out);
 
 	// COMPONENTE AMBIENTAL
     Ambient = light.intensity.rgb * ambientColor * light.ambientCoeficient;
@@ -132,8 +176,13 @@ vec3 drawRange(vec3 color) {
 
 void main(){
     vec4 surfaceColor;
-    vec4 specularColor;
-  	
+    vec4 specularColor = vec4(0.0);
+    vec3 glow = vec3(0.0);
+    bool ground = isGround();
+
+    // Interpolar entre vertices acorta la normal
+    normal = normalize(vertexNormal_out);
+
     //Color difusa
     if (tex.haveDiffuseTexture == 1){
         surfaceColor = texture(textureDiffuse, vertexUV_out) * material.diffuseColor;
@@ -142,16 +191,17 @@ void main(){
     }
 
 	//Color oclusiones ambientales
-    if (tex.haveAmbientOclusionsTexture == 1){
+    if (tex.haveAmbientOclusionsTexture == 1 && !ground){
         surfaceColor = surfaceColor * texture(textureOclusions, vertexUV_out);
     }
+    if (ground) drawGround(surfaceColor.rgb, specularColor.rgb, glow);
     // Solo cambia la luz ambiental
     vec3 ambientColor = surfaceColor.rgb * material.ambientColor.rgb;
 
 	//Color especular
     if (tex.haveSpecularTexture == 1){
         specularColor = texture(textureSpecular, vertexUV_out) * material.specularColor;
-    } else {
+    } else if (!ground) {
         specularColor = material.specularColor;
     }
 
@@ -161,6 +211,8 @@ void main(){
         if (i < FIRST_LIGHTS) finalColor.rgb += Phong(lights[i], spots[i], ambientColor, surfaceColor.rgb, specularColor.rgb);
         else finalColor.rgb += Phong(moreLights[i - FIRST_LIGHTS], moreSpots[i - FIRST_LIGHTS], ambientColor, surfaceColor.rgb, specularColor.rgb);
     }
+
+    finalColor.rgb += glow;
 
 	if (tex.haveAlphaTexture == 1){
 		finalColor.a = texture(textureAlpha, vertexUV_out).r; // Opaco en blanco, como map_d

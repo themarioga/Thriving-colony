@@ -1,10 +1,10 @@
 #include "Texture.h"
 #include "Window.h"
 
-Texture::Texture(const char* path) {
+Texture::Texture(const char* path, OBDEnums::TextureTypes type) {
 	texture = nullptr;
 	if (strchr(path,'.') != NULL) {
-		texture = Window::Instance()->getEngine()->createTexture(OBDEnums::TextureTypes::TEXTURE_DIFFUSE, path);
+		texture = Window::Instance()->getEngine()->createTexture(type, path);
 	}
 }
 

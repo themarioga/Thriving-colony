@@ -72,7 +72,7 @@ void Map::Init() {
 
     //Create map
     terrain = new Terrain(j["map"]["heightmap"].get<std::string>().c_str());
-    terrain -> setTexture(new Texture(j["map"]["texture"].get<std::string>().c_str()), new Texture(j["map"]["detail_texture"].get<std::string>().c_str()));
+    terrain -> setTexture(new Texture(j["map"]["texture"].get<std::string>().c_str()), new Texture(j["map"]["detail_texture"].get<std::string>().c_str(), OBDEnums::TextureTypes::TEXTURE_OCLUSIONS));
     terrain -> setSize(Vector3<f32>(j["map"]["scale"]["x"].get<int>(), j["map"]["scale"]["y"].get<int>(), j["map"]["scale"]["z"].get<int>()));
 	mapMargins = new Margins();
 	mapMargins->top = j["map"]["margins"]["top"].get<int>();
@@ -87,6 +87,17 @@ void Map::Init() {
 		halls.push_back(Vector2<f32>(hall["x"].get<f32>(), hall["z"].get<f32>()));
 	}
 	WorldGeometry::Instance() -> closeSteepTerrain(terrain, MAX_SLOPE, halls);
+
+	// Each one closes the cell where it is. They have to leave room between them, so that they do not close the way
+	for (auto& element : j["map"].value("scenery", json::array())) {
+		const f32 x = element["x"].get<f32>(), z = element["z"].get<f32>(), scale = element.value("scale", 1.0f);
+		Model *model = new Model(0, element["model"].get<std::string>());
+		model -> setPosition(Vector3<f32>(x, terrain -> getY(x, z), z));
+		model -> setRotation(Vector3<f32>(0, element.value("rotation", 0.0f), 0));
+		model -> setScale(Vector3<f32>(scale, scale, scale));
+		scenery.push_back(model);
+		WorldGeometry::Instance() -> positionToCell(Vector2<f32>(x, z)) -> closeTerrain();
+	}
 
     loadProgress(35);
 
@@ -457,6 +468,8 @@ void Map::CleanUp() {
         delete lights[i];
     }
     lights.clear();
+    for (Model *model : scenery) delete model;
+    scenery.clear();
     delete terrain;
     delete camera;
 	delete skybox;

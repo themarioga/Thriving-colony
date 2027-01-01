@@ -63,10 +63,12 @@ media/
   maps/               maplist.json y una carpeta por mapa
   ui/                 Pantallas (RML y RCSS), fuentes e imágenes (las genera `extras/iconGenerator`)
   languages/          Traducciones (es.json)
-  shaders/            Copias de los shaders de OBDEngine; fragmentShader.glsl añade el círculo del rango
+  shaders/            Copias de los shaders de OBDEngine; fragmentShader.glsl añade el círculo del rango y el detalle del suelo
   models/, animations/  OBJ por raza (Drorania, Kaonov)
   soundBank/, videos/, icons/
 docs/specs/           En implemented/, los terminados: rmlui (la interfaz), interfaz (su rediseño), torres (que ataquen) e ia (el arreglo de la IA)
+extras/treeGenerator/ Dibuja los árboles secos (`media/models/Scenery/dry_tree`): `make -C extras/treeGenerator run`
+extras/groundGenerator/ Dibuja la roca del suelo de los mapas (`detail_texture`): `make -C extras/groundGenerator run`
 extras/iconGenerator/  Dibuja los iconos desde los modelos, y los marcos y símbolos de la interfaz: `make -C extras/iconGenerator run`
 extras/terrainGenerator/  Pese al nombre, solo abre una escena vacía del motor
 obj/, bin/            Resultado de compilar (ignorado por git)
@@ -313,6 +315,8 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 | Ajustar la IA | `BehaviourTree::init` (umbrales), `IA::PERSONALITIES` (orden de la ciudad) y `IA.behaviours` en `media/maps/*/map.json` (cuáles salen en cada mapa). Medir con `make -j test` |
 | Añadir una acción de IA | Par `C*`/`A*` en `AIEngine/` y cada función de `IA.cpp` |
 | Añadir un shader | `Window::Init`, `Window.h` y `media/shaders/`. OBDEngine no rellena los uniforms nuevos: se hace a mano, como en `Terrain::showRange` |
+| Poner árboles u otros adornos en un mapa | `map.scenery` de su `map.json` (opcional): `model`, `x`, `z`, `rotation` en grados y `scale`. Cada uno cierra la casilla donde está, y nadie pasa ni construye en ella: hay que dejar hueco entre ellos. Los árboles, en `extras/treeGenerator` |
+| Cambiar el suelo de un mapa | `map.texture` da los colores y `map.detail_texture` (opcional, `""` para no usarla) la roca que se repite encima. La roca, en `extras/groundGenerator`; su tamaño y su luz, en `drawGround` de `media/shaders/fragmentShader.glsl`. Va en el hueco de las oclusiones, y `Terrain::setTexture` la marca con alfa 0 en el color difuso |
 | Cambiar el rango que se ve al elegir un edificio | `Building::getRange` (cuánto), los colores en `Map.cpp` y `drawRange` en `media/shaders/fragmentShader.glsl` (cómo se dibuja) |
 | Cambiar el aspecto de la interfaz | `media/ui/`: `common.rcss` para todas las pantallas y el `.rml` de cada una. Los marcos y los símbolos, en `extras/iconGenerator` |
 | Añadir un sonido | Banco de FMOD, `AudioConfig.json` y `play*Event("Nombre")` |
