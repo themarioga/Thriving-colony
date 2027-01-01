@@ -28,7 +28,7 @@ Estado: **ready**, listo para implementar, 1-1-2027. Las decisiones tomadas est�
 
 - **Menú principal:** Jugar, **Tutorial**, Opciones y Salir. El hueco del marco mide unos 340 px de alto a 1280x720 y los cuatro botones ocupan 310 con las medidas actuales. Caben justos, así que puede que haya que reducir la separación.
 - **Panel del tutorial:** arriba a la izquierda, bajo la barra de recursos, con el marco de los demás paneles. No tapa el centro, ni el panel de la ciudad (derecha), ni la barra de construcción (abajo). Lleva:
-  - el número de paso, por ejemplo «3 de 16», y un título;
+  - el número de paso, por ejemplo «3 de 17», y un título;
   - una o dos frases con lo que hay que hacer, con los controles resaltados;
   - los objetivos del paso, que se van marcando;
   - el botón «Saltar paso», o «Continuar» en los que solo informan.
@@ -56,12 +56,13 @@ Los edificios aparecen en la barra a medida que se explican.
 | 10 | Entrenar una tropa | Clic en el cuartel, o «Abrir panel» y su pestaña | Hay una tropa en el ayuntamiento |
 | 11 | Desplegarla | Pestaña principal, «Desplegar» y **clic derecho** en el terreno | La tropa está en el mapa |
 | 12 | Moverla | Clic izquierdo para elegirla y derecho para moverla | Llega a la zona marcada |
-| 13 | Defenderse | Construir una torre en la zona marcada. Mientras tanto, entrenar y desplegar una segunda tropa, esta a distancia | La torre está terminada y hay dos tropas en el mapa |
-| 14 | Atacar | Llega una patrulla enemiga. Con una tropa elegida, **clic derecho** en el enemigo. Con **A** y clic derecho, avanza y ataca a lo que encuentre | La patrulla ha muerto |
-| 15 | Retirarse | **R**, o clic derecho en el ayuntamiento, devuelve la tropa elegida. El panel las retira o las despliega todas | Hay al menos una tropa de vuelta |
-| 16 | La batalla final | Ganar es destruir el ayuntamiento enemigo | El ayuntamiento enemigo ha caído |
+| 13 | Defenderse | Construir una torre en la zona marcada. Mientras tanto, entrenar y desplegar una segunda tropa, esta a distancia | La torre está en obras y hay dos tropas en el mapa |
+| 14 | Levantar murallas | Elegir la muralla, **pinchar, arrastrar y soltar** en la zona marcada, junto a la torre: se construye una fila, que se orienta sola. Las azules no se construyen. Cierran el paso, así que hay que dejar por dónde salir | Hay tres murallas, en obras o terminadas, y la torre está terminada |
+| 15 | Atacar | Llega una patrulla enemiga. Con una tropa elegida, **clic derecho** en el enemigo. Con **A** y clic derecho, avanza y ataca a lo que encuentre | La patrulla ha muerto |
+| 16 | Retirarse | **R**, o clic derecho en el ayuntamiento, devuelve la tropa elegida. El panel las retira o las despliega todas | Hay al menos una tropa de vuelta |
+| 17 | La batalla final | Ganar es destruir el ayuntamiento enemigo | El ayuntamiento enemigo ha caído |
 
-Las obras tardan lo de siempre: casa 25 s, cuartel y siderurgia 35, torre 50. Por eso los pasos 7, 9 y 13 enseñan algo mientras se espera.
+Las obras tardan lo de siempre: casa 25 s, cuartel y siderurgia 35, torre 50, muralla 10. Por eso los pasos 7, 9, 13 y 14 enseñan algo mientras se espera: las murallas se levantan mientras se termina la torre.
 
 ## 5. Que nadie se atasque
 
@@ -70,7 +71,8 @@ Las obras tardan lo de siempre: casa 25 s, cuartel y siderurgia 35, torre 50. Po
 | Falta metal para lo que pide el paso | Lo completa hasta el coste al empezar el paso, y otra vez si se gasta en otra cosa |
 | Faltan ciudadanos | Igual. En Drorania una tropa a pie cuesta 6, y se empieza con sitio para 5 |
 | Mueren sus tropas y el paso las necesita | Llega otra al ayuntamiento, y un aviso lo dice |
-| Destruyen la torre o el cuartel y el paso los necesita | El objetivo se desmarca y se pueden construir otra vez |
+| Destruyen la torre, las murallas o el cuartel y el paso los necesita | El objetivo se desmarca y se pueden construir otra vez |
+| Cierra su ciudad con murallas: sus tropas no podrían salir, las murallas no se pueden demoler y este enemigo no las ataca | Si no queda camino entre los dos ayuntamientos, quita la última muralla construida, devuelve su coste y un aviso lo dice |
 | Ya ha hecho lo que se pide, por ejemplo entrenar dos tropas antes de tiempo | El paso se completa solo |
 | No puede hacerlo, por ejemplo si su ratón no tiene botón central | «Saltar paso». Si el paso deja algo necesario, como el cuartel, se lo pone ya construido |
 | Destruye el ayuntamiento enemigo antes de tiempo | Termina: victoria |
@@ -98,7 +100,7 @@ Las condiciones **miran el estado del juego** (cámara, edificios, tropas) en ve
 ### 7.2 Interfaz
 
 - `TutorialScreen` y `media/ui/tutorial.rml`, con sus propios datos, como el HUD.
-- `HudScreen` gana una variable, `hint`, con el botón resaltado. En `hud.rml`, cada botón compara su tipo con ella.
+- `HudScreen` gana una variable, `highlight`, con el botón resaltado. `hint` ya existe: es el aviso con los controles mientras se coloca un edificio. En `hud.rml`, cada botón compara su tipo con ella.
 - Los edificios se enseñan con `Hud::setButtonStatus`, que ya existe.
 
 ### 7.3 Cambios en lo que hay
@@ -122,7 +124,7 @@ Las condiciones **miran el estado del juego** (cámara, edificios, tropas) en ve
 5. Cada fila de la sección 5 tiene su prueba.
 6. Sin esperas de más de 40 s en las que no haya nada que hacer. Duración total, jugando sin prisa, de 10 minutos como mucho. El valor es una propuesta.
 7. Todos los textos tienen traducción, y caben en el panel a 1280x720 y 1920x1080.
-8. El panel no tapa la barra de construcción, el de la ciudad ni los avisos.
+8. El panel no tapa la barra de construcción, el de la ciudad ni los avisos, tampoco el de los controles al construir.
 9. Tras el tutorial, una partida normal en Grim Hollow tiene todos sus edificios, a la IA jugando y nada del tutorial.
 10. `make -j test` pasa, con AddressSanitizer.
 
@@ -133,6 +135,7 @@ El usuario las tomó el 1-1-2027.
 1. **Mapas de ahora.** El terreno de Tutorial 1 pasa al tutorial. Tutorial 2 se queda como mapa normal: se llama «Frozen Valley» y se gana al destruir el ayuntamiento enemigo. La IA sigue con sus dos personalidades pacíficas, VeryHappy y Happy.
 2. **Raza.** No se elige: siempre Drorania contra Kaonov.
 3. **Edificios.** Aparecen en la barra a medida que se explican.
+4. **Murallas.** El tutorial enseña a construirlas, arrastrando para poner varias seguidas.
 
 ## 10. Riesgos
 

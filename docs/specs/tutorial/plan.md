@@ -37,7 +37,7 @@ Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
 
 ## Fase 3. Ciudad
 
-- [ ] `hint` en el HUD, con el borde que late.
+- [ ] `highlight` en el HUD, con el borde que late.
 - [ ] Edificios que aparecen paso a paso (decisión 3).
 - [ ] Completar metal y ciudadanos cuando falten.
 - [ ] Pasos 6 a 10.
@@ -48,11 +48,12 @@ Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
 
 - [ ] Zona marcada en el terreno.
 - [ ] Corregir la R que gira y retira a la vez.
-- [ ] Patrulla enemiga del paso 14, lanzada por el tutorial.
+- [ ] Patrulla enemiga del paso 15, lanzada por el tutorial.
 - [ ] Refuerzos si mueren las tropas.
-- [ ] Pasos 11 a 16, y el título propio de la pantalla final.
+- [ ] Quitar la última muralla si el jugador se encierra.
+- [ ] Pasos 11 a 17, y el título propio de la pantalla final.
 
-**Comprobar:** criterios 2, 3, 5 y 6. La R, con una tropa elegida y colocando la torre.
+**Comprobar:** criterios 2, 3, 5 y 6. La R, con una tropa elegida y colocando la torre. Las murallas, arrastrando con el ratón simulado: una fila, una a una con clics sueltos, y cerrando la ciudad entera.
 
 ## Fase 5. Cierre
 
