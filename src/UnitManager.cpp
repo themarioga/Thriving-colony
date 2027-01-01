@@ -21,12 +21,14 @@ UnitManager::UnitManager(Enumeration::Team t, std::string b) {
     baseUnits = new std::map<std::string, UnitData>();
     inQueueTroopsByBuilding = new std::map<std::string, i32>();
 
+    const auto &flagColor = j["selectedFlagColor"];
     for (auto& element : j["Units"]) {
         UnitData tmp;
             tmp.type = element["unitName"].get<std::string>();
             tmp.buildingType = element["buildingType"].get<std::string>();
             tmp.troopModel = element["troopModelPath"].get<std::string>();
             tmp.flagModel = element["flagModelPath"].get<std::string>();
+            tmp.selectedFlagColor = Color(flagColor[0].get<f32>(), flagColor[1].get<f32>(), flagColor[2].get<f32>(), 1);
             tmp.metalCost = element["metalCost"].get<i32>();
             tmp.crystalCost = element["crystalCost"].get<i32>();
             tmp.maxHP = element["maxHP"].get<i32>();

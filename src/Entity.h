@@ -258,6 +258,13 @@ class Entity {
         //Pointer to the model of the entity.
         Model* model;
 
+        //How much the model and the health bar are over their usual height.
+        f32 modelLift = 0;
+        f32 barLift = 0;
+
+        //Color of the model when it is not being damaged.
+        Color baseColor = Color(1, 1, 1, 1);
+
         //Pointer to the position of the entity.
         Vector2<f32> vectorPos;
 

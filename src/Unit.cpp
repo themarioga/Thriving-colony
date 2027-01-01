@@ -18,6 +18,10 @@
 
 //ToDo: revisar y limpiar esta clase
 
+// Flag of the selected troop: seconds that it takes to go up, how much it does and its size.
+// The height is the one of the models
+static const f32 FLAG_TIME = 0.3f, FLAG_LIFT = 45, FLAG_SCALE = 1.9f, FLAG_HEIGHT = 98;
+
 Unit::Unit(SceneNode* _layer, 
     i32 _id, 
     Enumeration::Team _team, 
@@ -53,6 +57,8 @@ Unit::Unit(SceneNode* _layer,
                                     vectorDes(0,0),
                                     vectorSpd(0,0),
                                     readyToEnter(false),
+                                    flagRaised(0),
+                                    selectedFlagColor(baseData.selectedFlagColor),
                                     wayClosed(false),
                                     attackEvent(baseData.attackEvent),
                                     moveEvent(baseData.moveEvent),
@@ -130,7 +136,30 @@ void Unit::preTaxPlayer() {
     }
 }
 
+void Unit::updateFlag() {
+    const f32 goal = unitManager -> getSelectedTroop() == this ? 1 : 0;
+    if (flagRaised == goal) return;
+
+    const f32 step = Window::Instance() -> getDeltaTime() / FLAG_TIME;
+    flagRaised = goal > flagRaised ? std::min(goal, flagRaised + step) : std::max(goal, flagRaised - step);
+
+    // It goes a bit too far before it stops. With 0 and 1 it is exactly 0 and 1
+    const f32 left = flagRaised - 1;
+    const f32 raised = 1 + 2.7f * left * left * left + 1.7f * left * left;
+    const f32 scale = 1 + (FLAG_SCALE - 1) * raised;
+    model -> setScale(Vector3<f32>(scale, scale, scale));
+    modelLift = FLAG_LIFT * raised;
+    // Over the flag
+    barLift = modelLift + FLAG_HEIGHT * (scale - 1);
+    setPosition(vectorPos);
+
+    baseColor = Color(1 + (selectedFlagColor.r - 1) * flagRaised, 1 + (selectedFlagColor.g - 1) * flagRaised, 1 + (selectedFlagColor.b - 1) * flagRaised, 1);
+    // If it is red because of an attack, it changes when it ends
+    if (!tookDamageTimer -> isRunning()) setBaseColor();
+}
+
 void Unit::update() {
+    updateFlag();
     updateUnitFighters();
     switch (state) {
         case Enumeration::UnitState::Recruiting:

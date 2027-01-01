@@ -76,6 +76,8 @@ class Unit : public Entity {
         void attackObstacle();
         void retractState();
         void moveUnit();
+        // The flag of the selected troop goes up, and it is bigger and brighter
+        void updateFlag();
         
         
         bool hasArrived();
@@ -111,6 +113,9 @@ class Unit : public Entity {
         Vector2<f32> vectorDir;
         Vector2<f32> vectorFinalDestiny;
         bool readyToEnter;
+        // How much the flag is raised, from 0 to 1
+        f32 flagRaised;
+        const Color selectedFlagColor;
         //True if there is not any way to the target that the unit is chasing.
         bool wayClosed;
         const std::string attackEvent;

@@ -904,7 +904,16 @@ static void checkTroopSteps() {
     playUntil([&] { fewest = std::min(fewest, human->getCitizens()); return false; }, 6);
     check(units->getUnitFighters() == 12 && human->getMaxPeople() == 10 && fewest == 0 && human->isSolvent(0, 0, 0), "con más guerreros que sitio, los ciudadanos no bajan de 0");
     check(is("Defend your city"), "falta desplegarla");
-    units->selectTroop(units->getInMapTroops()->begin()->first);
+    Unit *chosen = units->getInMapTroops()->begin()->second;
+    auto flagHeight = [&] { return chosen->getModel()->getPosition().y - Map::Instance()->getTerrain()->getY(chosen->getPosition().x, chosen->getPosition().y); };
+    check(std::abs(flagHeight()) < 1, "la bandera de una tropa sin elegir está en su sitio");
+    units->selectTroop(chosen->getID());
+    playUntil([] { return false; }, 1);
+    check(flagHeight() > 30 && chosen->baseColor.b == chosen->selectedFlagColor.b, "al elegirla, la bandera sube y se ilumina");
+    units->unSelectTroop();
+    playUntil([] { return false; }, 1);
+    check(std::abs(flagHeight()) < 1 && chosen->baseColor.b == 1, "y al soltarla, vuelve a su sitio");
+    units->selectTroop(chosen->getID());
     Hud::Instance()->screen->pressCity("deploy_all");
     frame();
     check(units->isDeployingTroop() && !units->isTroopSelected(), "al desplegar se suelta la tropa elegida, que se llevaría el clic");

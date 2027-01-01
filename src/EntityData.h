@@ -3,6 +3,7 @@
 
 #include <string>
 #include "Types.h"
+#include "MathEngine/Color.h"
 
 struct UnitData {
     std::string type;
@@ -11,6 +12,8 @@ struct UnitData {
     std::string troopTexture;
     std::string flagModel;
     std::string flagTexture;
+    // It multiplies the texture of the flag while the troop is selected
+    Color selectedFlagColor;
 
     i32 metalCost;
     i32 crystalCost;

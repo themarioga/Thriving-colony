@@ -136,9 +136,9 @@ void Entity::setID(i32 id) {
 void Entity::setPosition(Vector2<f32> vectorData) {
     vectorPos = vectorData;
 
-    model -> setPosition(Vector3<f32>(vectorData.x, Map::Instance() -> getTerrain() -> getY(vectorData.x, vectorData.y), vectorData.y));
+    model -> setPosition(Vector3<f32>(vectorData.x, Map::Instance() -> getTerrain() -> getY(vectorData.x, vectorData.y) + modelLift, vectorData.y));
 	//std::cout << vectorData.x << " " << Map::Instance() -> getTerrain() -> getY(vectorData.x, vectorData.y) << " " << vectorData.y << std::endl;
-    bar -> setPosition(Vector3<f32>(vectorData.x, Map::Instance() -> getTerrain() -> getY(vectorData.x, vectorData.y) + bbOffset, vectorData.y));
+    bar -> setPosition(Vector3<f32>(vectorData.x, Map::Instance() -> getTerrain() -> getY(vectorData.x, vectorData.y) + bbOffset + barLift, vectorData.y));
 
     hitBox.moveHitbox(vectorData);
 }
@@ -217,7 +217,7 @@ std::vector<Entity*> Entity::getHostile() const{
 }
 
 void Entity::setBaseColor() {
-    model -> setColor(Color(1, 1, 1, 1));
+    model -> setColor(baseColor);
 }
 
 void Entity::setDamageColor() {

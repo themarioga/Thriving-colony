@@ -1,4 +1,5 @@
 {
+	"selectedFlagColor": [0.9, 1.7, 3.2],
 	"Units": [{
 			"unitName": "StandardR",
 			"buildingType": "Barrack",
