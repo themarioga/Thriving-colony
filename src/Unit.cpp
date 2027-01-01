@@ -378,8 +378,13 @@ void Unit::setUnitCell(Vector2<f32> vectorPosition) {
     WorldGeometry::Instance() -> setUnitCell(vectorPosition, this);
 }
 
+void Unit::skipRecruiting() {
+    recruitingTimer -> stop();
+}
+
 void Unit::setUnitPosition(Vector2<f32> vectorData) {
     setPosition(vectorData);
+    unitSensor -> move(vectorData);
     std::size_t size = unitFighters.size();
 
     for (std::size_t i = 0; i < size; i++) {

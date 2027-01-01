@@ -34,10 +34,10 @@
 		"expansion_increment_times": 5,
 		"citizen_increment": 1,
 		"win_condition": {
-			"player": "Human", 
-			"building": "Hospital",
+			"player": "IA", 
+			"building": "MainBuilding",
 			"condition": "==",
-			"value": 1
+			"value": 0
 		},
 		"lose_condition": {
 			"player": "Human", 

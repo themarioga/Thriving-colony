@@ -57,7 +57,7 @@ IA::~IA() {
     delete updateTimer;
 }
 
-void IA::Init(std::string _race, const std::vector<std::string> &behaviours) {
+void IA::Init(std::string _race, const std::vector<std::string> &behaviours, bool passive) {
     Player::Init();
 
     happinessInComing = 0;
@@ -77,7 +77,8 @@ void IA::Init(std::string _race, const std::vector<std::string> &behaviours) {
     choiceIndex = 0;
     initializeChoices();
 
-    updateTimer = new Timer(UPDATE_SECONDS, true);
+    // A passive one never decides anything: its troops only do what somebody else orders
+    updateTimer = new Timer(UPDATE_SECONDS, true, !passive);
     updateTimer -> setCallback([&]() {
         rootNode -> Update();
     });

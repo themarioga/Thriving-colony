@@ -28,7 +28,7 @@ class IA : public Player {
 		 * 
 		 * @param behaviours the names of the ones that this map allows. Empty for all of them.
 		 */
-        void Init(std::string _race, const std::vector<std::string> &behaviours);
+        void Init(std::string _race, const std::vector<std::string> &behaviours, bool passive = false);
 
 		/**
 		 * @brief 

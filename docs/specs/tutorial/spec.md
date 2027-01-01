@@ -1,6 +1,6 @@
 # Tutorial: especificación
 
-Estado: **ready**, listo para implementar, 1-1-2027. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
+Estado: **en curso**, 1-1-2027. Las decisiones tomadas están en la [sección 9](#9-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
 
 ## 1. Por qué
 
@@ -82,7 +82,7 @@ Las obras tardan lo de siempre: casa 25 s, cuartel y siderurgia 35, torre 50, mu
 
 Uno propio, `media/maps/tutorial/`, con el terreno de «Tutorial 1». Su centro es una llanura de unas 5000 unidades de lado, sin laderas cerradas.
 
-- Los dos ayuntamientos quedan en el llano, a unas 2900 unidades: 15 o 16 s andando, a 187 unidades por segundo. Las posiciones de partida son (4000, 4400) y (6400, 6000), y se ajustan en la fase 1.
+- Los dos ayuntamientos quedan en el llano, a unas 2900 unidades: 15 o 16 s andando, a 187 unidades por segundo. Están en (4040, 4440) y (6440, 6040).
 - **El enemigo no piensa.** Tiene su ayuntamiento, un cuartel y una tropa de guardia, pero su árbol de decisiones está parado. Solo hace lo que manda el tutorial.
 - **Su ayuntamiento empieza dañado, con 600 de vida de 3000.** Cada tropa a pie hace 10 por segundo en Drorania, salvo la de a distancia, que hace 5. Con la vida completa, las dos tropas del tutorial tardarían más de 3 minutos; con 600 tardan unos 40 s.
 - Se juega siempre con Drorania contra Kaonov, sin elegir (decisión 2).
@@ -109,7 +109,7 @@ Las condiciones **miran el estado del juego** (cámara, edificios, tropas) en ve
 |---|---|
 | `StartMenu`, `start.rml` | Botón Tutorial: pone el mapa y las razas, y empieza |
 | `maplist.json`, `level2_map/map.json` | Sale Tutorial 1. Tutorial 2 pasa a llamarse «Frozen Valley» y cambia su condición de victoria (decisión 1) |
-| `IA::Init`, `Map::Init` | `IA.passive` en el JSON: no arranca el reloj de decisiones |
+| `IA::Init`, `Map::Init` | `IA.passive` en el JSON: no arranca el reloj de decisiones. `IA.troops`: tropas que ya están en el mapa |
 | `Map::Init` | `IA.mainBuilding.hp` en el JSON: vida inicial |
 | `Map::Update` | La zona del tutorial usa el círculo del terreno. Solo hay uno: mientras haya zona, manda ella sobre el alcance del edificio elegido |
 | `WinState`, `EndMenu` | Título propio si se viene del tutorial |

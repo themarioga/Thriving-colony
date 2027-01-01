@@ -41,6 +41,15 @@ class UnitManager{
         bool createTroop(std::string);
 
         /**
+         * @brief Put a new troop in the map, ready to fight. It is free, and it does not need any building.
+         *
+         * @param std::string is the type of the troop.
+         * @param Vector2 is the position. If it is not free, the nearest one that is.
+         * @return Unit* the troop.
+         */
+        Unit *placeTroop(const std::string &, Vector2<f32>);
+
+        /**
          * @brief Check if there is not a current troop being deployed and start deploying the troop selected.
          * 
          * @param The i32 is the id of the troop that is going to be deployed.
@@ -222,6 +231,9 @@ class UnitManager{
         void adjustUnitFighter(i32 qnty);
 		i32 getUnitFighters();
     private:
+        // A hidden troop that is not in any list yet
+        Unit *newTroop(const UnitData &);
+
         /**
          * @brief Update all the troops of a list. One can leave it during its own update.
          */

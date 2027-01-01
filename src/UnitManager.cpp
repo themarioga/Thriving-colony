@@ -96,6 +96,65 @@ UnitManager::~UnitManager() {
 	delete baseUnits;
 	delete inQueueTroopsByBuilding;
 }
+
+Unit *UnitManager::newTroop(const UnitData &data) {
+    Unit *newUnit = new Unit(unitLayer, nextTroopId, team, data, this);
+    newUnit -> setVisible(false);
+    adjustUnitFighter(data.troops);
+    newUnit -> setRecruitedCallback([&] (Unit* u) {
+        //Delete in Queue
+        inQueueTroops->erase(inQueueTroops->find(u->getID()));
+
+        //Remove from queue size
+        inQueueTroopsByBuilding->at(u->getBuildingName())--;
+
+        //Add in Hall
+        inHallTroops->insert(std::pair<i32, Unit*>(u->getID(), u));
+
+        //Añadir al HUD
+        if (team == Enumeration::Team::Human) {
+            Hud::Instance()->removeTroopFromQueue(u->getID());
+            Hud::Instance()->addTroopToHall(u->getID(), u->getType());
+
+            //Mostrar texto de reclutamiento
+            IO::Instance() -> getEventManager() -> triggerEvent("showRecruitedText");  
+        }
+    });
+    newUnit -> setRetractedCallback([&] (Unit *u) {
+        //Add in Hall
+        inHallTroops->insert(std::pair<i32, Unit*>(u->getID(), u));
+        //Delete in Map
+        inMapTroops->erase(u->getID());
+        if (selectedTroop == u) unSelectTroop();
+
+        //Añadir al HUD
+        if (team == Enumeration::Team::Human) {
+            Hud::Instance()->addTroopToHall(u->getID(), u->getType());
+        }
+    });
+
+    nextTroopId++;
+    return newUnit;
+}
+
+Unit *UnitManager::placeTroop(const std::string &type, Vector2<f32> p) {
+    Unit *unit = newTroop(baseUnits -> at(type));
+    unit -> skipRecruiting();
+
+    Player *player = team == Enumeration::Team::Human ? (Player*)Human::Instance() : (Player*)IA::Instance();
+    player -> modifyArmyLevel(unit -> getArmyLevel());
+
+    Cell *cell = WorldGeometry::Instance() -> getValidCell(p, p, unit -> getHitbox());
+    if (cell != nullptr) p = cell -> getPosition();
+    inMapTroops -> insert(std::pair<i32, Unit*>(unit -> getID(), unit));
+    unit -> setUnitPosition(p);
+    unit -> setUnitCell(p);
+    unit -> setVisible(true);
+    unit -> switchState(Enumeration::UnitState::AttackMove);
+    unit -> setPathToTarget(p);
+    return unit;
+}
+
 //Create a new troops
 //In order to add a new unit, you must specify which one
 bool UnitManager::createTroop(std::string type) {
@@ -106,43 +165,7 @@ bool UnitManager::createTroop(std::string type) {
 		if (isQueueFull(type)) return false;
 		//Check if can pay it
         if (checkCanPay(type)) {
-            Unit *newUnit = new Unit(unitLayer, nextTroopId, team, it->second, this);
-            if (newUnit == nullptr) {
-                return false;
-            }
-            newUnit -> setVisible(false);
-			adjustUnitFighter(it->second.troops);
-            newUnit -> setRecruitedCallback([&] (Unit* u) {
-                //Delete in Queue
-                inQueueTroops->erase(inQueueTroops->find(u->getID()));
-
-				//Remove from queue size
-				inQueueTroopsByBuilding->at(u->getBuildingName())--;
-
-                //Add in Hall
-                inHallTroops->insert(std::pair<i32, Unit*>(u->getID(), u));
-
-                //Añadir al HUD
-                if (team == Enumeration::Team::Human) {
-                    Hud::Instance()->removeTroopFromQueue(u->getID());
-                    Hud::Instance()->addTroopToHall(u->getID(), u->getType());
-
-                    //Mostrar texto de reclutamiento
-                    IO::Instance() -> getEventManager() -> triggerEvent("showRecruitedText");  
-                }
-            });
-            newUnit -> setRetractedCallback([&] (Unit *u) {
-                //Add in Hall
-                inHallTroops->insert(std::pair<i32, Unit*>(u->getID(), u));
-                //Delete in Map
-                inMapTroops->erase(u->getID());
-                if (selectedTroop == u) unSelectTroop();
-
-                //Añadir al HUD
-                if (team == Enumeration::Team::Human) {
-                    Hud::Instance()->addTroopToHall(u->getID(), u->getType());
-                }
-            });
+            Unit *newUnit = newTroop(it->second);
 
 			//Tax player
 			newUnit->preTaxPlayer();
@@ -154,7 +177,6 @@ bool UnitManager::createTroop(std::string type) {
                 Hud::Instance()->addTroopToQueue(newUnit->getID(), newUnit->getType());
             }
 
-            nextTroopId++;
             return true;
         }
     } else {

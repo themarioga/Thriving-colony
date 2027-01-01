@@ -196,7 +196,7 @@ void Map::Init() {
     //IA
 	iaEnabled = j["IA"]["enabled"].get<bool>();
 	if (iaEnabled){
-		ia -> Init(iaBreed, j["IA"].value("behaviours", std::vector<std::string>()));
+		ia -> Init(iaBreed, j["IA"].value("behaviours", std::vector<std::string>()), j["IA"].value("passive", false));
 		ia -> metalAmount = j["IA"]["initial_metal"].get<i32>();
 		ia -> crystalAmount = j["IA"]["initial_crystal"].get<i32>();
 		ia -> buildableRange = j["IA"]["building_radius"].get<f32>();
@@ -210,6 +210,14 @@ void Map::Init() {
 			Vector2<f32> iaPosition(element["position"]["x"], element["position"]["z"]);
 			ia -> getBuildingManager() -> createBuilding(iaPosition, element["type"].get<std::string>(), 0);
 		}
+		for (auto& element : j["IA"].value("troops", json::array())) {
+			ia -> getUnitManager() -> placeTroop(element["type"].get<std::string>(), Vector2<f32>(element["position"]["x"], element["position"]["z"]));
+		}
+
+		// It can start damaged
+		Building *hall = ia -> getBuildingManager() -> getBuildings() -> begin() -> second;
+		const i32 life = j["IA"]["mainBuilding"].value("hp", hall -> getMaxHP());
+		if (life < hall -> getMaxHP()) hall -> takeDamage(hall -> getMaxHP() - life);
 	}
 
 

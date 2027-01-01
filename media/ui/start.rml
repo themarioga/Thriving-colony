@@ -96,6 +96,7 @@
     <div id="frame">
         <div id="main">
             <button id="open-play">Play</button>
+            <button id="tutorial">Tutorial</button>
             <button id="open-options">Options</button>
             <button id="quit">Quit</button>
         </div>

@@ -37,6 +37,14 @@ StartMenu::~StartMenu() {
 void StartMenu::setContent() {
     //Main
     onClick("open-play", [this] { playClick(); showMenu("play"); });
+    // Always with the same breeds. The menu is created again after it, so "Play" is not affected
+    onClick("tutorial", [] {
+        playClick();
+        Map *map = Game::Instance() -> getGameState() -> getMap();
+        map -> setMap("media/maps/tutorial/map.json");
+        map -> setBreeds("Drorania", "Kaonov");
+        Game::Instance() -> changeState(Enumeration::State::GameState);
+    });
     onClick("open-options", [this] { playClick(); showMenu("options"); });
     onClick("quit", [] { playClick(); Window::Instance() -> close(); });
 

@@ -1,15 +1,15 @@
 {
 	"map": {
-		"heightmap": "media/maps/level1_map/level1_map_heightmap.bmp",
-		"texture": "media/maps/level1_map/level1_map_texture.bmp",
+		"heightmap": "media/maps/tutorial/tutorial_heightmap.bmp",
+		"texture": "media/maps/tutorial/tutorial_texture.bmp",
 		"detail_texture": "",
 		"skybox_textures": [
-			"media/maps/level1_map/bluefreeze_rt.tga",
-			"media/maps/level1_map/bluefreeze_lf.tga",
-			"media/maps/level1_map/bluefreeze_up.tga",
-			"media/maps/level1_map/bluefreeze_dn.tga",
-			"media/maps/level1_map/bluefreeze_bk.tga",
-			"media/maps/level1_map/bluefreeze_ft.tga"
+			"media/maps/tutorial/bluefreeze_rt.tga",
+			"media/maps/tutorial/bluefreeze_lf.tga",
+			"media/maps/tutorial/bluefreeze_up.tga",
+			"media/maps/tutorial/bluefreeze_dn.tga",
+			"media/maps/tutorial/bluefreeze_bk.tga",
+			"media/maps/tutorial/bluefreeze_ft.tga"
 		],
 		"scale":{
 			"x": 40,
@@ -34,10 +34,10 @@
 		"expansion_increment_times": 5,
 		"citizen_increment": 1,
 		"win_condition": {
-			"player": "Human", 
-			"building": "Hospital",
+			"player": "IA", 
+			"building": "MainBuilding",
 			"condition": "==",
-			"value": 1
+			"value": 0
 		},
 		"lose_condition": {
 			"player": "Human", 
@@ -97,55 +97,11 @@
 		"initial_crystal": 0,
 		"siderurgy_productivity": 10,
 		"quarry_productivity": 5,
-		"building_radius": 2000,
+		"building_radius": 1500,
 		"mainBuilding": {
 			"position": {
-				"x": 3000,
-				"z": 3000
-			},
-			"scale": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			},
-			"rotation": {
-				"x": 0,
-				"y": 0,
-				"z": 0
-			}
-		},
-		"buildings":[
-			{
-				"type": "Siderurgy", 
-				"position": {
-					"x": 3120,
-					"z": 3600
-				},
-				"scale": {
-					"x": 0,
-					"y": 0,
-					"z": 0
-				},
-				"rotation": {
-					"x": 0,
-					"y": 0,
-					"z": 0
-				}
-			}
-		]
-	},
-	"IA":
-	{
-		"enabled": false,
-		"initial_metal": 0,
-		"initial_crystal": 0,
-		"siderurgy_productivity": 0,
-		"quarry_productivity": 0,
-		"building_radius": 0,
-		"mainBuilding": {
-			"position": {
-				"x": 0,
-				"z": 0
+				"x": 4040,
+				"z": 4440
 			},
 			"scale": {
 				"x": 0,
@@ -159,5 +115,38 @@
 			}
 		},
 		"buildings":[]
+	},
+	"IA":
+	{
+		"enabled": true,
+		"passive": true,
+		"initial_metal": 0,
+		"initial_crystal": 0,
+		"siderurgy_productivity": 0,
+		"quarry_productivity": 0,
+		"building_radius": 0,
+		"mainBuilding": {
+			"hp": 600,
+			"position": {
+				"x": 6440,
+				"z": 6040
+			},
+			"scale": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"rotation": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			}
+		},
+		"buildings":[
+			{"type": "Barrack", "position": {"x": 7040, "z": 6160}}
+		],
+		"troops":[
+			{"type": "StandardM", "position": {"x": 6040, "z": 5720}}
+		]
 	}
 }

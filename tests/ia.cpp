@@ -2,6 +2,7 @@
  *
  * Usage: ia [personality] [normal|rich] [seconds] [map] [breed of the AI]
  *        ia checks: checks single decisions, instead of playing a match
+ *        ia tutorial: checks the map of the tutorial and how the maps are won
  *        ia series: plays three matches in a row, going through the menu
  *
  * The time is simulated, so a minute of the match takes a few seconds. The window is never shown.
@@ -210,7 +211,7 @@ static void checkBehaviours() {
     check(chosen({"VeryHappy", "Happy"}) == Names({"VeryHappy", "Happy"}), "elige al azar entre las que lleva el mapa");
     check(chosen({}) == all, "si no lleva ninguna, entre las cinco");
     check(chosen({"Neutral", "Nada"}) == Names({"Neutral"}), "no hace caso de un nombre que no existe");
-    check(readBehaviours("test_map") == all && readBehaviours("level2_map") == Names({"VeryHappy", "Happy"}), "Grim Hollow lleva las cinco, y Tutorial 2 las dos pacíficas");
+    check(readBehaviours("test_map") == all && readBehaviours("level2_map") == Names({"VeryHappy", "Happy"}), "Grim Hollow lleva las cinco, y Frozen Valley las dos pacíficas");
 
     // With the time of the game, it decides once each second
     IA *ia = IA::Instance();
@@ -696,6 +697,81 @@ static void playSeries() {
     }
 }
 
+static void startMap(const std::string &map, const std::string &human, const std::string &ia) {
+    Map::Instance()->setMap("media/maps/" + map + "/map.json");
+    Map::Instance()->setBreeds(human, ia);
+    Game::Instance()->changeState(Enumeration::State::GameState);
+    frame();
+}
+
+static void leaveMatch() {
+    Game *game = Game::Instance();
+    if (game->changePending) frame();
+    game->changeState(Enumeration::State::MenuState);
+    frame();
+}
+
+// The map of the tutorial, whose enemy does nothing, and how the other maps are won
+static void checkTutorial() {
+    Game *game = Game::Instance();
+    startMap("tutorial", "Drorania", "Kaonov");
+    IA *ia = IA::Instance();
+    Human *human = Human::Instance();
+    WorldGeometry *world = WorldGeometry::Instance();
+    BuildingManager *buildings = ia->getBuildingManager();
+    std::map<i32, Unit *> *guards = ia->getUnitManager()->getInMapTroops();
+    const Vector2<f32> hall = human->hallPosition.toVector2(), enemy = ia->hallPosition.toVector2();
+
+    Building *main = buildings->getBuildings()->begin()->second;
+    check(main->getType() == "MainBuilding" && main->getCurrentHP() == 600, "el ayuntamiento enemigo empieza con 600 de vida");
+    check(guards->size() == 1, "tiene una tropa de guardia");
+    playUntil([] { return false; }, 1);
+    const Vector2<f32> post = guards->begin()->second->getPosition();
+
+    // Its sensor is a square, and the biggest building of the player can be at the limit of the city
+    const f32 sight = std::hypot(guards->begin()->second->getViewRadius(), guards->begin()->second->getViewRadius()) / 2;
+    check(std::hypot(post.x - hall.x, post.y - hall.y) > human->buildableRange + std::hypot(sight, sight) + 400, "la guardia no ve la ciudad del jugador");
+
+    i32 cells = 0, closed = 0;
+    for (const Cell *cell : world->getCells()) {
+        const Vector2<f32> gap = cell->getPosition() - hall;
+        if (std::hypot(gap.x, gap.y) > human->buildableRange) continue;
+        cells++;
+        if (cell->isTerrainClosed()) closed++;
+    }
+    std::cout << "celdas de la ciudad con ladera: " << closed << " de " << cells << std::endl;
+    check(closed * 20 < cells, "casi toda la zona de la ciudad es llana");
+    const Box2D unit(Vector2<f32>(0, 0), Vector2<f32>(cSize, cSize));
+    AStar way(world->getValidCell(hall, enemy, unit), world->getValidCell(enemy, hall, unit));
+    check(way.Search(), "hay camino entre los dos ayuntamientos");
+
+    ia->metalAmount = ia->crystalAmount = 20000;
+    const std::size_t before = buildings->getBuildings()->size();
+    check(!playUntil([&] {
+        return game->changePending || buildings->getBuildings()->size() != before || ia->getUnitManager()->getTotalTroopAmount() != 1;
+    }, 600), "en 10 minutos, el enemigo ni construye ni entrena nada, y nadie gana");
+    const Vector2<f32> moved = guards->begin()->second->getPosition() - post;
+    check(std::hypot(moved.x, moved.y) < cSize, "y la guardia sigue en su sitio");
+
+    Unit *visitor = human->getUnitManager()->placeTroop("StandardM", post + Vector2<f32>(-250, 0));
+    check(playUntil([&] { return guards->begin()->second->getTarget() == visitor; }, 3), "la guardia ataca a quien se acerca");
+    game->Render();
+    buildings->deleteBuilding(main->getID());
+    frame();
+    check(game->changePending && game->nextState == Enumeration::State::WinState, "se gana al destruir el ayuntamiento enemigo");
+    leaveMatch();
+
+    startMap("level2_map", "Drorania", "Kaonov");
+    human->getBuildingManager()->createBuilding(human->hallPosition.toVector2() + Vector2<f32>(-800, 0), "Hospital", 0);
+    playUntil([] { return false; }, 1);
+    check(human->getBuildingManager()->getAmount("Hospital") == 1 && !game->changePending, "en Frozen Valley, un hospital ya no gana la partida");
+    check(ia->updateTimer->isRunning(), "y la IA juega, aunque antes se haya jugado el tutorial");
+    ia->getBuildingManager()->deleteBuilding(ia->getBuildingManager()->getBuildings()->begin()->first);
+    frame();
+    check(game->changePending && game->nextState == Enumeration::State::WinState, "y destruir el ayuntamiento enemigo, sí");
+    leaveMatch();
+}
+
 int main(int argc, char **argv) {
     const bool checks = argc > 1 && std::string(argv[1]) == "checks";
     const std::string behaviour = checks ? "Neutral" : argc > 1 ? argv[1] : "VeryHappy";
@@ -707,8 +783,10 @@ int main(int argc, char **argv) {
     Game *game = Game::Instance();
     game->Init();
     glfwSwapInterval(0);
-    if (argc > 1 && std::string(argv[1]) == "series") {
-        playSeries();
+    const std::string mode = argc > 1 ? argv[1] : "";
+    if (mode == "series" || mode == "tutorial") {
+        if (mode == "series") playSeries();
+        else checkTutorial();
         std::cout << (failures ? "FALLAN " + std::to_string(failures) : "TODO BIEN") << std::endl;
         game->CleanUp();
         return failures ? 1 : 0;

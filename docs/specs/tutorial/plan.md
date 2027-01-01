@@ -1,6 +1,6 @@
 # Tutorial: plan
 
-Estado: **ready**, sin empezar. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
+Estado: **en curso**, con la fase 1 terminada. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
 ## Reglas
 
@@ -17,12 +17,12 @@ Estado: **ready**, sin empezar. Qué se hace y por qué está en [spec.md](spec.
 
 Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
 
-- [ ] `media/maps/tutorial/`, con el terreno de Tutorial 1, las posiciones nuevas y solo los archivos que usa.
-- [ ] `IA.passive` e `IA.mainBuilding.hp`.
-- [ ] Botón Tutorial en el menú principal.
-- [ ] Quitar Tutorial 1 de `maplist.json` y su carpeta `level1_map`, con su terreno ya en `tutorial/`.
-- [ ] Tutorial 2 pasa a ser «Frozen Valley» en `maplist.json`, y se gana al destruir el ayuntamiento enemigo. Su carpeta sigue siendo `level2_map`. Cambiar su nombre en los mensajes de `tests/ia.cpp`.
-- [ ] Ajustar las posiciones: que quepan los edificios del tutorial y que la tropa de guardia no vea la ciudad del jugador.
+- [x] `media/maps/tutorial/`, con el terreno de Tutorial 1, las posiciones nuevas y solo los archivos que usa.
+- [x] `IA.passive` e `IA.mainBuilding.hp`.
+- [x] Botón Tutorial en el menú principal.
+- [x] Quitar Tutorial 1 de `maplist.json` y su carpeta `level1_map`, con su terreno ya en `tutorial/`.
+- [x] Tutorial 2 pasa a ser «Frozen Valley» en `maplist.json`, y se gana al destruir el ayuntamiento enemigo. Su carpeta sigue siendo `level2_map`. Cambiar su nombre en los mensajes de `tests/ia.cpp`.
+- [x] Ajustar las posiciones: que quepan los edificios del tutorial y que la tropa de guardia no vea la ciudad del jugador.
 
 **Comprobar:** criterio 1. En Frozen Valley, construir un hospital ya no gana la partida, y destruir el ayuntamiento enemigo sí. El enemigo no construye ni entrena nada en 10 minutos. Captura del menú a las dos resoluciones y en los dos idiomas.
 
@@ -68,3 +68,13 @@ Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
 ## Resultados
 
 Se apuntan aquí al terminar cada fase.
+
+### Fase 1 (1-1-2027)
+
+- Ayuntamientos en (4040, 4440) y (6440, 6040), centrados en su celda. La guardia, en (6040, 5720), y el cuartel enemigo, en (7040, 6160).
+- El radio de construcción es de 1500 y no de 2000, para que la guardia no vea ningún edificio del jugador. Dentro no hay ninguna celda en ladera.
+- El jugador empieza solo con el ayuntamiento: la siderurgia la construye en el paso 9. Hasta entonces no gana metal.
+- Clave nueva en el JSON, además de las previstas: `IA.troops`, para la guardia. La crea `UnitManager::placeTroop`, gratis y sin cuartel, que también servirá para la patrulla y los refuerzos.
+- Los cuatro botones caben en el menú sin cambiar medidas.
+- `make test` lo repite: `tests/ia.cpp`, con `ia tutorial`.
+- De momento salen todos los edificios en la barra, hasta que haya pasos (fase 3).

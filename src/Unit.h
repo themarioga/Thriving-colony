@@ -32,6 +32,8 @@ class Unit : public Entity {
         void triggerRetractedCallback();
         void setUnitCell(Vector2<f32>);
         void setUnitPosition(Vector2<f32>);
+        // For the troops that do not come out of a building
+        void skipRecruiting();
         void setUnitDestination(Vector2<f32>);
         void setPath(const std::list< Vector2<f32> >&);
         // False if the unit can not get there: it goes as near as possible

@@ -226,7 +226,7 @@ Skybox, luces, terreno, `WorldGeometry` → economía y eventos → `Human` y su
 | `media/gameConfig/BuildingData/<Raza>Buildings.json` | `BuildingManager.cpp` |
 | `media/gameConfig/AudioData/AudioConfig.json` | `SoundSystem.cpp` |
 | `media/maps/maplist.json` | `StartMenu.cpp` |
-| `media/maps/*/map.json` | `Map.cpp` |
+| `media/maps/*/map.json` | `Map.cpp`. En `IA`, opcionales: `behaviours`, `passive` (no decide nada), `troops` (tropas ya en el mapa) y `mainBuilding.hp` (vida inicial) |
 | `media/languages/<código>.json` (`{texto en inglés: traducción}`) | `Language.cpp` |
 | `media/animations/<Raza>/Units/*/*.json` | `Animation.cpp` |
 | `media/gameConfig/config.json` | **Nadie.** La cámara usa valores fijos de `CameraController.cpp` |
@@ -284,7 +284,7 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 
 ## Trabajo previsto
 
-**Tutorial**: [specs/tutorial/](specs/tutorial/). Sin empezar: un solo tutorial guiado, con su botón en el menú principal.
+**Tutorial**: [specs/tutorial/](specs/tutorial/). En curso: ya tiene su mapa y su botón en el menú principal, y faltan los pasos.
 
 **IA enemiga**: [specs/implemented/ia/](specs/implemented/ia/). Implementado: se defiende, ataca en grupo, construye con las reglas del jugador y cambia de personalidad en cada partida. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo. También juega tres partidas seguidas y comprueba decisiones sueltas ([tests/ia.cpp](../tests/ia.cpp)).
 
