@@ -31,6 +31,12 @@ class HudScreen : public UIScreen {
         void setHint(const std::string &);
 
         /**
+         * @brief Make the button of a building or of a troop beat. If it is a troop and the panel of the city is
+         * not showing it, the one that beats is the button that leads to it.
+         */
+        void setHighlight(const std::string &);
+
+        /**
          * @brief Show or hide a button of the buildings, and what is empty or not because of it.
          *
          * @param std::string type of the building, or "expandableTerrain".
@@ -125,6 +131,8 @@ class HudScreen : public UIScreen {
         i32 metal, crystal, people, citizens, warriors, happiness;
         std::string toast;
         std::string hint;
+        // Type of the button that beats, "panel" for the one of the city, or "tab-" and the type of a trainer
+        std::string highlight;
 
         std::vector<Group> groups;
         bool anyGroup;

@@ -1,6 +1,6 @@
 # Tutorial: plan
 
-Estado: **en curso**, con las fases 1 y 2 terminadas. Falta que el usuario vea la captura del panel antes de la 3. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
+Estado: **en curso**, con las fases 1, 2 y 3 terminadas. El usuario ha visto el panel y le vale. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
 
 ## Reglas
 
@@ -37,10 +37,10 @@ Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
 
 ## Fase 3. Ciudad
 
-- [ ] `highlight` en el HUD, con el borde que late.
-- [ ] Edificios que aparecen paso a paso (decisión 3).
-- [ ] Completar metal y ciudadanos cuando falten.
-- [ ] Pasos 6 a 10.
+- [x] `highlight` en el HUD, con el borde que late.
+- [x] Edificios que aparecen paso a paso (decisión 3).
+- [x] Completar metal y ciudadanos cuando falten.
+- [x] Pasos 6 a 10.
 
 **Comprobar:** los pasos con clics de verdad. Gastar todo el metal a propósito, construir antes de tiempo y cancelar una obra con el clic derecho. Medir las esperas.
 
@@ -87,3 +87,12 @@ Se apuntan aquí al terminar cada fase.
 - Los controles van entre `<em>` y `</em>` en los textos, también en la traducción.
 - La cámara empieza a 1200 en vez de a 750, para que se vea algo más que el ayuntamiento.
 - El total de pasos sale de la tabla: de momento pone «de 5», y tras el último se cierra el panel.
+
+### Fase 3 (1-1-2027)
+
+- Pasos 6 a 10 hechos con clics simulados, a las dos resoluciones y en los dos idiomas: quedarse sin metal, cancelar con el clic derecho, cerrar la barra y construir antes de tiempo (esto último, en `tests/`).
+- Esperas: 25 s para la casa y 34 s para el cuartel, con la siderurgia por colocar mientras tanto.
+- El mapa empieza sin ningún edificio en la barra ni «Ampliar zona», y cada paso enseña los suyos. La fase 4 tiene que enseñar los demás que use.
+- Late una sola cosa a la vez: la primera que el jugador no ha encargado. Si la barra está cerrada, late «Construir»; con las tropas, el botón del panel, la pestaña y la tropa, en ese orden. Mientras se coloca un edificio no late nada.
+- El metal se completa solo hasta el coste de lo que late, con un aviso.
+- Al saltar un paso, lo que pedía se da hecho y gratis: el edificio, terminado, y la tropa, en el ayuntamiento (`UnitManager::giveTroop`).

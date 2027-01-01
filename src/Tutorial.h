@@ -27,9 +27,23 @@ class Tutorial {
         Tutorial(const Tutorial &) = delete;
         Tutorial &operator = (const Tutorial &) = delete;
 
+        enum Kind {
+            // To do something, that is checked with a function
+            Do,
+            // To order a building, and to have it finished
+            Build,
+            Finish,
+            // To have a troop, in the town hall or in the map
+            Train
+        };
+
+        // They are checked in each frame, so they can also stop being done
         struct Objective {
             std::string text;
-            // It is checked in each frame, so it can also stop being done
+            Kind kind;
+            // Of the building, or of the troop that is proposed: any other one is also right
+            std::string type;
+            // Only for Do
             std::function<bool()> done;
         };
 
@@ -39,6 +53,8 @@ class Tutorial {
             std::string text;
             // Without any, the step only informs, and the player goes on with the button
             std::vector<Objective> objectives;
+            // Types of the buildings that can be built from this step on
+            std::vector<std::string> buildings;
         };
 
         // What the camera has done since the step started
@@ -54,6 +70,15 @@ class Tutorial {
         void createSteps();
         void startStep(std::size_t);
         void watchCamera();
+
+        bool isDone(const Objective &) const;
+        // Done, or on the way without the player doing anything else
+        bool isOrdered(const Objective &) const;
+        // Give what is needed for an objective if the player does not have it
+        void help(const Objective &);
+        // Go to the next step. What the next ones need of this one is given already done
+        void skip();
+        void give(const Objective &);
 
         std::vector<Step> steps;
         // Equal to the amount of steps when it has ended

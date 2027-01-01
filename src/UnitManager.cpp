@@ -137,13 +137,25 @@ Unit *UnitManager::newTroop(const UnitData &data) {
     return newUnit;
 }
 
-Unit *UnitManager::placeTroop(const std::string &type, Vector2<f32> p) {
+Unit *UnitManager::newFreeTroop(const std::string &type) {
     Unit *unit = newTroop(baseUnits -> at(type));
     unit -> skipRecruiting();
 
     Player *player = team == Enumeration::Team::Human ? (Player*)Human::Instance() : (Player*)IA::Instance();
     player -> modifyArmyLevel(unit -> getArmyLevel());
+    return unit;
+}
 
+Unit *UnitManager::giveTroop(const std::string &type) {
+    Unit *unit = newFreeTroop(type);
+    unit -> switchState(Enumeration::UnitState::InHome);
+    inHallTroops -> insert(std::pair<i32, Unit*>(unit -> getID(), unit));
+    if (team == Enumeration::Team::Human) Hud::Instance() -> addTroopToHall(unit -> getID(), type);
+    return unit;
+}
+
+Unit *UnitManager::placeTroop(const std::string &type, Vector2<f32> p) {
+    Unit *unit = newFreeTroop(type);
     Cell *cell = WorldGeometry::Instance() -> getValidCell(p, p, unit -> getHitbox());
     if (cell != nullptr) p = cell -> getPosition();
     inMapTroops -> insert(std::pair<i32, Unit*>(unit -> getID(), unit));

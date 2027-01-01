@@ -263,6 +263,11 @@ void Building::rotate() {
     hitBox = Box2D(vectorPos - half, vectorPos + half);
 }
 
+void Building::finishNow() {
+    // Not zero, because the progress is a part of it
+    if (!finished) buildTimer -> changeDuration(0.001f);
+}
+
 void Building::setCantBuildColor() {
 	model -> setColor(Color(0, 0, 1, 1));
 }

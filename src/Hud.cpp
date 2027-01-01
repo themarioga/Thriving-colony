@@ -99,6 +99,10 @@ void Hud::addToastToQueue(std::string s) {
 	notificationQueue.push(s);
 }
 
+void Hud::setHighlight(const std::string &type) {
+    screen -> setHighlight(type);
+}
+
 void Hud::setBuildingHint(const std::string &s) {
 	screen -> setHint(s);
 }

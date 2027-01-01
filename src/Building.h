@@ -67,6 +67,11 @@ class Building : public Entity {
         void rotate();
 
         /**
+         * @brief End the construction in the next frame.
+         */
+        void finishNow();
+
+        /**
          * @brief Set the Cant Build Mat object
          */
         void setCantBuildColor();

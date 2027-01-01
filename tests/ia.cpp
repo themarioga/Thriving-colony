@@ -740,8 +740,103 @@ static void checkSteps() {
         tutorial->startStep(i + 1);
     }
     check(still, "ningún paso avanza en 30 s si el jugador no hace nada");
-    check(tutorial->screen == nullptr, "saltando todos los pasos, se cierra el panel");
+    check(tutorial->screen == nullptr, "después del último paso, se cierra el panel");
     frame();
+}
+
+// The steps of the city: what is given when something is missing, what is done before its step, and skipping
+static void checkCitySteps() {
+    Tutorial *tutorial = Map::Instance()->tutorial;
+    Human *human = Human::Instance();
+    BuildingManager *buildings = human->getBuildingManager();
+    UnitManager *units = human->getUnitManager();
+    auto find = [&](const std::string &type, Tutorial::Kind kind) {
+        for (std::size_t i = 0; i < tutorial->steps.size(); i++) {
+            const auto &objectives = tutorial->steps[i].objectives;
+            if (!objectives.empty() && objectives[0].type == type && objectives[0].kind == kind) return i;
+        }
+        return tutorial->steps.size();
+    };
+    auto visible = [&] {
+        Names result;
+        for (const auto &group : Hud::Instance()->screen->groups) {
+            for (const auto &button : group.buttons) if (button.visible) result.insert(button.type);
+        }
+        return result;
+    };
+    const std::string &highlight = Hud::Instance()->screen->highlight;
+    auto build = [&](const char *type, Vector2<f32> gap, i32 seconds) {
+        buildings->createBuilding(human->hallPosition.toVector2() + gap, type, seconds);
+    };
+
+    check(tutorial->current == 0 && visible().empty(), "al principio no hay ningún edificio en la barra");
+    const std::size_t home = find("House", Tutorial::Build);
+    tutorial->startStep(home);
+    human->metalAmount = 30;
+    frame();
+    check(visible() == Names({"House"}) && highlight == "House", "en el paso de la casa aparece la casa, y late");
+    check(human->metalAmount == 100, "si falta metal, lo completa hasta el coste");
+    buildings->setBuildingMode("House");
+    frame();
+    check(highlight.empty(), "mientras se coloca, no late");
+    buildings->leaveBuildingMode();
+    frame();
+    check(tutorial->current == home && highlight == "House", "al cancelar, vuelve a latir");
+
+    // Before its step
+    build("Barrack", Vector2<f32>(-600, 40), 35);
+    build("House", Vector2<f32>(0, 400), 25);
+    const i32 metal = human->metalAmount;
+    check(playUntil([&] { return tutorial->current == home + 1; }, 2), "con la casa en obras, pasa al siguiente");
+    check(human->metalAmount == metal, "y no da metal para lo que ya está hecho");
+    check(!playUntil([&] { return tutorial->current != home + 1; }, 20), "el de los recursos espera a la casa");
+    check(playUntil([&] { return tutorial->current == home + 3; }, 10), "el del cuartel se completa solo si ya se había encargado");
+    frame();
+    check(visible() == Names({"House", "Barrack", "Siderurgy"}) && highlight == "Siderurgy", "ya están los tres edificios, y late la siderurgia");
+    check(human->metalAmount == 500, "hay metal para ella, y solo para una");
+    human->metalAmount = 0;
+    frame();
+    check(human->metalAmount == 500, "si se gasta en otra cosa, lo completa otra vez");
+
+    build("Siderurgy", Vector2<f32>(40, -440), 35);
+    check(playUntil([&] { return tutorial->current == home + 4; }, 15), "con la siderurgia en obras y el cuartel terminado, pasa a entrenar");
+    human->citizens = 0;
+    frame();
+    check(highlight == "panel" && human->getCitizens() == units->getUnitData("StandardM").citizensVariation, "late el botón del panel, y hay ciudadanos para una tropa");
+    Hud::Instance()->showPopup();
+    frame();
+    check(highlight == "tab-Barrack", "con el panel abierto, late la pestaña del cuartel");
+    Hud::Instance()->showPopup("Barrack");
+    frame();
+    check(highlight == "StandardM", "y en ella, la tropa");
+    units->createTroop("StandardR");
+    check(playUntil([&] { return tutorial->current == home + 5; }, 5), "vale cualquier tropa");
+}
+
+static void checkSkippingSteps() {
+    Tutorial *tutorial = Map::Instance()->tutorial;
+    Human *human = Human::Instance();
+    BuildingManager *buildings = human->getBuildingManager();
+    const i32 metal = human->metalAmount;
+    buildings->createBuilding(human->hallPosition.toVector2() + Vector2<f32>(-600, 40), "Barrack", 35);
+    human->metalAmount = metal;
+    bool given = true;
+    while (tutorial->current < tutorial->steps.size()) {
+        const auto objectives = tutorial->steps[tutorial->current].objectives;
+        // Skipping while the player is placing something
+        buildings->setBuildingMode("House");
+        tutorial->skip();
+        playUntil([] { return false; }, 0.2f);
+        for (const auto &objective : objectives) {
+            if (objective.kind != Tutorial::Do && !tutorial->isDone(objective)) given = false;
+        }
+    }
+    check(given, "al saltar un paso, da hecho lo que pedía");
+    check(buildings->getAmount("House") == 1 && buildings->getAmount("Barrack") == 1 && buildings->getAmount("Siderurgy") == 1, "un edificio de cada, también el que estaba en obras");
+    check(human->metalAmount >= metal, "sin cobrarlos");
+    check(human->getUnitManager()->getInHallTroops()->size() == 1, "y una tropa en el ayuntamiento");
+    human->getUnitManager()->deployAllTroops(human->hallPosition.toVector2() + Vector2<f32>(0, 800));
+    check(human->getUnitManager()->getInMapTroops()->size() == 1, "que se puede desplegar");
 }
 
 // The map of the tutorial, whose enemy does nothing, and how the other maps are won
@@ -793,6 +888,13 @@ static void checkTutorial() {
     buildings->deleteBuilding(main->getID());
     frame();
     check(game->changePending && game->nextState == Enumeration::State::WinState, "se gana al destruir el ayuntamiento enemigo");
+    leaveMatch();
+
+    startMap("tutorial", "Drorania", "Kaonov");
+    checkCitySteps();
+    leaveMatch();
+    startMap("tutorial", "Drorania", "Kaonov");
+    checkSkippingSteps();
     leaveMatch();
 
     startMap("level2_map", "Drorania", "Kaonov");

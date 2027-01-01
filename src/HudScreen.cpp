@@ -71,6 +71,7 @@ HudScreen::HudScreen() {
         model.Bind("happiness", &happiness);
         model.Bind("toast", &toast);
         model.Bind("hint", &hint);
+        model.Bind("highlight", &highlight);
 
         if (auto button = model.RegisterStruct<Button>()) {
             button.RegisterMember("type", &Button::type);
@@ -109,6 +110,7 @@ HudScreen::HudScreen() {
         model.RegisterArray<std::vector<QueuedTroop>>();
 
         if (auto trainer = model.RegisterStruct<Trainer>()) {
+            trainer.RegisterMember("type", &Trainer::type);
             trainer.RegisterMember("name", &Trainer::name);
             trainer.RegisterMember("icon", &Trainer::icon);
             trainer.RegisterMember("active", &Trainer::active);
@@ -240,6 +242,16 @@ void HudScreen::setToast(const std::string &text) {
 
 void HudScreen::setHint(const std::string &text) {
     setData("hint", hint, text);
+}
+
+void HudScreen::setHighlight(const std::string &type) {
+    std::string button = type;
+    const UnitTexts *unit = findUnit(type);
+    if (unit != nullptr) {
+        if (!cityOpen) button = "panel";
+        else if (tab == 0 || trainers[tab - 1].type != unit -> trainer) button = std::string("tab-") + unit -> trainer;
+    }
+    setData("highlight", highlight, button);
 }
 
 void HudScreen::setButtonVisible(const std::string &type, bool visible) {

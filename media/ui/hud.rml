@@ -207,6 +207,28 @@
             image-color: #5feaf0;
         }
 
+        /* Around the button that the tutorial asks for */
+        @keyframes beat {
+            from { border-color: #5feaf000; }
+            to { border-color: #5feaf0ff; }
+        }
+        .ring {
+            display: none;
+            position: absolute;
+            left: 1dp;
+            top: 1dp;
+            right: 1dp;
+            bottom: 1dp;
+            border: 3dp #5feaf0;
+            border-radius: 9dp;
+            pointer-events: none;
+        }
+        .pulse { position: relative; }
+        .pulse .ring {
+            display: block;
+            animation: 0.6s cubic-in-out infinite alternate beat;
+        }
+
         /* On the right, so that the map can be seen and used */
         #city {
             right: 14dp;
@@ -376,7 +398,8 @@
                     <h2>{{ group.title }}</h2>
                     <div class="row">
                         <div data-for="button : group.buttons" data-if="button.visible">
-                            <button class="slot buy" data-class-no="!button.affordable" data-class-expand="button.type == 'expandableTerrain'" data-attr-tooltip="button.tooltip" data-attr-tooltip-title="button.text" data-attr-tooltip-metal="button.metal" data-attr-tooltip-crystal="button.crystal" data-event-click="press(button.type)">
+                            <button class="slot buy" data-class-no="!button.affordable" data-class-pulse="button.type == highlight" data-class-expand="button.type == 'expandableTerrain'" data-attr-tooltip="button.tooltip" data-attr-tooltip-title="button.text" data-attr-tooltip-metal="button.metal" data-attr-tooltip-crystal="button.crystal" data-event-click="press(button.type)">
+                                <div class="ring"></div>
                                 <img class="icon" data-attr-src="button.affordable ? button.icon : button.icon_off"/>
                                 <span class="name">{{ button.text }}</span>
                                 <span class="costs"><span data-class-missing="button.metal_missing"><img src="images/metal.tga"/>{{ button.metal }}</span><span data-if="button.crystal > 0" data-class-missing="button.crystal_missing"><img class="crystal" src="images/crystal.tga"/>{{ button.crystal }}</span></span>
@@ -384,14 +407,16 @@
                         </div>
                     </div>
                 </div>
-                <button id="open-city" class="slot" data-class-on="city_open" data-if="panel_visible" tooltip="Open your panel to manage your city." data-event-click="press('panel')">
+                <button id="open-city" class="slot" data-class-on="city_open" data-class-pulse="highlight == 'panel'" data-if="panel_visible" tooltip="Open your panel to manage your city." data-event-click="press('panel')">
+                    <div class="ring"></div>
                     <img data-attr-src="hall_icon"/>
                     <span data-if="!city_open">Open Panel</span>
                     <span data-if="city_open">Close Panel</span>
                 </button>
             </div>
             <div id="tab" data-class-closed="!bar_open">
-                <button data-event-click="bar_open = !bar_open">
+                <button data-class-pulse="!bar_open && highlight != ''" data-event-click="bar_open = !bar_open">
+                    <div class="ring"></div>
                     <span data-if="bar_open"><img src="images/down.tga"/>Hide menu</span>
                     <span data-if="!bar_open"><img src="images/up.tga"/>Build</span>
                 </button>
@@ -402,7 +427,7 @@
             <button id="close-city" tooltip="Close popup" data-event-click="city('close')"><img src="images/close.tga"/></button>
             <div id="tabs">
                 <button class="slot" data-class-on="tab == 0" data-event-click="tab = 0"><img data-attr-src="hall_icon"/><span>Main</span></button>
-                <button class="slot" data-for="trainer, i : trainers" data-class-on="tab == i + 1" data-event-click="tab = i + 1"><img data-attr-src="trainer.icon"/><span>{{ trainer.name }}</span></button>
+                <button class="slot" data-for="trainer, i : trainers" data-class-on="tab == i + 1" data-class-pulse="highlight == 'tab-' + trainer.type" data-event-click="tab = i + 1"><div class="ring"></div><img data-attr-src="trainer.icon"/><span>{{ trainer.name }}</span></button>
             </div>
             <div class="page" data-if="tab == 0">
                 <h2>Troops in the building</h2>
@@ -417,7 +442,8 @@
                 <p data-if="!trainer.active">This building is not active yet</p>
                 <div class="page" data-if="trainer.active">
                     <h2>Create troops</h2>
-                    <button class="slot unit" data-for="unit : trainer.units" data-class-no="!unit.affordable" data-attr-tooltip="unit.tooltip" data-attr-tooltip-title="unit.text" data-attr-tooltip-metal="unit.metal" data-attr-tooltip-crystal="unit.crystal" data-event-click="train(unit.type)">
+                    <button class="slot unit" data-for="unit : trainer.units" data-class-no="!unit.affordable" data-class-pulse="unit.type == highlight" data-attr-tooltip="unit.tooltip" data-attr-tooltip-title="unit.text" data-attr-tooltip-metal="unit.metal" data-attr-tooltip-crystal="unit.crystal" data-event-click="train(unit.type)">
+                        <div class="ring"></div>
                         <img class="icon" data-attr-src="unit.affordable ? unit.icon : unit.icon_off"/>
                         <span class="name">{{ unit.text }}</span>
                         <span class="costs"><span data-class-missing="unit.metal_missing"><img src="images/metal.tga"/>{{ unit.metal }}</span><span data-if="unit.crystal > 0" data-class-missing="unit.crystal_missing"><img class="crystal" src="images/crystal.tga"/>{{ unit.crystal }}</span><span class="missing" data-if="unit.citizens_missing"><img src="images/citizens.tga"/>{{ unit.citizens }}</span></span>

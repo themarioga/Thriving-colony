@@ -79,19 +79,19 @@
 		}
 	],
 	"buildables":[
-		{"type": "Barn", "isBuildable": true},
-		{"type": "Barrack", "isBuildable": true},
-		{"type": "Hospital", "isBuildable": true},
-		{"type": "House", "isBuildable": true},
-		{"type": "Market", "isBuildable": true},
-		{"type": "Quarry", "isBuildable": true},
-		{"type": "Siderurgy", "isBuildable": true},
-		{"type": "School", "isBuildable": true},
-		{"type": "Tower", "isBuildable": true},
-		{"type": "Wall", "isBuildable": true},
-		{"type": "Workshop", "isBuildable": true}
+		{"type": "Barn", "isBuildable": false},
+		{"type": "Barrack", "isBuildable": false},
+		{"type": "Hospital", "isBuildable": false},
+		{"type": "House", "isBuildable": false},
+		{"type": "Market", "isBuildable": false},
+		{"type": "Quarry", "isBuildable": false},
+		{"type": "Siderurgy", "isBuildable": false},
+		{"type": "School", "isBuildable": false},
+		{"type": "Tower", "isBuildable": false},
+		{"type": "Wall", "isBuildable": false},
+		{"type": "Workshop", "isBuildable": false}
 	],
-	"expandableTerrain": true,
+	"expandableTerrain": false,
 	"player":
 	{
 		"initial_metal": 1200,

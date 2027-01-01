@@ -60,6 +60,11 @@ class BuildingManager {
 		bool isBuilding() const;
 
 		/**
+		 * @brief Stop choosing where to place a building, and delete the ones that have not been built.
+		 */
+		void leaveBuildingMode();
+
+		/**
 		 * @brief create and build building
 		 * 
 		 * @param Vector3<f32> is the position where the building is going to be created.
@@ -150,11 +155,6 @@ class BuildingManager {
 		const BuildingData& getBuildingData(std::string) const;
 
 	private:
-		/**
-		 * @brief Stop choosing where to place a building, and delete the ones that have not been built.
-		 */
-		void leaveBuildingMode();
-
 		/**
 		 * @brief Check if the player can build there: inside of the limits of the city and without anything in the way.
 		 */
