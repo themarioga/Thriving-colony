@@ -5,6 +5,7 @@
 
 #include <Types.h>
 #include <GraphicEngine/Texture.h>
+#include <MathEngine/Color.h>
 #include <MathEngine/Vector2.h>
 #include <MathEngine/Vector3.h>
 
@@ -21,6 +22,10 @@ class Terrain{
         bool getPointCollision(Vector2<i32> cursor, Vector3<f32> &point);
 
         f32 getY(f32, f32);
+
+        // Circle over the terrain, until it is hidden. There is only one
+        void showRange(Vector2<f32> center, f32 radius, Color);
+        void hideRange();
 
         /*scene::ITerrainSceneNode* getTerrain();*/
     private:

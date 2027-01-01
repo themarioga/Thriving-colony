@@ -11,6 +11,9 @@
 
 #include "Map.h"
 
+static const Color BUILD_RANGE_COLOR(0.3f, 0.85f, 1.0f, 1.0f);
+static const Color ATTACK_RANGE_COLOR(1.0f, 0.45f, 0.15f, 1.0f);
+
 Map* Map::pinstance = 0;
 
 Map* Map::Instance() {
@@ -21,6 +24,7 @@ Map* Map::Instance() {
 }
 
 Map::Map() {
+    selectedBuilding = -1;
     human = Human::Instance();
     ia = IA::Instance();
     hud = Hud::Instance();
@@ -33,6 +37,7 @@ Map::~Map() {
 }
 
 void Map::Init() {
+	selectedBuilding = -1;
 	hud->showProgressBar(true);
 
     loadProgress(0);
@@ -331,6 +336,12 @@ void Map::Input() {
 		}
 	}
 
+	// The last building that was clicked shows its range. While one is being placed it does not change,
+	// to see where it can be built
+	if (IO::Instance() -> getMouse() -> leftMousePressed() && !human -> getBuildingManager() -> isBuilding()) {
+		selectedBuilding = idTroop == -1 ? idBuilding : -1;
+	}
+
 	if(onMap){
 		if(human -> getUnitManager() -> isTroopSelected()){
 			if (IO::Instance()-> getMouse() -> rightMousePressed()) {
@@ -382,6 +393,14 @@ void Map::Update() {
 	//Update human and IA status
 	human -> Update();
 	if (iaEnabled) ia -> Update();
+
+	// Each time, because it can grow, and the building can be destroyed
+	Building *selected = human -> getBuildingManager() -> getBuilding(selectedBuilding);
+	if (selected != nullptr && selected -> getRange() > 0) {
+		terrain -> showRange(selected -> getPosition(), selected -> getRange(), selected -> getArmed() ? ATTACK_RANGE_COLOR : BUILD_RANGE_COLOR);
+	} else {
+		terrain -> hideRange();
+	}
 
 	//Win/Lose
 	IO::Instance() -> getEventManager() -> triggerEvent("checkWinCondition");

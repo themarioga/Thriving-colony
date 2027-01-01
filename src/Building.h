@@ -102,6 +102,18 @@ class Building : public Entity {
 
         std::vector< Vector2<f32> > getInnerComponentsPosition() const;
 
+        /**
+         * @brief Check if it attacks the enemy troops.
+         */
+        bool getArmed() const;
+
+        /**
+         * @brief Get the range that is shown to the player, from the center of the building.
+         * 
+         * @return f32 how far its player can build in the command center, how far it attacks in the armed ones, and 0 in the rest.
+         */
+        f32 getRange() const;
+
     private:
         /**
          * @brief Subtract the metal and crystal cost of the building to the metal and crystal available of the player (Human or IA) and add the city level that provided by the building to the player's city level (Human or IA).

@@ -11,6 +11,7 @@ Terrain::Terrain(const char* heightMap) {
 }
 
 Terrain::~Terrain() {
+	hideRange();
 	delete t;
 	t = nullptr;
 	if (terrainTex != nullptr) delete terrainTex;
@@ -41,6 +42,21 @@ f32 Terrain::getY(f32 x, f32 z) {
 	if (z > 0) z *= -1;
 	f32 y = t->getY(x, z);
 	return y;
+}
+
+void Terrain::showRange(Vector2<f32> center, f32 radius, Color color) {
+	const GLuint program = Window::Instance()->getEngine()->getRegisteredShaderProgram("defaultProgram")->getShaderProgram();
+	GLint previous = 0;
+	glGetIntegerv(GL_CURRENT_PROGRAM, &previous);
+	glUseProgram(program);
+	// The z of the game goes the other way round in the engine
+	glUniform3f(glGetUniformLocation(program, "rangeCircle"), center.x, -center.y, radius);
+	glUniform3f(glGetUniformLocation(program, "rangeColor"), color.r, color.g, color.b);
+	glUseProgram(previous);
+}
+
+void Terrain::hideRange() {
+	showRange(Vector2<f32>(0, 0), 0, Color(0, 0, 0, 1));
 }
 
 /*scene::ITerrainSceneNode* Terrain::getTerrain() {

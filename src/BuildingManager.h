@@ -53,6 +53,11 @@ class BuildingManager {
 		void drawBuilding();
 
 		/**
+		 * @brief Check if the player is choosing where to place a building.
+		 */
+		bool isBuilding() const;
+
+		/**
 		 * @brief create and build building
 		 * 
 		 * @param Vector3<f32> is the position where the building is going to be created.

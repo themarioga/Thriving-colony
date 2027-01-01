@@ -63,6 +63,10 @@ layout (std140) uniform TextureBuffer {
 uniform int lightAmount;
 uniform vec3 cameraPosition;
 
+// Range of the selected building, that is not in the shader of OBDEngine. It is set by Terrain
+uniform vec3 rangeCircle; // x and z of its center, and radius. 0 to not draw it
+uniform vec3 rangeColor;
+
 // Samplers
 uniform sampler2D textureDiffuse;
 uniform sampler2D textureOclusions;
@@ -112,6 +116,20 @@ vec3 Phong(myLight light, vec4 spot, vec3 ambientColor, vec3 surfaceColor, vec3 
     return Ambient + (Diffuse + Specular) * attenuation;  
 } 
 
+// Only over the floor: it would climb the walls of what the circle goes through
+vec3 drawRange(vec3 color) {
+    float fromCenter = length(vertexPosition_out.xz - rangeCircle.xy);
+    float pixel = fwidth(fromCenter);
+    if (rangeCircle.z <= 0.0) return color;
+
+    // From far away, the line is never thinner than two pixels
+    float width = max(8.0, pixel);
+    float line = 1.0 - smoothstep(width, width + pixel, abs(fromCenter - rangeCircle.z));
+    float inside = 1.0 - step(rangeCircle.z, fromCenter);
+    float floorOnly = smoothstep(0.05, 0.2, normalize(vertexNormal_out).y);
+    return mix(color, rangeColor, max(0.9 * line, 0.1 * inside) * floorOnly);
+}
+
 void main(){
     vec4 surfaceColor;
     vec4 specularColor;
@@ -151,5 +169,6 @@ void main(){
 	}
 	finalColor.a *= material.opacity;
 
+    finalColor.rgb = drawRange(finalColor.rgb);
     FragColor = finalColor;
 }

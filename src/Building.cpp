@@ -229,3 +229,16 @@ std::vector< Vector2<f32> > Building::getInnerComponentsPosition() const{
     dummy.push_back(vectorPos);
     return dummy;
 }
+
+bool Building::getArmed() const {
+    return isArmed;
+}
+
+f32 Building::getRange() const {
+    if (buildingType == "MainBuilding") {
+        if (getTeam() == Enumeration::Team::Human) return Human::Instance() -> buildableRange;
+        return IA::Instance() -> buildableRange;
+    }
+    // As in inRangeOfAttack: it starts at the edge of the building
+    return isArmed ? attackRange + hitBox.getRadius() : 0;
+}

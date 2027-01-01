@@ -168,6 +168,9 @@ class Map {
 		//
 		bool iaEnabled;
 
+		//The human building that shows its range. -1 if there is not any.
+		i32 selectedBuilding;
+
 		//
 		std::string loadMap;
 

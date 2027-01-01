@@ -63,7 +63,7 @@ media/
   maps/               maplist.json y una carpeta por mapa
   ui/                 Pantallas (RML y RCSS), fuentes e imágenes (las genera `extras/iconGenerator`)
   languages/          Traducciones (es.json)
-  shaders/            Copias de los shaders de OBDEngine
+  shaders/            Copias de los shaders de OBDEngine; fragmentShader.glsl añade el círculo del rango
   models/, animations/  OBJ por raza (Drorania, Kaonov)
   soundBank/, videos/, icons/
 docs/specs/           Sin implementar: ia (arreglar la IA). En implemented/: rmlui (la interfaz), interfaz (su rediseño) y torres (que ataquen)
@@ -304,7 +304,8 @@ Rehecha en la rama `ia`, pendiente de que la pruebe el usuario. El diseño y las
 | Añadir un estado o menú | Copiar `WinState` y `EndMenu`, y crear su `.rml` en `media/ui/`; añadirlo a `Enumeration::State`, a `Game.h` y a `Game.cpp` (`applyState`) |
 | Ajustar la IA | `BehaviourTree::init` (umbrales), `IA::PERSONALITIES` (orden de la ciudad) y `IA.behaviours` en `media/maps/*/map.json` (cuáles salen en cada mapa). Medir con `make -j test` |
 | Añadir una acción de IA | Par `C*`/`A*` en `AIEngine/` y cada función de `IA.cpp` |
-| Añadir un shader | `Window::Init`, `Window.h` y `media/shaders/`. Los uniforms nuevos requieren tocar OBDEngine |
+| Añadir un shader | `Window::Init`, `Window.h` y `media/shaders/`. OBDEngine no rellena los uniforms nuevos: se hace a mano, como en `Terrain::showRange` |
+| Cambiar el rango que se ve al elegir un edificio | `Building::getRange` (cuánto), los colores en `Map.cpp` y `drawRange` en `media/shaders/fragmentShader.glsl` (cómo se dibuja) |
 | Cambiar el aspecto de la interfaz | `media/ui/`: `common.rcss` para todas las pantallas y el `.rml` de cada una. Los marcos y los símbolos, en `extras/iconGenerator` |
 | Añadir un sonido | Banco de FMOD, `AudioConfig.json` y `play*Event("Nombre")` |
 | Añadir una tecla | No hay tabla: consultar `keyPressed` en el `Input` que toque |

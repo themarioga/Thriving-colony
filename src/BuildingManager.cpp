@@ -77,6 +77,10 @@ bool BuildingManager::setBuildingMode(std::string type) {
 	return false;
 }
 
+bool BuildingManager::isBuilding() const {
+	return buildingMode;
+}
+
 /* ToDo: optimize, to much shit inside */
 void BuildingManager::drawBuilding() {
     if (buildingMode && tempBuilding != nullptr) {
