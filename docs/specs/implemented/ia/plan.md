@@ -1,6 +1,6 @@
 # Arreglar la IA enemiga: plan
 
-Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden. Los códigos (E1, D1…) son los errores de su sección 3.
+Estado: terminado y unido a `master` el 1-1-2027. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden. Los códigos (E1, D1…) son los errores de su sección 3.
 
 ## Reglas
 
@@ -96,7 +96,7 @@ Para la fase 6: cuando no tiene nada mejor que hacer, construye casas sin parar 
 - [x] Medir los fps con 20 tropas o más por bando.
 - [x] Criterios 4 y 8.
 - [x] Actualizar `docs/CODEBASE_MAP.md`.
-- [ ] Que lo pruebe el usuario, y unirla a `master` con su permiso.
+- [x] Que lo pruebe el usuario, y unirla a `master` con su permiso (1-1-2027).
 
 **Comprobado** con `make test` (31-12-2026):
 

@@ -519,7 +519,7 @@ int main(int argc, char **argv) {
         if (i % (10 * FPS) == 0) game->Render();
         else if (i % FPS == 0) glfwPollEvents();
     }
-    // Criteria of docs/specs/ia/spec.md
+    // Criteria of docs/specs/implemented/ia/spec.md
     BehaviourTree *tree = ia->tree;
     UnitManager *units = ia->getUnitManager();
     i32 groups[] = {0, 0, 0};

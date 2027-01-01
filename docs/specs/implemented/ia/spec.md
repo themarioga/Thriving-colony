@@ -1,6 +1,6 @@
 # Arreglar la IA enemiga: especificación
 
-Estado: **en marcha en la rama `ia`**, 31-12-2026. Las decisiones tomadas están en la [sección 7](#7-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
+Estado: **implementado**, 1-1-2027. Los errores que describe son los de antes del arreglo. Las decisiones tomadas están en la [sección 7](#7-decisiones-tomadas). El orden de trabajo está en [plan.md](plan.md).
 
 ## 1. Por qué
 

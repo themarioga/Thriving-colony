@@ -66,7 +66,7 @@ media/
   shaders/            Copias de los shaders de OBDEngine; fragmentShader.glsl añade el círculo del rango
   models/, animations/  OBJ por raza (Drorania, Kaonov)
   soundBank/, videos/, icons/
-docs/specs/           Sin implementar: ia (arreglar la IA). En implemented/: rmlui (la interfaz), interfaz (su rediseño) y torres (que ataquen)
+docs/specs/           En implemented/, los terminados: rmlui (la interfaz), interfaz (su rediseño), torres (que ataquen) e ia (el arreglo de la IA)
 extras/iconGenerator/  Dibuja los iconos desde los modelos, y los marcos y símbolos de la interfaz: `make -C extras/iconGenerator run`
 extras/terrainGenerator/  Pese al nombre, solo abre una escena vacía del motor
 obj/, bin/            Resultado de compilar (ignorado por git)
@@ -246,7 +246,7 @@ Skybox, luces, terreno, `WorldGeometry` → economía y eventos → `Human` y su
 
 ### IA enemiga
 
-Rehecha en la rama `ia`, pendiente de que la pruebe el usuario. El diseño y las medidas están en [specs/ia/](specs/ia/).
+El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/implemented/ia/). Después de tocarla, `make -j test`.
 
 ### Pendiente fuera de la IA
 
@@ -281,7 +281,7 @@ Rehecha en la rama `ia`, pendiente de que la pruebe el usuario. El diseño y las
 
 ## Trabajo previsto
 
-**IA enemiga**: [specs/ia/](specs/ia/), en marcha en la rama `ia`. Las decisiones están tomadas. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo. También juega tres partidas seguidas y comprueba decisiones sueltas ([tests/ia.cpp](../tests/ia.cpp)).
+**IA enemiga**: [specs/implemented/ia/](specs/implemented/ia/). Implementado: se defiende, ataca en grupo, construye con las reglas del jugador y cambia de personalidad en cada partida. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo. También juega tres partidas seguidas y comprueba decisiones sueltas ([tests/ia.cpp](../tests/ia.cpp)).
 
 **Torres**: [specs/implemented/torres/](specs/implemented/torres/). Implementado: atacan a las tropas enemigas. La IA todavía no las construye.
 
