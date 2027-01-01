@@ -17,12 +17,14 @@ bool CBuild::isNeeded() {
     IA *ia = IA::Instance();
     BehaviourTree *tree = ia -> getTree();
 
-    // Their crystal takes long to get. The first soldier can not wait for it
-    if ((name == "Barn" || name == "Workshop") && ia -> getUnitManager() -> getTotalTroopAmount() == 0) return false;
+    // The first soldier can not wait for them
+    if ((name == "Barn" || name == "Workshop" || name == "Tower") && ia -> getUnitManager() -> getTotalTroopAmount() == 0) return false;
     if (name == "Barn") return tree -> isMissing("Barn") && ia -> getCityLevel() >= tree -> barnMilestone;
     if (name == "Barrack") return tree -> isMissing("Barrack");
     if (name == "DefenseBarrack") return ia -> getUnderAttack() && tree -> isMissing("Barrack");
     if (name == "Workshop") return tree -> isMissing("Workshop") && ia -> getCityLevel() >= tree -> workshopMilestone;
+
+    if (name == "Tower") return tree -> needsTower();
 
     const bool unhappy = ia -> getHappiness() < tree -> getHappinessThreshold();
     if (name == "Hospital") return unhappy && ia -> getCityLevel() >= tree -> getHospitalMilestone();
@@ -51,6 +53,7 @@ Enumeration::IAChoices CBuild::getChoice() {
     if (type == "Barn") return Enumeration::IAChoices::BuildBarn;
     if (type == "Barrack") return Enumeration::IAChoices::BuildBarrack;
     if (type == "Workshop") return Enumeration::IAChoices::BuildWorkshop;
+    if (type == "Tower") return Enumeration::IAChoices::BuildTower;
     if (type == "Hospital") return Enumeration::IAChoices::BuildHospital;
     if (type == "Market") return Enumeration::IAChoices::BuildMarket;
     if (type == "School") return Enumeration::IAChoices::BuildSchool;

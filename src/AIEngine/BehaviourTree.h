@@ -48,6 +48,12 @@ class BehaviourTree {
          */
         i32 countBuildings(const std::string &type);
 
+        /**
+         * @brief Whether the city should have one more tower: a few as it grows, and more once it has been attacked.
+         *
+         */
+        bool needsTower();
+
         i32 getHospitalMilestone();
         i32 getMarketMilestone();
         i32 getQuarryMilestone();

@@ -119,6 +119,17 @@ bool BehaviourTree::isMissing(const std::string &building) {
     return countBuildings(building) == 0;
 }
 
+bool BehaviourTree::needsTower() {
+    static const i32 PEACE_TOWERS = 2, WAR_TOWERS = 4;
+    // City level between the first tower and the second one
+    static const i32 TOWER_STEP = 40;
+
+    IA *ia = IA::Instance();
+    const i32 towers = countBuildings("Tower");
+    if (ia -> getEverAttacked()) return towers < WAR_TOWERS;
+    return towers < PEACE_TOWERS && ia -> getCityLevel() >= towerMilestone + towers * TOWER_STEP;
+}
+
 bool BehaviourTree::readyToAttack() {
     // Only the ones that would go together
     i32 strength = 0;

@@ -20,7 +20,8 @@ Enumeration::BehaviourState ABuild::Update(std::string type) {
     IA *ia = IA::Instance();
     const BuildingData &data = ia -> getBuildingManager() -> getBuildingData(type);
     Vector2<f32> position;
-    if (!ia -> determinatePositionBuilding(Box2D(Vector2<f32>(0, 0), Vector2<f32>(data.cellsX * cSize, data.cellsY * cSize)), position)) {
+    const Box2D hitbox(Vector2<f32>(0, 0), Vector2<f32>(data.cellsX * cSize, data.cellsY * cSize));
+    if (!(type == "Tower" ? ia -> determinatePositionTower(hitbox, position) : ia -> determinatePositionBuilding(hitbox, position))) {
         return Enumeration::BehaviourState::Failure;
     }
 

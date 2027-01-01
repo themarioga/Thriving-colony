@@ -56,6 +56,21 @@ class IA : public Player {
         bool determinatePositionBuilding(const Box2D& buildingHitbox, Vector2<f32>& position) const;
 
         /**
+         * @brief Find a place for a tower, in the way that the troops of the player take to get to the city.
+         * The next ones go to both sides of the first one.
+         * 
+         * @param towerHitbox size of the tower.
+         * @param position where its center has to be.
+         * @return False if there is not any place in the map.
+         */
+        bool determinatePositionTower(const Box2D& towerHitbox, Vector2<f32>& position) const;
+
+        /**
+         * @brief Whether an enemy troop has been near the city in this match.
+         */
+        bool getEverAttacked() const;
+
+        /**
          * @brief Initialize all choices that can do the AI player.
          */
         void initializeChoices();
@@ -239,6 +254,9 @@ class IA : public Player {
 
 		//Player's max people amount that is going to recive when all the buildings that are being built finish.
 		i32 maxPeopleInComing;
+
+        //An enemy troop has been near the city.
+        bool everAttacked;
 };
 
 #endif

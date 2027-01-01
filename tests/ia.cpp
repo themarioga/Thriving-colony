@@ -22,6 +22,7 @@
 #include "IA.h"
 #include "Map.h"
 #include "AIEngine/ABuild.h"
+#include "PathPlanner/AStar.h"
 #include "AIEngine/CBuild.h"
 #include "AIEngine/CRecruit.h"
 #include "GraphicEngine/Window.h"
@@ -220,6 +221,87 @@ static void checkBehaviours() {
     ia->updateTimer->setCallback([ia] { ia->rootNode->Update(); });
 }
 
+// The ones that are ordered while the time does not pass
+static void checkTowers() {
+    IA *ia = IA::Instance();
+    BehaviourTree *tree = ia->tree;
+    ActiveSelector *root = ia->rootNode;
+    const Vector2<f32> hall = ia->hallPosition.toVector2();
+    auto towers = [&] {
+        std::vector<Building *> result;
+        for (const auto &building : *ia->getBuildingManager()->getBuildings()) {
+            if (building.second->getType() == "Tower") result.push_back(building.second);
+        }
+        return result;
+    };
+    auto order = [&](i32 times) {
+        for (i32 i = 0; i < times; i++) {
+            root->setPriority(nullptr);
+            setResources(1000, 0, 100);
+            root->Update();
+        }
+    };
+    tree->armyThreshold = 0;
+
+    order(2);
+    check(towers().empty(), "una ciudad pequeña no construye torres");
+    tree->towerMilestone = ia->getCityLevel();
+    root->setPriority(nullptr);
+    setResources(299, 0, 100);
+    root->Update();
+    check(towers().empty() && priority() == "Tower", "ahorra para una torre que no puede pagar");
+    order(3);
+    check(towers().size() == 1, "construye una, y la segunda espera a que la ciudad crezca");
+    tree->towerMilestone = 0;
+    order(4);
+    check(towers().size() == 2, "sin ataques, no pasa de dos");
+    check(!ia->getEverAttacked(), "todavía no la han atacado");
+    ia->everAttacked = true;
+    order(6);
+    check(towers().size() == 4, "después de un ataque tiene cuatro");
+
+    bool near = true, apart = true;
+    for (Building *tower : towers()) {
+        const f32 distance = ia->getDistanceToHall(tower->getPosition());
+        if (distance < 400 || distance > IA::DEFENSE_RANGE) near = false;
+        for (Building *other : towers()) {
+            const Vector2<f32> gap = other->getPosition() - tower->getPosition();
+            if (other != tower && std::hypot(gap.x, gap.y) < 160) apart = false;
+        }
+    }
+    check(near && apart, "están repartidas alrededor de la ciudad");
+
+    // The path of a troop of the player that goes to the city
+    Cell *from = WorldGeometry::Instance()->getValidCell(Human::Instance()->hallPosition.toVector2(), hall, Box2D(Vector2<f32>(0, 0), Vector2<f32>(cSize, cSize)));
+    Cell *to = WorldGeometry::Instance()->getValidCell(hall, from->getPosition(), Box2D(Vector2<f32>(0, 0), Vector2<f32>(cSize, cSize)));
+    AStar search(from, to);
+    check(search.Search(), "las torres no cierran el camino a la ciudad");
+    std::size_t covering = 0;
+    for (Building *tower : towers()) {
+        for (const Vector2<f32> &point : search.getPath()) {
+            const Vector2<f32> gap = point - tower->getPosition();
+            if (std::hypot(gap.x, gap.y) > tower->getRange()) continue;
+            covering++;
+            break;
+        }
+    }
+    check(covering >= 3, "al menos tres alcanzan el camino del jugador");
+
+    const Vector2<f32> place = towers()[0]->getPosition();
+    ia->getBuildingManager()->deleteBuilding(towers()[0]->getID());
+    order(2);
+    bool again = false;
+    for (Building *tower : towers()) {
+        const Vector2<f32> gap = tower->getPosition() - place;
+        if (std::hypot(gap.x, gap.y) < 160) again = true;
+    }
+    check(towers().size() == 4 && again, "si le destruyen una, la repone en su sitio");
+    for (Building *tower : towers()) ia->getBuildingManager()->deleteBuilding(tower->getID());
+    ia->everAttacked = false;
+    tree->towerMilestone = 1000;
+    root->setPriority(nullptr);
+}
+
 // The decisions are taken by hand, one by one, without letting the time pass
 static void checkDecisions() {
     IA *ia = IA::Instance();
@@ -241,7 +323,7 @@ static void checkDecisions() {
     // Only the army is missing
     tree->happinessThreshold = -1000;
     tree->metalThreshold = tree->crystalThreshold = tree->citizensThreshold = 0;
-    tree->barnMilestone = tree->workshopMilestone = 1000;
+    tree->barnMilestone = tree->workshopMilestone = tree->towerMilestone = 1000;
 
     setResources(0, 0, 100);
     root->Update();
@@ -407,6 +489,7 @@ static void checkDecisions() {
     ia->buildableRange = range;
     ia->influenceRangeIncrements = 0;
 
+    checkTowers();
     checkDefense();
 }
 
@@ -543,6 +626,10 @@ int main(int argc, char **argv) {
     if (!rich && played >= 480) {
         check(groups[0] > 0 && groups[1] > 0 && groups[2] > 0, "tiene tropas de los tres grupos");
     }
+    const i32 towers = tree->countBuildings("Tower");
+    std::cout << "torres " << towers << std::endl;
+    check(towers <= (ia->getEverAttacked() ? 4 : 2), "no llena la ciudad de torres");
+    if (!rich && played >= 480) check(towers >= 1, "tiene alguna torre");
     std::cout << "FIN";
     if (game->changePending) std::cout << ": ha ganado " << (game->nextState == Enumeration::State::WinState ? "el jugador" : "la IA");
     std::cout << std::endl;

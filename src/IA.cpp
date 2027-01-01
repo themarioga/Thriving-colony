@@ -1,6 +1,7 @@
 #include "IA.h"
 #include "Game.h"
 #include <WorldEngine/WorldGeometry.h>
+#include <PathPlanner/AStar.h>
 #include <algorithm>
 #include <iostream>
 #include <random>
@@ -20,6 +21,11 @@
 #include "AIEngine/ARetreat.h"
 
 IA* IA::instance = 0;
+
+// From the command center to its towers: out of the houses, and near enough for the troops that defend it
+static const f32 TOWER_DISTANCE = 700;
+// Between one tower and the next one. Their ranges overlap, and the troops can go between them
+static const f32 TOWER_SPACING = 320;
 
 // The names are the ones of IA.behaviours, in the maps
 const std::map<Enumeration::IABehaviour, IA::Personality> IA::PERSONALITIES = {
@@ -58,6 +64,7 @@ void IA::Init(std::string _race, const std::vector<std::string> &behaviours) {
     cityLevelInComing = 0;
     armyLevelInComing = 0;
 	maxPeopleInComing = 0;
+    everAttacked = false;
 
     buildings = new BuildingManager(Enumeration::Team::IA, _race);
     units = new UnitManager(Enumeration::Team::IA, _race);
@@ -115,8 +122,48 @@ bool IA::determinatePositionBuilding(const Box2D& buildingHitbox, Vector2<f32>& 
     return true;
 }
 
+bool IA::determinatePositionTower(const Box2D& towerHitbox, Vector2<f32>& position) const {
+    WorldGeometry *world = WorldGeometry::Instance();
+    const Vector2<f32> hall = hallPosition.toVector2(), enemy = Human::Instance() -> hallPosition.toVector2();
+
+    // The straight line could go through a mountain. The cells of the halls are blocked by themselves
+    Cell *from = world -> getValidCell(hall, enemy, towerHitbox), *to = world -> getValidCell(enemy, hall, towerHitbox);
+    if (from == nullptr || to == nullptr) return false;
+    AStar search(from, to);
+    search.Search();
+    Vector2<f32> front = enemy;
+    for (const Vector2<f32> &point : search.getPath()) {
+        front = point;
+        if (getDistanceToHall(point) >= TOWER_DISTANCE) break;
+    }
+    const f32 distance = getDistanceToHall(front);
+    if (distance == 0) return false;
+    const Vector2<f32> side(-(front.y - hall.y) / distance, (front.x - hall.x) / distance);
+
+    // In the middle, and then one to each side. The place of a destroyed one is used again
+    std::map<i32, Building*> *all = buildings -> getBuildings();
+    for (i32 i = 0; ; i++) {
+        const Vector2<f32> place = front + side * (TOWER_SPACING * ((i + 1) / 2) * (i % 2 ? 1 : -1));
+        const bool used = std::any_of(all -> begin(), all -> end(), [&](const auto &building) {
+            const Vector2<f32> gap = building.second -> getPosition() - place;
+            return building.second -> getType() == "Tower" && std::hypot(gap.x, gap.y) < TOWER_SPACING / 2;
+        });
+        if (used) continue;
+
+        Cell *cell = world -> getValidCell(place, hall, towerHitbox, true);
+        if (cell == nullptr) return false;
+        position = world -> correctBuildingPosition(cell -> getPosition(), towerHitbox);
+        return true;
+    }
+}
+
+bool IA::getEverAttacked() const {
+    return everAttacked;
+}
+
 bool IA::getUnderAttack() {
     underAttack = getAttacker() != nullptr;
+    if (underAttack) everAttacked = true;
     return underAttack;
 }
 
@@ -198,7 +245,7 @@ ActiveSelector* IA::createRootNode(const std::vector<CityNeed> &cityOrder) {
                     select({recruit("Idol"), recruit("AdvancedM"), recruit("StandardM")}),
                     select({recruit("AdvancedR"), recruit("StandardR")}),
                     select({recruit("Desintegrator"), recruit("Launcher")}),
-                    select({build("Barrack"), build("Barn"), build("Workshop")})
+                    select({build("Barrack"), build("Barn"), build("Workshop"), build("Tower")})
                 }));
             break;
         }
