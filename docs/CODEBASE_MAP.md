@@ -283,6 +283,8 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 
 ## Trabajo previsto
 
+**Tutorial**: [specs/tutorial/](specs/tutorial/). Sin empezar: un solo tutorial guiado, con su botón en el menú principal.
+
 **IA enemiga**: [specs/implemented/ia/](specs/implemented/ia/). Implementado: se defiende, ataca en grupo, construye con las reglas del jugador y cambia de personalidad en cada partida. `make -j test` mide cómo juega la IA con cada personalidad: compila el juego aparte con AddressSanitizer y simula el tiempo. También juega tres partidas seguidas y comprueba decisiones sueltas ([tests/ia.cpp](../tests/ia.cpp)).
 
 **Torres**: [specs/implemented/torres/](specs/implemented/torres/). Implementado: atacan a las tropas enemigas. La IA construye hasta dos según crece su ciudad (`towerMilestone`) y hasta cuatro si la han atacado (`BehaviourTree::needsTower`), en el camino por el que llegan las tropas del jugador (`IA::determinatePositionTower`). No construye murallas.

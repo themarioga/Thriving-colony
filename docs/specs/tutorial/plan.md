@@ -1,0 +1,69 @@
+# Tutorial: plan
+
+Estado: **ready**, sin empezar. Qué se hace y por qué está en [spec.md](spec.md). Este documento dice en qué orden.
+
+## Reglas
+
+- Se trabaja en la rama `tutorial`.
+- Cada fase termina compilando, con sus comprobaciones pasadas y en su propio commit. El juego se puede jugar al final de cada una.
+- Las pruebas se hacen en una pantalla virtual, con clics y teclas simulados, con el programa de `test/herramientas/`, que no está en git. Lo que se pueda comprobar sin ratón va a `tests/`, para que lo repita `make test`.
+- Los textos nuevos se escriben con su traducción en el mismo commit.
+
+## Fase 0. Decisiones
+
+- [x] Preguntar al usuario los tres puntos de la sección 9 de la especificación y apuntar la respuesta allí (1-1-2027).
+
+## Fase 1. Mapa y acceso
+
+Un tutorial sin pasos, pero al que ya se entra y del que se sale bien.
+
+- [ ] `media/maps/tutorial/`, con el terreno de Tutorial 1, las posiciones nuevas y solo los archivos que usa.
+- [ ] `IA.passive` e `IA.mainBuilding.hp`.
+- [ ] Botón Tutorial en el menú principal.
+- [ ] Quitar Tutorial 1 de `maplist.json` y su carpeta `level1_map`, con su terreno ya en `tutorial/`.
+- [ ] Tutorial 2 pasa a ser «Frozen Valley» en `maplist.json`, y se gana al destruir el ayuntamiento enemigo. Su carpeta sigue siendo `level2_map`. Cambiar su nombre en los mensajes de `tests/ia.cpp`.
+- [ ] Ajustar las posiciones: que quepan los edificios del tutorial y que la tropa de guardia no vea la ciudad del jugador.
+
+**Comprobar:** criterio 1. En Frozen Valley, construir un hospital ya no gana la partida, y destruir el ayuntamiento enemigo sí. El enemigo no construye ni entrena nada en 10 minutos. Captura del menú a las dos resoluciones y en los dos idiomas.
+
+## Fase 2. Motor de pasos y cámara
+
+- [ ] Clase `Tutorial`: tabla de pasos, condiciones, objetivos que se marcan y se desmarcan, saltar y continuar.
+- [ ] `TutorialScreen` y `tutorial.rml`.
+- [ ] Pasos 1 a 5.
+- [ ] Prueba en `tests/` que recorra la tabla: todos los pasos tienen título, texto y traducción.
+
+**Comprobar:** los pasos 1 a 5 con el ratón y el teclado simulados, y que ninguno avanza sin hacer nada durante 30 s. **Enseñar al usuario una captura del panel antes de seguir**, porque las demás fases lo llenan de texto.
+
+## Fase 3. Ciudad
+
+- [ ] `hint` en el HUD, con el borde que late.
+- [ ] Edificios que aparecen paso a paso (decisión 3).
+- [ ] Completar metal y ciudadanos cuando falten.
+- [ ] Pasos 6 a 10.
+
+**Comprobar:** los pasos con clics de verdad. Gastar todo el metal a propósito, construir antes de tiempo y cancelar una obra con el clic derecho. Medir las esperas.
+
+## Fase 4. Tropas y final
+
+- [ ] Zona marcada en el terreno.
+- [ ] Corregir la R que gira y retira a la vez.
+- [ ] Patrulla enemiga del paso 14, lanzada por el tutorial.
+- [ ] Refuerzos si mueren las tropas.
+- [ ] Pasos 11 a 16, y el título propio de la pantalla final.
+
+**Comprobar:** criterios 2, 3, 5 y 6. La R, con una tropa elegida y colocando la torre.
+
+## Fase 5. Cierre
+
+- [ ] Repasar los textos en los dos idiomas, a 1280x720 y 1920x1080 (criterios 7 y 8).
+- [ ] Una partida normal después del tutorial, y dos tutoriales seguidos (criterio 9).
+- [ ] `make -j test` y las pruebas del juego completas (criterio 10).
+- [ ] Coste por fotograma del panel. El límite es 0,5 ms a Full HD, el mismo que tuvo la interfaz.
+- [ ] Que lo juegue el usuario, y ajustar textos y ritmo con lo que diga.
+- [ ] Actualizar `docs/CODEBASE_MAP.md`: clase nueva, claves del JSON del mapa y cómo añadir un paso.
+- [ ] Mover la carpeta a `docs/specs/implemented/` y actualizar `CLAUDE.md`.
+
+## Resultados
+
+Se apuntan aquí al terminar cada fase.
