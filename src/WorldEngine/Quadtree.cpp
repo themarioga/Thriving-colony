@@ -84,7 +84,7 @@ void Quadtree::insertCell(Cell* cellPtr) {
 void Quadtree::insertBuilding(Building* buildingPtr) {
     if (depth == 0) {
         for (std::size_t i = 0; i < innerCells.size(); i++) {
-            if (innerCells[i]->getHitbox().isOverlappedWith(buildingPtr->getHitbox()) && !innerCells[i]->isBlocked()) {
+            if (innerCells[i]->getHitbox().isOverlappedWith(buildingPtr->getHitbox()) && innerCells[i]->getInhabitingBuilding() == nullptr) {
                 innerCells[i]->setInhabitingBuilding(buildingPtr);
             }
         }

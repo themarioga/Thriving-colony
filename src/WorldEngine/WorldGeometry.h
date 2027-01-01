@@ -12,6 +12,7 @@ class Entity;
 class Unit;
 class Building;
 class Box2D;
+class Terrain;
 class WorldGeometry{
     public:
         /**
@@ -40,6 +41,18 @@ class WorldGeometry{
          * 
          */
         void Clear();
+        /**
+         * @brief Closes the cells where the terrain is too steep, and the ones that can only be reached through them.
+         * 
+         * @param terrain The terrain, with its final size
+         * @param maxSlope In degrees, the steepest slope that the troops can climb
+         * @param starts Positions that have to be reachable from the rest of the open cells
+         */
+        void closeSteepTerrain(Terrain *terrain, f32 maxSlope, const std::vector< Vector2<f32> > &starts);
+        /**
+         * @brief Check if going from a cell to one of its neighbors would climb through the corner of a closed terrain
+         */
+        bool isCornerClosed(const Cell *from, const Cell *to) const;
         /**
          * @brief Given a buildingPtr, assign it to the cells that collides with
          * 

@@ -54,7 +54,7 @@ bool AStar::Search() {
         //std::cout << "Checking neighbors \n";
     /* Calculate the cost for each neighbor to the targetCell */
         for (i32 i = 0; i < neighbors.size(); i++) {
-            if (!neighbors[i]->isBlocked()) {
+            if (!neighbors[i]->isBlocked() && !worldGeometry->isCornerClosed(worldGeometry->indexToCell(closestIndex), neighbors[i])) {
                 i32 potentialNode = neighbors[i]->getIndex();
                 f32 HCost = worldGeometry->calculateDistance(neighbors[i]->getPosition(), targetCell->getPosition());
                 f32 GCost = GCosts[closestIndex] + worldGeometry->getCost(closestIndex, i);

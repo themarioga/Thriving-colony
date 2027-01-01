@@ -117,6 +117,61 @@ void WorldGeometry::Init(i32 _cellSize, i32 _mapX, i32 _mapY, i32 _quadDepth) {
     }
 }
 
+void WorldGeometry::closeSteepTerrain(Terrain *terrain, f32 maxSlope, const std::vector< Vector2<f32> > &starts) {
+    // Heights in the corners of the cells, in the middle of their sides and in their centers
+    const i32 width = 2 * maxCellsX + 1, height = 2 * maxCellsY + 1;
+    const f32 step = cellSize / 2.0f;
+    std::vector<f32> heights(width * height);
+    for (i32 y = 0; y < height; y++) {
+        for (i32 x = 0; x < width; x++) {
+            // There is no terrain exactly in the edges of the map
+            heights[y * width + x] = terrain->getY(std::max(1.0f, std::min(x * step, mapAxis.x - 1.0f)),
+                                                   std::max(1.0f, std::min(y * step, mapAxis.y - 1.0f)));
+        }
+    }
+
+    // The slope of the whole cell, and not the one of each bump
+    const f32 maxGradient = std::tan(maxSlope * PI / 180.0f);
+    std::vector<bool> steep(maxCells);
+    for (i32 i = 0; i < maxCells; i++) {
+        const i32 corner = 2 * (i / maxCellsX) * width + 2 * (i % maxCellsX);
+        f32 x = 0, y = 0;
+        for (i32 j = 0; j < 3; j++) {
+            x += heights[corner + j * width + 2] - heights[corner + j * width];
+            y += heights[corner + 2 * width + j] - heights[corner + j];
+        }
+        steep[i] = std::hypot(x, y) / (3 * cellSize) > maxGradient;
+        if (steep[i]) mCells[i]->closeTerrain();
+    }
+
+    // A flat summit is also closed: a building there could not be attacked
+    std::vector<bool> reached(maxCells, false);
+    std::vector<Cell*> pending;
+    for (std::size_t i = 0; i < starts.size(); i++) pending.push_back(positionToCell(starts[i]));
+    for (std::size_t i = 0; i < pending.size(); i++) reached[pending[i]->getIndex()] = true;
+    while (!pending.empty()) {
+        Cell *cell = pending.back();
+        pending.pop_back();
+        const std::vector<Cell*> &neighbors = cell->getNeighbors();
+        for (std::size_t i = 0; i < neighbors.size(); i++) {
+            const i32 index = neighbors[i]->getIndex();
+            if (reached[index] || steep[index] || isCornerClosed(cell, neighbors[i])) continue;
+            reached[index] = true;
+            pending.push_back(neighbors[i]);
+        }
+    }
+    for (i32 i = 0; i < maxCells; i++) {
+        if (!reached[i]) mCells[i]->closeTerrain();
+    }
+}
+
+bool WorldGeometry::isCornerClosed(const Cell *from, const Cell *to) const{
+    const i32 a = from->getIndex(), b = to->getIndex();
+    // If they are in the same row or column, these are the same two cells
+    return mCells[a / maxCellsX * maxCellsX + b % maxCellsX]->isTerrainClosed()
+        || mCells[b / maxCellsX * maxCellsX + a % maxCellsX]->isTerrainClosed();
+}
+
 void WorldGeometry::Clear() {
     for (std::size_t i = 0; i < mCells.size(); i++) {
         delete mCells[i];
@@ -204,7 +259,7 @@ Cell* WorldGeometry::getValidCell(Vector2<f32> referenceTarget, Vector2<f32> ref
         else {
             dummyHitbox.moveHitbox(indexToCell(closestIndex)->getPosition());
         }
-        if (checkHitBoxCollision(dummyHitbox, amplifyBox)) {
+        if (!indexToCell(closestIndex)->isTerrainClosed() && checkHitBoxCollision(dummyHitbox, amplifyBox)) {
             validCell = indexToCell(closestIndex);
             return validCell; 
         }
@@ -309,13 +364,16 @@ bool WorldGeometry::checkLineCollision(Vector2<f32> _orig, Vector2<f32> _end) co
         
         // Calculate speed vector
         vectorDirection = (vectorDirection / length) * speed;
+        Cell* previous = positionToCell(_orig);
         // Iterate line collision
         while(totalDistance < length) {
             vectorOrig += vectorDirection;
             totalDistance += speed;
-            if (positionToCell(vectorOrig) != nullptr && positionToCell(vectorOrig)->isBlocked()) {
+            Cell* cell = positionToCell(vectorOrig);
+            if (cell->isBlocked() || isCornerClosed(previous, cell)) {
                 return true;
             }
+            previous = cell;
         }
     }
     return false;

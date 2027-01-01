@@ -11,6 +11,9 @@
 
 #include "Map.h"
 
+// Degrees of the steepest slope where there can be troops and buildings
+static const f32 MAX_SLOPE = 40;
+
 static const Color BUILD_RANGE_COLOR(0.3f, 0.85f, 1.0f, 1.0f);
 static const Color ATTACK_RANGE_COLOR(1.0f, 0.45f, 0.15f, 1.0f);
 
@@ -74,6 +77,13 @@ void Map::Init() {
 	mapMargins->bottom = j["map"]["margins"]["bottom"].get<int>();
 	mapMargins->left = j["map"]["margins"]["left"].get<int>();
     WorldGeometry::Instance() -> Init(cSize, i32(j["map"]["size"]["width"].get<int>()), i32(j["map"]["size"]["height"].get<int>()), cDepth);
+	std::vector< Vector2<f32> > halls;
+	for (const char *side : {"player", "IA"}) {
+		if (side == std::string("IA") && !j["IA"]["enabled"].get<bool>()) continue;
+		const auto &hall = j[side]["mainBuilding"]["position"];
+		halls.push_back(Vector2<f32>(hall["x"].get<f32>(), hall["z"].get<f32>()));
+	}
+	WorldGeometry::Instance() -> closeSteepTerrain(terrain, MAX_SLOPE, halls);
 
     loadProgress(35);
 

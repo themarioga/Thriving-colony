@@ -70,6 +70,17 @@ class Cell{
         void setBlocked(bool data);
 
         /**
+         * @brief Closes the cell for the whole match, because of the shape of the terrain. Nobody can be in it, and
+         * it is also blocked when its building is destroyed
+         */
+        void closeTerrain();
+
+        /**
+         * @brief Returns if the terrain of the cell is closed
+         */
+        bool isTerrainClosed() const;
+
+        /**
          * @brief Prepares the cell for a new instance of the game, clearing what's inside this
          */
         void Clear();
@@ -142,6 +153,7 @@ class Cell{
         std::vector<Unit*> inhabitingUnits;
         std::vector<Cell*> neighbors;
         bool blocked;
+        bool terrainClosed;
 };
 
 #endif

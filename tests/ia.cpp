@@ -167,7 +167,7 @@ static void checkDefense() {
     Unit *far = units->getInHallTroops()->begin()->second;
     units->deployTroop(far, hall);
     units->getInHallTroops()->erase(far->getID());
-    place(far, Vector2<f32>(5000, 5000));
+    place(far, Vector2<f32>(3000, 7000));
 
     // Saving for something that it can not pay
     setResources(0, 0, 100);
@@ -478,7 +478,7 @@ int main(int argc, char **argv) {
     IA *ia = IA::Instance();
     const i32 frames = seconds * FPS;
     i32 firstTroop = -1, played = 0;
-    bool tooManyWorkshops = false, early = false, unpaid = false, outside = false;
+    bool tooManyWorkshops = false, early = false, unpaid = false, outside = false, climbing = false, onSlope = false;
     // Saving for something counts as a decision
     i32 idle = 0, longestIdle = 0;
     ia->updateTimer->setCallback([&, ia] {
@@ -504,11 +504,17 @@ int main(int argc, char **argv) {
                 started[id] = i;
                 spent += building->getMetalCost();
                 if (ia->getDistanceToHall(building->getPosition()) > ia->buildableRange) outside = true;
+                for (const Cell *cell : WorldGeometry::Instance()->getCells()) {
+                    if (cell->getInhabitingBuilding() == building && cell->isTerrainClosed()) onSlope = true;
+                }
             }
             if (building->getFinished() && started[id] >= 0) {
                 if (i - started[id] < building->getBuildingTime() * FPS - 1) early = true;
                 started[id] = -1;
             }
+        }
+        for (const auto &troop : *ia->getUnitManager()->getInMapTroops()) {
+            if (WorldGeometry::Instance()->positionToCell(troop.second->getPosition())->isTerrainClosed()) climbing = true;
         }
         if (ia->getUnitManager()->getInQueueTroops()->size() > troops) spent += 120;
         if (spent > metal) unpaid = true;
@@ -527,6 +533,7 @@ int main(int argc, char **argv) {
         groups[tree->getGroup(type)] += units->getTroopAmount(type);
     }
     check(!tooManyWorkshops, "no ha tenido más de un taller");
+    check(!climbing && !onSlope, "ni sus tropas ni sus edificios están en las laderas");
     check(!early && !unpaid && !outside, "respeta los tiempos de obra, los costes y el límite del terreno");
     std::cout << "sin decidir nada, como mucho " << longestIdle << " s" << std::endl;
     if (!rich) check(longestIdle < 60, "no pasa 60 s sin decidir nada");

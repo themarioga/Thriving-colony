@@ -9,7 +9,8 @@ Cell::Cell(Vector2<f32> vectorPosition, const Box2D& hitboxData, i32 idx):positi
                                                                           inhabitingBuilding(nullptr),
                                                                           inhabitingUnits(),
                                                                           neighbors(),
-                                                                          blocked(false) {}
+                                                                          blocked(false),
+                                                                          terrainClosed(false) {}
 
 Cell::~Cell() {
     inhabitingBuilding = nullptr;
@@ -79,7 +80,13 @@ i32 Cell::getIndex() const{
     return index;
 }
 bool Cell::isBlocked() const{
-    return blocked;
+    return blocked || terrainClosed;
+}
+void Cell::closeTerrain() {
+    terrainClosed = true;
+}
+bool Cell::isTerrainClosed() const{
+    return terrainClosed;
 }
 bool Cell::collides(const Box2D& otherHitbox) const{
     return hitBox.isOverlappedWith(otherHitbox);

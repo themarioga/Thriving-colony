@@ -114,8 +114,9 @@ El árbol se monta en `IA::createRootNode`, y se evalúa una vez por segundo. `I
 ### WorldEngine y PathPlanner
 
 - `WorldGeometry` (singleton): rejilla de celdas de 80 unidades, 128×128 en los mapas actuales, y un quadtree de profundidad 4.
-- Los edificios bloquean celdas; las unidades no. La pendiente no influye.
-- `checkHitBoxCollision` devuelve **true si la zona está libre** (`WorldGeometry.cpp:154`).
+- Los edificios bloquean celdas; las unidades no.
+- `closeSteepTerrain` cierra al cargar el mapa las celdas con más de 40° de pendiente (`MAX_SLOPE` en `Map.cpp`) y las que solo se alcanzan cruzándolas, como la cumbre de Grim Hollow: ni tropas ni edificios. Mide la inclinación media de la celda, así que un bache pequeño no la cierra. `isTerrainClosed()` no cambia en toda la partida; `isBlocked()` incluye también los edificios.
+- `checkHitBoxCollision` devuelve **true si la zona está libre**.
 - `PathManager::createPathTo`: `getValidCell` elige la celda libre más cercana, `AStar` busca y después se suaviza por línea de visión.
 - No hay nodos de recursos en el mapa: producen las Siderurgy y las Quarry.
 
@@ -297,7 +298,7 @@ El diseño y las medidas de su arreglo están en [specs/implemented/ia/](specs/i
 | Añadir una unidad | Ambos `*Units.json`, `AudioConfig.json`, `UNITS` en `HudScreen.cpp`, sus iconos (`make -C extras/iconGenerator run`, las dos razas), `IA::createRootNode`, `CRecruit::getChoice`, `BehaviourTree` (`getGroup`, `getWantedGroup` y `canTrain`), `IAChoices` e `initializeChoices` (mismo orden), animaciones |
 | Añadir un edificio | Ambos `*Buildings.json`, `buildables` de cada `map.json`, `createButtons` en `HudScreen.cpp`, sus iconos (`make -C extras/iconGenerator run`, las dos razas), `buildBuilding` en `BuildingManager.cpp` si entrena tropas, `IA.cpp`, `CBuild`, `ABuild` |
 | Hacer que un edificio ataque | `attackDamage`, `attackRange` y `attackSpeed` (segundos entre disparos) en ambos `*Buildings.json`. El código está en `Building::update`, y lo que se ve, en `Projectile`. El disparo sale a la altura de una torre (`SHOT_HEIGHT`) |
-| Añadir un mapa | `media/maps/<nombre>/` y `maplist.json` |
+| Añadir un mapa | `media/maps/<nombre>/` y `maplist.json`. Entre los dos ayuntamientos tiene que haber un camino sin laderas de más de 40° |
 | Añadir un texto | `tr("...")` y `media/languages/es.json` |
 | Añadir un idioma | `LANGUAGES` en `Language.cpp` y `media/languages/<código>.json` |
 | Añadir un ajuste | `loadSetting`/`saveSetting` `StartMenu` y `media/ui/start.rml` |

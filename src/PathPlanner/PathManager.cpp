@@ -32,7 +32,7 @@ bool PathManager::createPathTo(Vector2<f32> targetPos) {
     Box2D tmp = propietary->getHitbox();
     tmp.moveHitbox(targetPos);
 
-    if (reached && WorldGeometry::Instance()->checkHitBoxCollision(tmp, false)) {
+    if (reached && !WorldGeometry::Instance()->positionToCell(targetPos)->isTerrainClosed() && WorldGeometry::Instance()->checkHitBoxCollision(tmp, false)) {
         finalPath.push_back(targetPos);
     }
 
